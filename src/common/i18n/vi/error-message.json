@@ -1,0 +1,8 @@
+{
+    "error-user-not-found": "Không tìm thấy người dùng",
+    "error-password-wrong": "Mật khẩu không chính xác",
+    "error-old-password-wrong": "Mật khẩu cũ không chính xác",
+    "error-user-exist": "Người dùng đã tồn tại",
+    "error-mimetype-invalid": "Mimetype không hợp lệ",
+    "error-network-restricted": "Kết nối mạng bị giới hạn"
+}

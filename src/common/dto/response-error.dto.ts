@@ -1,0 +1,31 @@
+import { ErrorCode } from "@constant/error-code";
+import { HttpStatus } from "@nestjs/common";
+import { ApiHideProperty, ApiProperty } from "@nestjs/swagger";
+import { ResponseDto } from "./response.dto";
+
+export class ResponseErrorDto extends ResponseDto {
+  code: ErrorCode;
+
+  @ApiProperty({ type: Number })
+  status: HttpStatus;
+
+  message: string;
+
+  @ApiHideProperty()
+  detail?: any;
+
+  constructor(code: ErrorCode, status: HttpStatus, message: string) {
+    super(false);
+    this.code = code;
+    this.status = status;
+    this.message = message;
+  }
+
+  getCode() {
+    return this.code;
+  }
+
+  getStatus() {
+    return this.status;
+  }
+}
