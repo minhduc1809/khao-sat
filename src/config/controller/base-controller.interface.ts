@@ -1,6 +1,6 @@
+import { GetManyQuery, GetPageQuery, SystemRole } from "@common/constant";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { GetManyQuery, GetPageQuery } from "@constant/query";
 
 export interface BaseController<E extends BaseEntity> {
   create(dto: unknown): Promise<E>;
@@ -15,3 +15,23 @@ export interface BaseController<E extends BaseEntity> {
 
   deleteById(id: string): Promise<E>;
 }
+
+export interface BaseControllerConfig {
+  authorize?: boolean;
+  roles?: SystemRole[];
+  routes?: {
+    [key in BaseRoute]?: BaseRouteConfig;
+  };
+}
+
+export interface BaseRouteConfig {
+  roles?: SystemRole[];
+}
+
+export type BaseRoute =
+  | "create"
+  | "getMany"
+  | "getPage"
+  | "getById"
+  | "updateById"
+  | "deleteById";

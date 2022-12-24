@@ -1,7 +1,3 @@
-import { BaseEntity } from "@common/interface/base-entity.interface";
-import { ApiError } from "@config/exception/api-error";
-import { BaseRepository } from "@config/repository/common/base-repository.interface";
-import { ErrorCode } from "@constant/error-code";
 import {
   DeleteOneQuery,
   GetByIdQuery,
@@ -11,7 +7,11 @@ import {
   UpdateByIdQuery,
   UpdateManyQuery,
   UpdateOneQuery,
-} from "@constant/query";
+} from "@common/constant";
+import { BaseEntity } from "@common/interface/base-entity.interface";
+import { ApiError } from "@config/exception/api-error";
+import { ErrorCode } from "@config/exception/error-code";
+import { BaseRepository } from "@module/repository/common/base-repository.interface";
 
 export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
   constructor(
@@ -28,7 +28,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
   async getById(id: string, query?: GetByIdQuery) {
     const res = await this.repository.getById(id, query);
     if (!res && this.property.notFoundCode) {
-      throw ApiError.notFound(this.property.notFoundCode);
+      throw ApiError.NotFound(this.property.notFoundCode);
     }
     return res;
   }
@@ -36,7 +36,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
   async getOne(conditions: unknown, query?: GetOneQuery) {
     const res = await this.repository.getOne(conditions, query);
     if (!res && this.property.notFoundCode) {
-      throw ApiError.notFound(this.property.notFoundCode);
+      throw ApiError.NotFound(this.property.notFoundCode);
     }
     return res;
   }
@@ -52,7 +52,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
   async updateById(id: string, update: unknown, query?: UpdateByIdQuery) {
     const res = await this.repository.updateById(id, update, query);
     if (!res && this.property.notFoundCode) {
-      throw ApiError.notFound(this.property.notFoundCode);
+      throw ApiError.NotFound(this.property.notFoundCode);
     }
     return res;
   }
@@ -64,7 +64,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
   ) {
     const res = await this.repository.updateOne(conditions, update, query);
     if (!res && this.property.notFoundCode) {
-      throw ApiError.notFound(this.property.notFoundCode);
+      throw ApiError.NotFound(this.property.notFoundCode);
     }
     return res;
   }
@@ -76,7 +76,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
   async deleteById(id: string) {
     const res = await this.repository.deleteById(id);
     if (!res && this.property.notFoundCode) {
-      throw ApiError.notFound(this.property.notFoundCode);
+      throw ApiError.NotFound(this.property.notFoundCode);
     }
     return res;
   }
@@ -84,7 +84,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
   async deleteOne(conditions: unknown, query?: DeleteOneQuery) {
     const res = await this.repository.deleteOne(conditions, query);
     if (!res && this.property.notFoundCode) {
-      throw ApiError.notFound(this.property.notFoundCode);
+      throw ApiError.NotFound(this.property.notFoundCode);
     }
     return res;
   }

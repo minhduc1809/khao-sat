@@ -1,4 +1,4 @@
-import { CommonQuery } from "@constant/query";
+import { CommonQuery } from "@common/constant";
 import { ApiProperty } from "@nestjs/swagger";
 
 export class PageableDto<T = any> {

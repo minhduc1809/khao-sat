@@ -1,0 +1,25 @@
+export type UpdateManyResult = { n?: number; affected: number };
+export type DeleteManyResult = { n?: number; deleted: number };
+
+export type CommonQuery = {
+  select?: { [field: string]: 0 | 1 };
+  sort?: { [field: string]: -1 | 1 };
+  page?: number;
+  limit?: number;
+  offset?: number;
+};
+
+export type GetByIdQuery = Pick<CommonQuery, "select">;
+export type GetOneQuery = Pick<CommonQuery, "select" | "sort">;
+export type GetManyQuery = Pick<CommonQuery, "select" | "sort">;
+export type GetPageQuery = Pick<
+  CommonQuery,
+  "select" | "sort" | "page" | "limit" | "offset"
+>;
+
+type UpdateQuery = { upsert?: boolean; new?: true };
+export type UpdateByIdQuery = UpdateQuery;
+export type UpdateOneQuery = Pick<CommonQuery, "sort"> & UpdateQuery;
+export type UpdateManyQuery = Pick<CommonQuery, "sort"> & UpdateQuery;
+
+export type DeleteOneQuery = Pick<CommonQuery, "sort">;

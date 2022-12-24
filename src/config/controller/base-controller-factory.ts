@@ -1,3 +1,4 @@
+import { GetManyQuery, GetPageQuery, SystemRole } from "@common/constant";
 import {
   ApiCondition,
   ApiListResponse,
@@ -10,10 +11,16 @@ import {
 } from "@common/decorator/query.decorator";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { AbstractValidationPipe } from "@common/pipe/abstract-validation.pipe";
-import { BaseController } from "@config/controller/base-controller.interface";
-import { BaseRepository } from "@config/repository/common/base-repository.interface";
+import {
+  BaseControllerAuthorization,
+  BaseRouteAuthorization,
+} from "@config/controller/base-controller.decorator";
+import {
+  BaseController,
+  BaseControllerConfig,
+} from "@config/controller/base-controller.interface";
 import { BaseService } from "@config/service/base.service";
-import { GetManyQuery, GetPageQuery } from "@constant/query";
+import { BaseRepository } from "@module/repository/common/base-repository.interface";
 import {
   Body,
   Delete,
@@ -31,6 +38,29 @@ export function BaseControllerFactory<E extends BaseEntity>(
   conditionDto: Type<unknown>,
   createDto: Type<unknown>,
   updateDto: Type<unknown>,
+  config: BaseControllerConfig = {
+    authorize: true,
+    routes: {
+      create: {
+        roles: [SystemRole.ADMIN],
+      },
+      getById: {
+        roles: [SystemRole.ADMIN],
+      },
+      getMany: {
+        roles: [SystemRole.ADMIN],
+      },
+      getPage: {
+        roles: [SystemRole.ADMIN],
+      },
+      updateById: {
+        roles: [SystemRole.ADMIN],
+      },
+      deleteById: {
+        roles: [SystemRole.ADMIN],
+      },
+    },
+  },
 ): Type<BaseController<E>> {
   const conditionPipe = new AbstractValidationPipe(
     { whitelist: true },
@@ -45,11 +75,13 @@ export function BaseControllerFactory<E extends BaseEntity>(
     { body: updateDto },
   );
 
+  @BaseControllerAuthorization(config)
   class Controller implements BaseController<E> {
     constructor(private readonly service: BaseService<E, BaseRepository<E>>) {
       this.service = service;
     }
 
+    @BaseRouteAuthorization("create", config)
     @ApiRecordResponse(entity)
     @ApiBody({ type: createDto })
     @UsePipes(createPipe)
@@ -58,6 +90,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
       return this.service.create(dto);
     }
 
+    @BaseRouteAuthorization("getMany", config)
     @ApiListResponse(entity)
     @ApiCondition()
     @UsePipes(conditionPipe)
@@ -69,6 +102,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
       return this.service.getMany(conditions, query);
     }
 
+    @BaseRouteAuthorization("getPage", config)
     @ApiPageResponse(entity)
     @ApiCondition()
     @UsePipes(conditionPipe)
@@ -80,20 +114,23 @@ export function BaseControllerFactory<E extends BaseEntity>(
       return this.service.getPage(conditions, query);
     }
 
+    @BaseRouteAuthorization("getById", config)
     @ApiRecordResponse(entity)
     @Get(":id")
     async getById(@Param("id") id: string) {
       return this.service.getById(id);
     }
 
+    @BaseRouteAuthorization("updateById", config)
     @ApiBody({ type: updateDto })
     @ApiRecordResponse(entity)
     @UsePipes(updatePipe)
     @Put(":id")
-    async updateById(@Param("id") id: string, dto: unknown) {
+    async updateById(@Param("id") id: string, @Body() dto: unknown) {
       return this.service.updateById(id, dto);
     }
 
+    @BaseRouteAuthorization("deleteById", config)
     @ApiRecordResponse(entity)
     @Delete(":id")
     async deleteById(@Param("id") id: string) {

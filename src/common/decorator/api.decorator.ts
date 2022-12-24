@@ -1,5 +1,5 @@
 import { PageableDto } from "@common/dto/pageable.dto";
-import { applyDecorators, HttpStatus, Type } from "@nestjs/common";
+import { applyDecorators, Controller, HttpStatus, Type } from "@nestjs/common";
 import {
   ApiExtraModels,
   ApiQuery,
@@ -186,3 +186,11 @@ export const ApiErrorDoc = (statusCode: HttpStatus, ...errors: ErrorData[]) =>
     description: getDoc(errors),
     type: ResponseErrorDto,
   });
+
+export const PublicController = (name: string | string[]) => {
+  if (Array.isArray(name)) {
+    return Controller(name.map((n) => `${n}/public`));
+  } else {
+    return Controller(`${name}/public`);
+  }
+};

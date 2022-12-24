@@ -1,13 +1,16 @@
-import { ErrorCode } from "@constant/error-code";
+import { ErrorCode } from "@config/exception/error-code";
 import { HttpStatus } from "@nestjs/common";
 
 export class ApiError extends Error {
-  message: string;
+  private args: string[];
+
   constructor(
     private readonly code: ErrorCode,
     private readonly status: HttpStatus,
+    ...args: string[]
   ) {
     super();
+    this.args = args;
     Error.captureStackTrace(this);
   }
 
@@ -19,31 +22,35 @@ export class ApiError extends Error {
     return this.status;
   }
 
-  static badRequest(code: ErrorCode) {
-    return new ApiError(code, HttpStatus.BAD_GATEWAY);
+  getArgs() {
+    return this.args;
   }
 
-  static unauthorized(code: ErrorCode) {
-    return new ApiError(code, HttpStatus.UNAUTHORIZED);
+  static BadRequest(code: ErrorCode, ...args: string[]) {
+    return new ApiError(code, HttpStatus.BAD_GATEWAY, ...args);
   }
 
-  static forbidden(code: ErrorCode) {
-    return new ApiError(code, HttpStatus.FORBIDDEN);
+  static Unauthorized(code: ErrorCode, ...args: string[]) {
+    return new ApiError(code, HttpStatus.UNAUTHORIZED, ...args);
   }
 
-  static notFound(code: ErrorCode) {
-    return new ApiError(code, HttpStatus.NOT_FOUND);
+  static Forbidden(code: ErrorCode, ...args: string[]) {
+    return new ApiError(code, HttpStatus.FORBIDDEN, ...args);
   }
 
-  static methodNotAllowed(code: ErrorCode) {
-    return new ApiError(code, HttpStatus.METHOD_NOT_ALLOWED);
+  static NotFound(code: ErrorCode, ...args: string[]) {
+    return new ApiError(code, HttpStatus.NOT_FOUND, ...args);
   }
 
-  static conflict(code: ErrorCode) {
-    return new ApiError(code, HttpStatus.CONFLICT);
+  static MethodNotAllowed(code: ErrorCode, ...args: string[]) {
+    return new ApiError(code, HttpStatus.METHOD_NOT_ALLOWED, ...args);
   }
 
-  static unsupportedMediaType(code: ErrorCode) {
-    return new ApiError(code, HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+  static Conflict(code: ErrorCode, ...args: string[]) {
+    return new ApiError(code, HttpStatus.CONFLICT, ...args);
+  }
+
+  static unsupportedMediaType(code: ErrorCode, ...args: string[]) {
+    return new ApiError(code, HttpStatus.UNSUPPORTED_MEDIA_TYPE, ...args);
   }
 }

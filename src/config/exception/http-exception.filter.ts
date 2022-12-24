@@ -1,7 +1,7 @@
 import { ResponseErrorDto } from "@common/dto/response-error.dto";
 import { Configuration, Environment } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
-import { ErrorCode } from "@constant/error-code";
+import { ErrorCode } from "@config/exception/error-code";
 import {
   ArgumentsHost,
   Catch,
@@ -19,7 +19,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
   private environment: Environment;
 
   constructor(
-    private readonly configService: ConfigService<Configuration>,
+    configService: ConfigService<Configuration>,
     private readonly i18n: I18nService,
   ) {
     this.environment = configService.get("server.env", { infer: true });
@@ -33,7 +33,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (exception instanceof ApiError) {
       code = exception.getCode();
       status = exception.getStatus();
-      message = this.i18n.t(`error-message.${exception.getCode()}`);
+      message = this.i18n.t(`error-message.${exception.getCode()}`, {
+        args: exception.getArgs(),
+      });
     }
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -54,7 +56,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     const request = ctx.getRequest<Request>();
     console.error(
-      `\n⛔ ${moment().format("DD/MM/YYYY HH:mm:ss")}`,
+      `\n${moment().format("DD/MM/YYYY HH:mm:ss")}`,
       request.method,
       request.originalUrl,
       { ...errResponse },
@@ -65,7 +67,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       errResponse.detail = {
         exception,
         stack: exception.stack,
-        message: exception.message,
+        message: exception.message ? exception.message : undefined,
       };
     }
 

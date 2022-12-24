@@ -1,4 +1,5 @@
-import { ClientCommonQuery, CommonQuery } from "@constant/query";
+import { CommonQuery } from "@common/constant";
+import { ClientCommonQuery } from "@common/constant/class/client-common-query";
 import { BadRequestException, Injectable, PipeTransform } from "@nestjs/common";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";

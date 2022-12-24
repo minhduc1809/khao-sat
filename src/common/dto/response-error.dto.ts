@@ -1,4 +1,4 @@
-import { ErrorCode } from "@constant/error-code";
+import { ErrorCode } from "@config/exception/error-code";
 import { HttpStatus } from "@nestjs/common";
 import { ApiHideProperty, ApiProperty } from "@nestjs/swagger";
 import { ResponseDto } from "./response.dto";

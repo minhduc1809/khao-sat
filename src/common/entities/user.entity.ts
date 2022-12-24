@@ -1,24 +1,31 @@
+import { Gender, StrObjectId, SystemRole } from "@common/constant";
 import { IsYYYYMMDD } from "@common/decorator/validate.decorator";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { Table } from "@config/repository";
-import { ObjectID } from "@constant/mongo";
-import { Gender } from "@constant/user";
-import { Prop, Schema } from "@nestjs/mongoose";
+import { Table } from "@module/repository";
+import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsEnum, IsOptional, IsString } from "class-validator";
+import { HydratedDocument } from "mongoose";
 
 @Schema({
   collection: Table.USER,
   timestamps: true,
 })
 export class User implements BaseEntity {
-  @IsString()
-  @Prop({ type: String, default: () => new ObjectID().toString() })
+  @StrObjectId()
   _id: string;
 
+  /**
+   * Username
+   * @example username
+   */
   @IsString()
   @Prop({ required: true, unique: true })
   username: string;
 
+  /**
+   * Password
+   * @example password
+   */
   @IsString()
   @Prop({ required: true })
   password: string;
@@ -47,8 +54,19 @@ export class User implements BaseEntity {
   @Prop({ type: String, enum: Object.values(Gender) })
   gender?: Gender;
 
+  /**
+   * Date of birth
+   * @example 1999-12-31
+   */
   @IsYYYYMMDD()
   @IsOptional()
   @Prop({ type: String, minlength: 10, maxlength: 10 })
   dob?: string;
+
+  @IsEnum(SystemRole)
+  @Prop({ required: true, enum: Object.values(SystemRole) })
+  systemRole: SystemRole;
 }
+
+export type UserDocument = HydratedDocument<User>;
+export const UserSchema = SchemaFactory.createForClass(User);

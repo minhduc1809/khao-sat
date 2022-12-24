@@ -4,5 +4,7 @@
     "error-old-password-wrong": "Mật khẩu cũ không chính xác",
     "error-user-exist": "Người dùng đã tồn tại",
     "error-mimetype-invalid": "Mimetype không hợp lệ",
-    "error-network-restricted": "Kết nối mạng bị giới hạn"
+    "error-network-restricted": "Kết nối mạng bị giới hạn",
+    "error-unauthorized": "Xác thực không hợp lệ",
+    "error-forbidden": "Không có quyền truy cập"
 }
