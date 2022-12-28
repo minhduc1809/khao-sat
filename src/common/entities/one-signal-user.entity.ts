@@ -14,13 +14,19 @@ export class OneSignalUser implements BaseEntity {
   _id: string;
 
   @IsString()
-  @Prop({ required: true })
+  @Prop({ index: true, required: true })
   playerId: string;
 
-  @Prop({ ref: Table.USER, required: true })
+  @Prop({ index: true, ref: Table.AUTH, required: true })
+  auth: string;
+
+  @Prop({ index: true, ref: Table.USER, required: true })
   user: string;
 
   @Prop()
+  inactiveAt?: Date;
+
+  @Prop({ expires: 0 })
   expireAt?: Date;
 }
 
