@@ -12,3 +12,12 @@ export enum SystemRole {
   ADMIN = "Admin",
   USER = "User",
 }
+
+export enum NotificationReceiverType {
+  TOPIC = "Topic",
+  USER = "User",
+}
+
+export enum QueueName {
+  ONE_SIGNAL = "OneSignal",
+}

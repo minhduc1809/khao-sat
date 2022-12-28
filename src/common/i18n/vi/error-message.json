@@ -6,5 +6,8 @@
     "error-mimetype-invalid": "Mimetype không hợp lệ",
     "error-network-restricted": "Kết nối mạng bị giới hạn",
     "error-unauthorized": "Xác thực không hợp lệ",
-    "error-forbidden": "Không có quyền truy cập"
+    "error-forbidden": "Không có quyền truy cập",
+    "error-topic-not-found": "Chủ đề không tồn tại",
+    "error-topic-subscribed": "Bạn đã theo dõi chủ đề %s",
+    "error-topic-subscription-limit-exceed": "Bạn đã theo dõi %s chủ đề, vui lòng bỏ theo dõi các chủ đề cũ trước khi có thể tiếp tục theo dõi chủ đề mới"
 }

@@ -16,6 +16,7 @@ export type GetPageQuery = Pick<
   CommonQuery,
   "select" | "sort" | "page" | "limit" | "offset"
 >;
+export type GetBatchQuery = Pick<CommonQuery, "select" | "limit">;
 
 type UpdateQuery = { upsert?: boolean; new?: true };
 export type UpdateByIdQuery = UpdateQuery;

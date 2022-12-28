@@ -12,6 +12,9 @@ import { AuthModule } from "./modules/auth/auth.module";
 import { OneSignalModule } from "./modules/one-signal/one-signal.module";
 import { RepositoryModule } from "./modules/repository/repository.module";
 import { UserModule } from "./modules/user/user.module";
+import { NotificationModule } from "./modules/notification/notification.module";
+import { TopicModule } from "./modules/topic/topic.module";
+import { BullModule } from "@nestjs/bull";
 
 @Module({
   imports: [
@@ -26,6 +29,16 @@ import { UserModule } from "./modules/user/user.module";
         AcceptLanguageResolver,
       ],
     }),
+    BullModule.forRootAsync({
+      useFactory: async (configService: ConfigService) => ({
+        redis: {
+          host: configService.get<string>("redis.host"),
+          port: configService.get<number>("redis.port"),
+          password: configService.get<string>("redis.password"),
+        },
+      }),
+      inject: [ConfigService],
+    }),
     ConfigModule.forRoot({
       load: [configuration],
       isGlobal: true,
@@ -38,6 +51,8 @@ import { UserModule } from "./modules/user/user.module";
     AuthModule,
     UserModule,
     OneSignalModule,
+    NotificationModule,
+    TopicModule,
   ],
   providers: [
     {

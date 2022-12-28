@@ -1,16 +1,7 @@
 import { ClientPlatform, StrObjectId } from "@common/constant";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { Configuration } from "@config/configuration";
 import { Table } from "@module/repository";
-import { Provider } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import {
-  getConnectionToken,
-  getModelToken,
-  Prop,
-  Schema,
-  SchemaFactory,
-} from "@nestjs/mongoose";
+import { Prop, Schema } from "@nestjs/mongoose";
 import mongoose, { HydratedDocument } from "mongoose";
 
 @Schema({
@@ -44,18 +35,3 @@ export class Auth implements BaseEntity {
 }
 
 export type AuthDocument = HydratedDocument<Auth>;
-
-export const AuthModelProvider: Provider = {
-  provide: getModelToken(Table.AUTH),
-  useFactory: (
-    configService: ConfigService<Configuration>,
-    connection: mongoose.Connection,
-  ) => {
-    const schema = SchemaFactory.createForClass(Auth);
-    const refreshExp = configService.get("jwt.refreshExp", { infer: true });
-    schema.index({ createdAt: 1 }, { expireAfterSeconds: refreshExp });
-    const model = connection.model(Table.AUTH, schema);
-    return model;
-  },
-  inject: [ConfigService, getConnectionToken()],
-};

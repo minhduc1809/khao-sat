@@ -1,4 +1,5 @@
 import { compareUserPassword, ObjectID } from "@common/constant";
+import { Auth } from "@common/entities/auth.entity";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
@@ -9,7 +10,6 @@ import {
 import { LoginRequestDto } from "@module/auth/dto/login-request.dto";
 import { LoginResponseDto } from "@module/auth/dto/login-response.dto";
 import { RefreshTokenDto } from "@module/auth/dto/refresh-token.dto";
-import { Auth } from "@common/entities/auth.entity";
 import { AuthRepository } from "@module/auth/repository/auth-repository.interface";
 import { Table } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
@@ -25,8 +25,8 @@ import { JwtService } from "@nestjs/jwt";
 import { Request } from "express";
 import moment from "moment";
 
-import { LogoutDto } from "@module/auth/dto/logout.dto";
 import { User } from "@common/entities/user.entity";
+import { LogoutDto } from "@module/auth/dto/logout.dto";
 import { UAParser } from "ua-parser-js";
 
 @Injectable()
@@ -51,18 +51,7 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
       platform: dto.platform,
     });
     const { accessToken, refreshToken } = await this.generateTokens(user, auth);
-    const newAccessPayload = this.jwtService.decode(
-      accessToken,
-    ) as AccessJwtPayload;
-    const newRefreshPayload = this.jwtService.decode(
-      refreshToken,
-    ) as RefreshJwtPayload;
-    return {
-      accessToken,
-      refreshToken,
-      accessExpireAt: newAccessPayload.exp,
-      refreshExpireAt: newRefreshPayload.exp,
-    };
+    return this.getLoginInfo(accessToken, refreshToken);
   }
 
   async logout(dto: LogoutDto) {
@@ -148,15 +137,37 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
   async refreshTokens(dto: RefreshTokenDto) {
     const payload = this.verifyRefreshToken(dto.refreshToken);
     const auth = await this.authRepository.getOne({
-      _id: payload.sub,
+      _id: payload.sub.auth,
       jti: payload.jti,
     });
     if (auth) {
       const user = await this.userRepository.getById(payload.sub.user);
-      return this.generateTokens(user, auth);
+      const { accessToken, refreshToken } = await this.generateTokens(
+        user,
+        auth,
+      );
+      return this.getLoginInfo(accessToken, refreshToken);
     } else {
       throw ApiError.Unauthorized("error-unauthorized");
     }
+  }
+
+  private getLoginInfo(
+    accessToken: string,
+    refreshToken: string,
+  ): LoginResponseDto {
+    const newAccessPayload = this.jwtService.decode(
+      accessToken,
+    ) as AccessJwtPayload;
+    const newRefreshPayload = this.jwtService.decode(
+      refreshToken,
+    ) as RefreshJwtPayload;
+    return {
+      accessToken,
+      refreshToken,
+      accessExpireAt: newAccessPayload.exp,
+      refreshExpireAt: newRefreshPayload.exp,
+    };
   }
 
   async revokeAuthByRefreshToken(refreshToken: string) {
