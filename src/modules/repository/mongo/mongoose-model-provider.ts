@@ -1,5 +1,3 @@
-import { AuthModelProvider } from "@common/entities/auth.entity";
+import * as MongooseSchemaProvider from "./schema-provider";
 
-const MongooseSchemaProvider = [AuthModelProvider];
-
-export default MongooseSchemaProvider;
+export default Object.values(MongooseSchemaProvider);

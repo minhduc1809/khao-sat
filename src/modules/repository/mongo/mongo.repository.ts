@@ -8,6 +8,7 @@ import {
   UpdateManyQuery,
   DeleteOneQuery,
   CommonQuery,
+  GetBatchQuery,
 } from "@common/constant";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
@@ -57,6 +58,25 @@ export abstract class MongoRepository<E extends BaseEntity>
       this.model.find(conditions).setOptions(mongooseOptions),
     ]);
     return PageableDto.create(query, total, result);
+  }
+
+  async *getBatch(
+    conditions: any,
+    query?: GetBatchQuery,
+  ): AsyncGenerator<E[], undefined, undefined> {
+    let previousId: string;
+    while (true) {
+      if (previousId) {
+        Object.assign(conditions, { _id: { $gt: previousId } });
+      }
+      const res = await this.model.find(conditions).setOptions(query);
+      if (res.length > 0) {
+        yield res;
+        previousId = res[res.length - 1]._id;
+      } else {
+        return;
+      }
+    }
   }
 
   updateById(

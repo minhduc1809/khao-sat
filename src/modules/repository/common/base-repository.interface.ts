@@ -1,6 +1,7 @@
 import {
   DeleteManyResult,
   DeleteOneQuery,
+  GetBatchQuery,
   GetByIdQuery,
   GetManyQuery,
   GetOneQuery,
@@ -23,7 +24,11 @@ export interface BaseRepository<E extends BaseEntity> {
   getById(id: string, query?: GetByIdQuery): Promise<E | null>;
   getOne(conditions: any, query?: GetOneQuery): Promise<E | null>;
   getMany(conditions: any, query?: GetManyQuery): Promise<E[]>;
-  getPage(conditions: any, query?: GetPageQuery): Promise<PageableDto>;
+  getPage(conditions: any, query?: GetPageQuery): Promise<PageableDto<E>>;
+  getBatch(
+    conditions: any,
+    query?: GetBatchQuery,
+  ): AsyncGenerator<E[], E[], string>;
 
   updateById(
     id: string,

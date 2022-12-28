@@ -1,4 +1,4 @@
-import { Auth, AuthDocument } from "@common/entities/auth.entity";
+import { Auth } from "@common/entities/auth.entity";
 import { AuthRepository } from "@module/auth/repository/auth-repository.interface";
 import { Table } from "@module/repository";
 import { MongoRepository } from "@module/repository/mongo/mongo.repository";
@@ -10,7 +10,7 @@ export class AuthMongoRepository
   implements AuthRepository
 {
   constructor(
-    @InjectModel(Table.AUTH) private readonly authModel: Model<AuthDocument>,
+    @InjectModel(Table.AUTH) private readonly authModel: Model<Auth>,
   ) {
     super(authModel);
   }
