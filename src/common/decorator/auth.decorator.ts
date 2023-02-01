@@ -20,7 +20,7 @@ export const AllowSystemRoles = (...systemRoles: SystemRole[]) => {
 };
 
 export const Authorization = () =>
-  applyDecorators(UseGuards(SystemRoleGuard, JwtAuthGuard), ApiBearerAuth());
+  applyDecorators(UseGuards(JwtAuthGuard, SystemRoleGuard), ApiBearerAuth());
 
 export const ReqPayload = createParamDecorator(
   async (prop: keyof AccessJwtPayload, ctx: ExecutionContext) => {
