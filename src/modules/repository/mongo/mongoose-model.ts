@@ -1,3 +1,4 @@
+import { FileSchema } from "@common/entities/file.entity";
 import { NotificationSchema } from "@common/entities/notification.entity";
 import { OneSignalUserSchema } from "@common/entities/one-signal-user.entity";
 import { TopicSchema } from "@common/entities/topic.entity";
@@ -12,6 +13,7 @@ const SCHEMA_LIST: Schema[] = [
   NotificationSchema,
   TopicSchema,
   UserTopicSchema,
+  FileSchema,
 ];
 
 const MongooseModel = MongooseModule.forFeature(

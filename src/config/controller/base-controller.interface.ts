@@ -25,6 +25,7 @@ export interface BaseControllerConfig {
 }
 
 export interface BaseRouteConfig {
+  enable?: boolean;
   roles?: SystemRole[];
 }
 

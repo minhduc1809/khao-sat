@@ -15,6 +15,8 @@ import { UserModule } from "./modules/user/user.module";
 import { NotificationModule } from "./modules/notification/notification.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { BullModule } from "@nestjs/bull";
+import { FileModule } from "./modules/file/file.module";
+import { SettingModule } from "./modules/setting/setting.module";
 
 @Module({
   imports: [
@@ -53,6 +55,8 @@ import { BullModule } from "@nestjs/bull";
     OneSignalModule,
     NotificationModule,
     TopicModule,
+    FileModule,
+    SettingModule,
   ],
   providers: [
     {

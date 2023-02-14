@@ -1,6 +1,7 @@
 import { GetManyQuery, GetPageQuery, SystemRole } from "@common/constant";
 import {
   ApiCondition,
+  ApiGet,
   ApiListResponse,
   ApiPageResponse,
   ApiRecordResponse,
@@ -12,8 +13,8 @@ import {
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { AbstractValidationPipe } from "@common/pipe/abstract-validation.pipe";
 import {
-  BaseControllerAuthorization,
-  BaseRouteAuthorization,
+  BaseControllerSetup,
+  BaseRouteSetup,
 } from "@config/controller/base-controller.decorator";
 import {
   BaseController,
@@ -21,16 +22,7 @@ import {
 } from "@config/controller/base-controller.interface";
 import { BaseService } from "@config/service/base.service";
 import { BaseRepository } from "@module/repository/common/base-repository.interface";
-import {
-  Body,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Type,
-  UsePipes,
-} from "@nestjs/common";
+import { Body, Param, Type, UsePipes } from "@nestjs/common";
 import { ApiBody } from "@nestjs/swagger";
 
 export function BaseControllerFactory<E extends BaseEntity>(
@@ -62,10 +54,6 @@ export function BaseControllerFactory<E extends BaseEntity>(
     },
   },
 ): Type<BaseController<E>> {
-  const conditionPipe = new AbstractValidationPipe(
-    { whitelist: true },
-    { query: conditionDto },
-  );
   const createPipe = new AbstractValidationPipe(
     { whitelist: true },
     { body: createDto },
@@ -75,26 +63,23 @@ export function BaseControllerFactory<E extends BaseEntity>(
     { body: updateDto },
   );
 
-  @BaseControllerAuthorization(config)
+  @BaseControllerSetup(config)
   class Controller implements BaseController<E> {
     constructor(private readonly service: BaseService<E, BaseRepository<E>>) {
       this.service = service;
     }
 
-    @BaseRouteAuthorization("create", config)
+    @BaseRouteSetup("create", config, "post")
     @ApiRecordResponse(entity)
     @ApiBody({ type: createDto })
     @UsePipes(createPipe)
-    @Post()
     async create(@Body() dto: unknown) {
       return this.service.create(dto);
     }
 
-    @BaseRouteAuthorization("getMany", config)
+    @BaseRouteSetup("getMany", config, "get")
     @ApiListResponse(entity)
     @ApiCondition()
-    @UsePipes(conditionPipe)
-    @Get("many")
     async getMany(
       @RequestCondition(conditionDto) conditions: unknown,
       @RequestQuery() query: GetManyQuery,
@@ -102,11 +87,10 @@ export function BaseControllerFactory<E extends BaseEntity>(
       return this.service.getMany(conditions, query);
     }
 
-    @BaseRouteAuthorization("getPage", config)
+    @BaseRouteSetup("getPage", config, "get")
     @ApiPageResponse(entity)
     @ApiCondition()
-    @UsePipes(conditionPipe)
-    @Get("page")
+    @ApiGet()
     async getPage(
       @RequestCondition(conditionDto) conditions: unknown,
       @RequestQuery() query: GetPageQuery,
@@ -114,25 +98,22 @@ export function BaseControllerFactory<E extends BaseEntity>(
       return this.service.getPage(conditions, query);
     }
 
-    @BaseRouteAuthorization("getById", config)
+    @BaseRouteSetup("getById", config, "get")
     @ApiRecordResponse(entity)
-    @Get(":id")
     async getById(@Param("id") id: string) {
       return this.service.getById(id);
     }
 
-    @BaseRouteAuthorization("updateById", config)
+    @BaseRouteSetup("updateById", config, "put")
     @ApiBody({ type: updateDto })
     @ApiRecordResponse(entity)
     @UsePipes(updatePipe)
-    @Put(":id")
     async updateById(@Param("id") id: string, @Body() dto: unknown) {
       return this.service.updateById(id, dto);
     }
 
-    @BaseRouteAuthorization("deleteById", config)
+    @BaseRouteSetup("deleteById", config, "delete")
     @ApiRecordResponse(entity)
-    @Delete(":id")
     async deleteById(@Param("id") id: string) {
       return this.service.deleteById(id);
     }

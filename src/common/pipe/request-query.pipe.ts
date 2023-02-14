@@ -15,13 +15,13 @@ export class RequestQueryPipe
       throw new BadRequestException("Invalid client query");
     }
 
-    const { select, sort, limit, page, offset } = value;
+    const { select, sort, limit, page, skip } = value;
     try {
       const parsedPage = page && parseInt(page, 10);
       const parsedLimit = limit && parseInt(limit, 10);
-      const parsedOffset = offset && parseInt(offset, 10);
-      const calculatedOffset =
-        parsedOffset ??
+      const parsedSkip = skip && parseInt(skip, 10);
+      const calculatedSkip =
+        parsedSkip ??
         (parsedPage && parsedLimit && (parsedPage - 1) * parsedLimit);
 
       const parsedSelect =
@@ -37,22 +37,27 @@ export class RequestQueryPipe
           return selectOpts;
         }, {});
 
-      const parsedSort = (sort &&
-        sort.split(/\s+/).reduce((sortOpts, field) => {
-          const desc = field.startsWith("-");
-          if (desc) {
-            field = field.substring(1);
-            sortOpts[field] = -1;
-          } else {
-            sortOpts[field] = 1;
-          }
-          return sortOpts;
-        }, {})) || { _id: -1 };
+      const parsedSort =
+        (sort &&
+          sort.split(/\s+/).reduce((sortOpts, field) => {
+            const desc = field.startsWith("-");
+            if (desc) {
+              field = field.substring(1);
+              sortOpts[field] = -1;
+            } else {
+              sortOpts[field] = 1;
+            }
+            return sortOpts;
+          }, {})) ||
+        {};
+      if (!("_id" in parsedSort)) {
+        Object.assign(parsedSort, { _id: -1 });
+      }
 
       const res: CommonQuery = {
         page: parsedPage,
         limit: parsedLimit,
-        offset: calculatedOffset,
+        skip: calculatedSkip,
         select: parsedSelect,
         sort: parsedSort,
       };

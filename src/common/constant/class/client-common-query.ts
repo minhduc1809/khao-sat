@@ -19,5 +19,5 @@ export class ClientCommonQuery {
 
   @IsOptional()
   @IsNumberString()
-  offset?: string;
+  skip?: string;
 }

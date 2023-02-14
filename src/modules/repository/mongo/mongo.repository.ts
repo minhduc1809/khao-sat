@@ -138,7 +138,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     const option: any = {};
     if (query) {
       Object.entries(query).forEach(([key, value]) => {
-        if (["select", "sort", "offset", "limit"].includes(key)) {
+        if (["select", "sort", "skip", "limit"].includes(key)) {
           option[key] = value;
         }
       });
