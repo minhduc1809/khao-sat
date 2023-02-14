@@ -8,7 +8,9 @@ export const ONE_SIGNAL_CLIENT = "ONE_SIGNAL_CLIENT";
 export const OneSignalClient: Provider = {
   provide: ONE_SIGNAL_CLIENT,
   useFactory: (configService: ConfigService<Configuration>) => {
-    const { appId, apiKey } = configService.get("oneSignal", { infer: true });
+    const { appId, apiKey } = configService.get("oneSignal", {
+      infer: true,
+    });
     return new OneSignal.Client(appId, apiKey);
   },
   inject: [ConfigService],

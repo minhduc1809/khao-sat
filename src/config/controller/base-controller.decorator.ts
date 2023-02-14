@@ -1,3 +1,4 @@
+import { SystemRole } from "@common/constant";
 import {
   AllowSystemRoles,
   Authorization,
@@ -34,7 +35,7 @@ export const BaseRouteSetup = (
   if (enable) {
     const authorization = config?.authorize ?? true;
     if (authorization) {
-      const routeRoles = routeConfig.roles;
+      const routeRoles = routeConfig.roles || [SystemRole.ADMIN];
       if (routeRoles) {
         decorators.push(AllowSystemRoles(...routeRoles));
       }

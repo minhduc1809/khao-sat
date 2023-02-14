@@ -179,7 +179,9 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
   }
 
   private verifyRefreshToken(refreshToken: string) {
-    const { refreshSecret } = this.configService.get("jwt", { infer: true });
+    const { refreshSecret } = this.configService.get("jwt", {
+      infer: true,
+    });
     try {
       const payload = this.jwtService.verify<RefreshJwtPayload>(refreshToken, {
         secret: refreshSecret,

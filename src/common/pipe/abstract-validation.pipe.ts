@@ -9,7 +9,9 @@ import {
 export class AbstractValidationPipe extends ValidationPipe {
   constructor(
     options: ValidationPipeOptions,
-    private readonly targetTypes: Partial<{ [key in Paramtype]: Type<any> }>,
+    private readonly targetTypes: Partial<{
+      [key in Paramtype]: Type<any>;
+    }>,
   ) {
     super(options);
   }
