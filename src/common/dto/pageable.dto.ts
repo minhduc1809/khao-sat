@@ -3,7 +3,7 @@ import { ApiProperty } from "@nestjs/swagger";
 
 export class PageableDto<T = any> {
   total: number;
-  offset: number;
+  skip: number;
   limit: number;
   page: number;
 
@@ -12,14 +12,14 @@ export class PageableDto<T = any> {
 
   constructor(
     page: number,
-    offset: number,
+    skip: number,
     limit: number,
     total: number,
     result: T[],
   ) {
     Object.assign(this, {
       page,
-      offset,
+      skip,
       limit,
       total,
       result,
@@ -27,12 +27,6 @@ export class PageableDto<T = any> {
   }
 
   static create(query: CommonQuery, total: number, result: any[]): PageableDto {
-    return new PageableDto(
-      query.page,
-      query.offset,
-      query.limit,
-      total,
-      result,
-    );
+    return new PageableDto(query.page, query.skip, query.limit, total, result);
   }
 }

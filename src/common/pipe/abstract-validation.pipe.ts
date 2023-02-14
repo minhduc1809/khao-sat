@@ -19,6 +19,10 @@ export class AbstractValidationPipe extends ValidationPipe {
     if (!targetType) {
       return super.transform(value, metadata);
     }
-    return super.transform(value, { ...metadata, metatype: targetType });
+    const res = await super.transform(value, {
+      ...metadata,
+      metatype: targetType,
+    });
+    return res;
   }
 }

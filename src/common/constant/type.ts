@@ -6,7 +6,7 @@ export type CommonQuery = {
   sort?: { [field: string]: -1 | 1 };
   page?: number;
   limit?: number;
-  offset?: number;
+  skip?: number;
 };
 
 export type GetByIdQuery = Pick<CommonQuery, "select">;
@@ -14,7 +14,7 @@ export type GetOneQuery = Pick<CommonQuery, "select" | "sort">;
 export type GetManyQuery = Pick<CommonQuery, "select" | "sort">;
 export type GetPageQuery = Pick<
   CommonQuery,
-  "select" | "sort" | "page" | "limit" | "offset"
+  "select" | "sort" | "page" | "limit" | "skip"
 >;
 export type GetBatchQuery = Pick<CommonQuery, "select" | "limit">;
 
