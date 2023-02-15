@@ -6,13 +6,13 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 
 export class NotificationMongoRepository
-  extends MongoRepository<Notification>
-  implements NotificationRepository
+    extends MongoRepository<Notification>
+    implements NotificationRepository
 {
-  constructor(
-    @InjectModel(Table.NOTIFICATION)
-    private readonly notificationModel: Model<Notification>,
-  ) {
-    super(notificationModel);
-  }
+    constructor(
+        @InjectModel(Table.NOTIFICATION)
+        private readonly notificationModel: Model<Notification>,
+    ) {
+        super(notificationModel);
+    }
 }

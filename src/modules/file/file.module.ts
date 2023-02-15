@@ -6,7 +6,10 @@ import { Table } from "@module/repository";
 import { FileMongoRepository } from "@module/file/repository/file-mongo.repository";
 
 @Module({
-  providers: [FileService, RepositoryProvider(Table.FILE, FileMongoRepository)],
-  controllers: [FileController],
+    providers: [
+        FileService,
+        RepositoryProvider(Table.FILE, FileMongoRepository),
+    ],
+    controllers: [FileController],
 })
 export class FileModule {}

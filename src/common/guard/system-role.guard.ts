@@ -7,23 +7,29 @@ import { SystemRole } from "../constant/enum";
 
 @Injectable()
 export class SystemRoleGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector) {}
+    constructor(private readonly reflector: Reflector) {}
 
-  canActivate(context: ExecutionContext): boolean {
-    const systemRoles =
-      this.reflector.get<SystemRole[]>("system-roles", context.getHandler()) ||
-      this.reflector.get<SystemRole[]>("system-roles", context.getClass());
+    canActivate(context: ExecutionContext): boolean {
+        const systemRoles =
+            this.reflector.get<SystemRole[]>(
+                "system-roles",
+                context.getHandler(),
+            ) ||
+            this.reflector.get<SystemRole[]>(
+                "system-roles",
+                context.getClass(),
+            );
 
-    if (systemRoles === undefined) {
-      return true;
+        if (systemRoles === undefined) {
+            return true;
+        }
+        const requestAuth = context.switchToHttp().getRequest<Request>().user;
+        if (requestAuth instanceof RequestAuthData) {
+            const payload = requestAuth.getPayload();
+            if (systemRoles.includes(payload.sub.systemRole)) {
+                return true;
+            }
+        }
+        throw ApiError.Forbidden("error-forbidden");
     }
-    const requestAuth = context.switchToHttp().getRequest<Request>().user;
-    if (requestAuth instanceof RequestAuthData) {
-      const payload = requestAuth.getPayload();
-      if (systemRoles.includes(payload.sub.systemRole)) {
-        return true;
-      }
-    }
-    throw ApiError.Forbidden("error-forbidden");
-  }
 }

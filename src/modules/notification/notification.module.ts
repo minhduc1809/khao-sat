@@ -7,11 +7,11 @@ import { NotificationService } from "./notification.service";
 import { NotificationController } from "./notification.controller";
 
 @Module({
-  imports: [OneSignalModule],
-  providers: [
-    NotificationService,
-    RepositoryProvider(Table.NOTIFICATION, NotificationMongoRepository),
-  ],
-  controllers: [NotificationController],
+    imports: [OneSignalModule],
+    providers: [
+        NotificationService,
+        RepositoryProvider(Table.NOTIFICATION, NotificationMongoRepository),
+    ],
+    controllers: [NotificationController],
 })
 export class NotificationModule {}

@@ -12,16 +12,16 @@ import { OneSignalController } from "./one-signal.controller";
 import { OneSignalService } from "./one-signal.service";
 
 @Module({
-  imports: [BullModule.registerQueue({ name: QueueName.ONE_SIGNAL })],
-  providers: [
-    OneSignalService,
-    OneSignalClient,
-    OneSignalProcessor,
-    RepositoryProvider(Table.ONE_SIGNAL_USER, OneSignalUserMongoRepository),
-    RepositoryProvider(Table.USER_TOPIC, UserTopicMongoRepository),
-    RepositoryProvider(Table.AUTH, AuthMongoRepository),
-  ],
-  controllers: [OneSignalController],
-  exports: [OneSignalService],
+    imports: [BullModule.registerQueue({ name: QueueName.ONE_SIGNAL })],
+    providers: [
+        OneSignalService,
+        OneSignalClient,
+        OneSignalProcessor,
+        RepositoryProvider(Table.ONE_SIGNAL_USER, OneSignalUserMongoRepository),
+        RepositoryProvider(Table.USER_TOPIC, UserTopicMongoRepository),
+        RepositoryProvider(Table.AUTH, AuthMongoRepository),
+    ],
+    controllers: [OneSignalController],
+    exports: [OneSignalService],
 })
 export class OneSignalModule {}

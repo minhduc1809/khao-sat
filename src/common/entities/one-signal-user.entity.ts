@@ -6,28 +6,28 @@ import { IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
 
 @Schema({
-  collection: Table.ONE_SIGNAL_USER,
-  timestamps: { createdAt: true, updatedAt: false },
+    collection: Table.ONE_SIGNAL_USER,
+    timestamps: { createdAt: true, updatedAt: false },
 })
 export class OneSignalUser implements BaseEntity {
-  @StrObjectId()
-  _id: string;
+    @StrObjectId()
+    _id: string;
 
-  @IsString()
-  @Prop({ index: true, required: true })
-  playerId: string;
+    @IsString()
+    @Prop({ index: true, required: true })
+    playerId: string;
 
-  @Prop({ index: true, ref: Table.AUTH, required: true })
-  auth: string;
+    @Prop({ index: true, ref: Table.AUTH, required: true })
+    auth: string;
 
-  @Prop({ index: true, ref: Table.USER, required: true })
-  user: string;
+    @Prop({ index: true, ref: Table.USER, required: true })
+    user: string;
 
-  @Prop()
-  inactiveAt?: Date;
+    @Prop()
+    inactiveAt?: Date;
 
-  @Prop({ expires: 0 })
-  expireAt?: Date;
+    @Prop({ expires: 0 })
+    expireAt?: Date;
 }
 
 export type OneSignalUserDocument = HydratedDocument<OneSignalUser>;

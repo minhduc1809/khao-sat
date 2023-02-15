@@ -6,12 +6,12 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 
 export class AuthMongoRepository
-  extends MongoRepository<Auth>
-  implements AuthRepository
+    extends MongoRepository<Auth>
+    implements AuthRepository
 {
-  constructor(
-    @InjectModel(Table.AUTH) private readonly authModel: Model<Auth>,
-  ) {
-    super(authModel);
-  }
+    constructor(
+        @InjectModel(Table.AUTH) private readonly authModel: Model<Auth>,
+    ) {
+        super(authModel);
+    }
 }

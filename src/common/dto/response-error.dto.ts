@@ -4,28 +4,28 @@ import { ApiHideProperty, ApiProperty } from "@nestjs/swagger";
 import { ResponseDto } from "./response.dto";
 
 export class ResponseErrorDto extends ResponseDto {
-  code: ErrorCode;
+    code: ErrorCode;
 
-  @ApiProperty({ type: Number })
-  status: HttpStatus;
+    @ApiProperty({ type: Number })
+    status: HttpStatus;
 
-  message: string;
+    message: string;
 
-  @ApiHideProperty()
-  detail?: any;
+    @ApiHideProperty()
+    detail?: any;
 
-  constructor(code: ErrorCode, status: HttpStatus, message: string) {
-    super(false);
-    this.code = code;
-    this.status = status;
-    this.message = message;
-  }
+    constructor(code: ErrorCode, status: HttpStatus, message: string) {
+        super(false);
+        this.code = code;
+        this.status = status;
+        this.message = message;
+    }
 
-  getCode() {
-    return this.code;
-  }
+    getCode() {
+        return this.code;
+    }
 
-  getStatus() {
-    return this.status;
-  }
+    getStatus() {
+        return this.status;
+    }
 }

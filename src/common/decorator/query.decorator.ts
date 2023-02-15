@@ -4,4 +4,4 @@ import { Query, Type } from "@nestjs/common";
 
 export const RequestQuery = () => Query(RequestQueryPipe);
 export const RequestCondition = (schema: Type<unknown>) =>
-  Query("condition", new RequestConditionPipe(schema));
+    Query("condition", new RequestConditionPipe(schema));

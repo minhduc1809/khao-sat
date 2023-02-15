@@ -7,15 +7,15 @@ export type ObjectID = Types.ObjectId;
 export const ObjectID = Types.ObjectId;
 
 export const StrObjectId = () =>
-  applyDecorators(
-    Prop({ type: String, default: () => new ObjectID().toString() }),
-  );
+    applyDecorators(
+        Prop({ type: String, default: () => new ObjectID().toString() }),
+    );
 
 export const createUserPassword = async (password: string) =>
-  hash(password, 10);
+    hash(password, 10);
 export const compareUserPassword = async (
-  password: string,
-  hashPassword: string,
+    password: string,
+    hashPassword: string,
 ) => compare(password, hashPassword);
 
 export const MAX_TOPIC_SUBSCRIPTION = 5000;

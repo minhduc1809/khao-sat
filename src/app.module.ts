@@ -19,54 +19,54 @@ import { FileModule } from "./modules/file/file.module";
 import { SettingModule } from "./modules/setting/setting.module";
 
 @Module({
-  imports: [
-    I18nModule.forRoot({
-      fallbackLanguage: "vi",
-      loaderOptions: {
-        path: path.join(__dirname, "/common/i18n/"),
-        watch: true,
-      },
-      resolvers: [
-        { use: QueryResolver, options: ["lang"] },
-        AcceptLanguageResolver,
-      ],
-    }),
-    BullModule.forRootAsync({
-      useFactory: async (configService: ConfigService) => ({
-        redis: {
-          host: configService.get<string>("redis.host"),
-          port: configService.get<number>("redis.port"),
-          password: configService.get<string>("redis.password"),
+    imports: [
+        I18nModule.forRoot({
+            fallbackLanguage: "vi",
+            loaderOptions: {
+                path: path.join(__dirname, "/common/i18n/"),
+                watch: true,
+            },
+            resolvers: [
+                { use: QueryResolver, options: ["lang"] },
+                AcceptLanguageResolver,
+            ],
+        }),
+        BullModule.forRootAsync({
+            useFactory: async (configService: ConfigService) => ({
+                redis: {
+                    host: configService.get<string>("redis.host"),
+                    port: configService.get<number>("redis.port"),
+                    password: configService.get<string>("redis.password"),
+                },
+            }),
+            inject: [ConfigService],
+        }),
+        ConfigModule.forRoot({
+            load: [configuration],
+            isGlobal: true,
+        }),
+        MongooseModule.forRootAsync({
+            useClass: MongooseConfigService,
+            inject: [ConfigService],
+        }),
+        RepositoryModule,
+        AuthModule,
+        UserModule,
+        OneSignalModule,
+        NotificationModule,
+        TopicModule,
+        FileModule,
+        SettingModule,
+    ],
+    providers: [
+        {
+            provide: APP_FILTER,
+            useClass: HttpExceptionFilter,
         },
-      }),
-      inject: [ConfigService],
-    }),
-    ConfigModule.forRoot({
-      load: [configuration],
-      isGlobal: true,
-    }),
-    MongooseModule.forRootAsync({
-      useClass: MongooseConfigService,
-      inject: [ConfigService],
-    }),
-    RepositoryModule,
-    AuthModule,
-    UserModule,
-    OneSignalModule,
-    NotificationModule,
-    TopicModule,
-    FileModule,
-    SettingModule,
-  ],
-  providers: [
-    {
-      provide: APP_FILTER,
-      useClass: HttpExceptionFilter,
-    },
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: TransformResponseInterceptor,
-    },
-  ],
+        {
+            provide: APP_INTERCEPTOR,
+            useClass: TransformResponseInterceptor,
+        },
+    ],
 })
 export class AppModule {}

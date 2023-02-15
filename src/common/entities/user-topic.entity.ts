@@ -6,14 +6,14 @@ import { Prop, raw, Schema, SchemaFactory } from "@nestjs/mongoose";
 
 @Schema({ collection: Table.USER_TOPIC })
 export class UserTopic implements BaseEntity {
-  @StrObjectId()
-  _id: string;
+    @StrObjectId()
+    _id: string;
 
-  @Prop({ required: true, ref: Table.USER, index: true })
-  user: string;
+    @Prop({ required: true, ref: Table.USER, index: true })
+    user: string;
 
-  @Prop(raw([{ type: TopicSubscription }]))
-  subscriptions: TopicSubscription[];
+    @Prop(raw([{ type: TopicSubscription }]))
+    subscriptions: TopicSubscription[];
 }
 
 export const UserTopicSchema = SchemaFactory.createForClass(UserTopic);

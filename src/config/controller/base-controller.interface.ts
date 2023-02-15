@@ -3,36 +3,36 @@ import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 
 export interface BaseController<E extends BaseEntity> {
-  create(dto: unknown): Promise<E>;
+    create(dto: unknown): Promise<E>;
 
-  getMany(conditions: unknown, query: GetManyQuery): Promise<E[]>;
+    getMany(conditions: unknown, query: GetManyQuery): Promise<E[]>;
 
-  getPage(conditions: unknown, query: GetPageQuery): Promise<PageableDto<E>>;
+    getPage(conditions: unknown, query: GetPageQuery): Promise<PageableDto<E>>;
 
-  getById(id: string): Promise<E>;
+    getById(id: string): Promise<E>;
 
-  updateById(id: string, dto: unknown): Promise<E>;
+    updateById(id: string, dto: unknown): Promise<E>;
 
-  deleteById(id: string): Promise<E>;
+    deleteById(id: string): Promise<E>;
 }
 
 export interface BaseControllerConfig {
-  authorize?: boolean;
-  roles?: SystemRole[];
-  routes?: {
-    [key in BaseRoute]?: BaseRouteConfig;
-  };
+    authorize?: boolean;
+    roles?: SystemRole[];
+    routes?: {
+        [key in BaseRoute]?: BaseRouteConfig;
+    };
 }
 
 export interface BaseRouteConfig {
-  enable?: boolean;
-  roles?: SystemRole[];
+    enable?: boolean;
+    roles?: SystemRole[];
 }
 
 export type BaseRoute =
-  | "create"
-  | "getMany"
-  | "getPage"
-  | "getById"
-  | "updateById"
-  | "deleteById";
+    | "create"
+    | "getMany"
+    | "getPage"
+    | "getById"
+    | "updateById"
+    | "deleteById";

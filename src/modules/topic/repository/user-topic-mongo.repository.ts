@@ -7,48 +7,49 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 
 export class UserTopicMongoRepository
-  extends MongoRepository<UserTopic>
-  implements UserTopicRepository
+    extends MongoRepository<UserTopic>
+    implements UserTopicRepository
 {
-  constructor(
-    @InjectModel(Table.USER_TOPIC)
-    private readonly userTopicModel: Model<UserTopic>,
-  ) {
-    super(userTopicModel);
-  }
+    constructor(
+        @InjectModel(Table.USER_TOPIC)
+        private readonly userTopicModel: Model<UserTopic>,
+    ) {
+        super(userTopicModel);
+    }
 
-  async bulkUserSubscribeTopic(
-    batch: Array<Pick<UserTopic, "user"> & TopicSubscription>,
-  ): Promise<void> {
-    const distinctUserIds = [...new Set(batch.map((ts) => ts.user))];
+    async bulkUserSubscribeTopic(
+        batch: Array<Pick<UserTopic, "user"> & TopicSubscription>,
+    ): Promise<void> {
+        const distinctUserIds = [...new Set(batch.map((ts) => ts.user))];
 
-    const unorderBulk =
-      this.userTopicModel.collection.initializeUnorderedBulkOp();
-    distinctUserIds.forEach((user) => {
-      unorderBulk.find({ user }).upsert().updateOne({});
-    });
-    await unorderBulk.execute();
+        const unorderBulk =
+            this.userTopicModel.collection.initializeUnorderedBulkOp();
+        distinctUserIds.forEach((user) => {
+            unorderBulk.find({ user }).upsert().updateOne({});
+        });
+        await unorderBulk.execute();
 
-    const orderBulk = this.userTopicModel.collection.initializeOrderedBulkOp();
-    batch.forEach((ts) => {
-      const { user, ...subscription } = ts;
-      orderBulk
-        .find({
-          user,
-          "subscriptions.topic": { $ne: ts.topic },
-        })
-        .updateOne({ $push: { subscriptions: subscription } });
-    });
-    await orderBulk.execute();
-  }
+        const orderBulk =
+            this.userTopicModel.collection.initializeOrderedBulkOp();
+        batch.forEach((ts) => {
+            const { user, ...subscription } = ts;
+            orderBulk
+                .find({
+                    user,
+                    "subscriptions.topic": { $ne: ts.topic },
+                })
+                .updateOne({ $push: { subscriptions: subscription } });
+        });
+        await orderBulk.execute();
+    }
 
-  async existMaxSubscription(
-    user: string,
-    maxLength: number,
-  ): Promise<boolean> {
-    return this.exists({
-      user,
-      [`subscriptions.${maxLength}`]: { $exists: true },
-    });
-  }
+    async existMaxSubscription(
+        user: string,
+        maxLength: number,
+    ): Promise<boolean> {
+        return this.exists({
+            user,
+            [`subscriptions.${maxLength}`]: { $exists: true },
+        });
+    }
 }

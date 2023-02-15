@@ -12,23 +12,23 @@ import { Request } from "express";
 @Controller("auth")
 @ApiTags("auth")
 export class AuthPublicController {
-  constructor(private readonly authService: AuthService) {}
+    constructor(private readonly authService: AuthService) {}
 
-  @ApiRecordResponse(LoginResponseDto)
-  @Post("login")
-  async login(@Req() req: Request, @Body() dto: LoginRequestDto) {
-    return this.authService.login(req, dto);
-  }
+    @ApiRecordResponse(LoginResponseDto)
+    @Post("login")
+    async login(@Req() req: Request, @Body() dto: LoginRequestDto) {
+        return this.authService.login(req, dto);
+    }
 
-  @ApiRecordResponse(Auth)
-  @Post("logout")
-  async logout(@Body() dto: LogoutDto) {
-    await this.authService.logout(dto);
-  }
+    @ApiRecordResponse(Auth)
+    @Post("logout")
+    async logout(@Body() dto: LogoutDto) {
+        await this.authService.logout(dto);
+    }
 
-  @ApiRecordResponse(LoginRequestDto)
-  @Post("refresh")
-  async refreshToken(@Body() dto: RefreshTokenDto) {
-    return this.authService.refreshTokens(dto);
-  }
+    @ApiRecordResponse(LoginRequestDto)
+    @Post("refresh")
+    async refreshToken(@Body() dto: RefreshTokenDto) {
+        return this.authService.refreshTokens(dto);
+    }
 }

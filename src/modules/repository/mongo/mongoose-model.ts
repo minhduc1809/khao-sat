@@ -8,16 +8,16 @@ import { MongooseModule } from "@nestjs/mongoose";
 import { Schema } from "mongoose";
 
 const SCHEMA_LIST: Schema[] = [
-  UserSchema,
-  OneSignalUserSchema,
-  NotificationSchema,
-  TopicSchema,
-  UserTopicSchema,
-  FileSchema,
+    UserSchema,
+    OneSignalUserSchema,
+    NotificationSchema,
+    TopicSchema,
+    UserTopicSchema,
+    FileSchema,
 ];
 
 const MongooseModel = MongooseModule.forFeature(
-  SCHEMA_LIST.map((schema) => ({ name: schema.get("collection"), schema })),
+    SCHEMA_LIST.map((schema) => ({ name: schema.get("collection"), schema })),
 );
 
 export default MongooseModel;

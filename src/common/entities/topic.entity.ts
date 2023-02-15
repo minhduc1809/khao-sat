@@ -6,17 +6,17 @@ import { HydratedDocument } from "mongoose";
 
 @Schema({ collection: Table.TOPIC })
 export class Topic implements BaseEntity {
-  @StrObjectId()
-  _id: string;
+    @StrObjectId()
+    _id: string;
 
-  @Prop({ unique: true, required: true })
-  key: string;
+    @Prop({ unique: true, required: true })
+    key: string;
 
-  @Prop({ required: true })
-  name: string;
+    @Prop({ required: true })
+    name: string;
 
-  @Prop()
-  lastNotifyAt?: Date;
+    @Prop()
+    lastNotifyAt?: Date;
 }
 
 export type TopicDocument = HydratedDocument<Topic>;

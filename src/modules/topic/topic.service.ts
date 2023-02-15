@@ -10,43 +10,43 @@ import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class TopicService {
-  constructor(
-    @InjectRepository(Table.TOPIC)
-    private readonly topicRepository: TopicRepository,
-    @InjectRepository(Table.USER_TOPIC)
-    private readonly userTopicRepository: UserTopicRepository,
-  ) {}
+    constructor(
+        @InjectRepository(Table.TOPIC)
+        private readonly topicRepository: TopicRepository,
+        @InjectRepository(Table.USER_TOPIC)
+        private readonly userTopicRepository: UserTopicRepository,
+    ) {}
 
-  async userSubscribeTopic(user: User, subscription: TopicSubscription) {
-    const topic = await this.topicRepository.getById(subscription.topic);
-    if (!topic) {
-      throw ApiError.NotFound("error-topic-not-found");
-    }
+    async userSubscribeTopic(user: User, subscription: TopicSubscription) {
+        const topic = await this.topicRepository.getById(subscription.topic);
+        if (!topic) {
+            throw ApiError.NotFound("error-topic-not-found");
+        }
 
-    const existSubscription = await this.userTopicRepository.exists({
-      user: user._id,
-      "subscriptions.topic": subscription.topic,
-    });
-    if (existSubscription) {
-      throw ApiError.Conflict("error-topic-subscribed", topic.name);
-    }
+        const existSubscription = await this.userTopicRepository.exists({
+            user: user._id,
+            "subscriptions.topic": subscription.topic,
+        });
+        if (existSubscription) {
+            throw ApiError.Conflict("error-topic-subscribed", topic.name);
+        }
 
-    const existMaxSubscription =
-      await this.userTopicRepository.existMaxSubscription(
-        user._id,
-        MAX_TOPIC_SUBSCRIPTION,
-      );
-    if (existMaxSubscription) {
-      throw ApiError.BadRequest(
-        "error-topic-subscription-limit-exceed",
-        String(MAX_TOPIC_SUBSCRIPTION),
-      );
+        const existMaxSubscription =
+            await this.userTopicRepository.existMaxSubscription(
+                user._id,
+                MAX_TOPIC_SUBSCRIPTION,
+            );
+        if (existMaxSubscription) {
+            throw ApiError.BadRequest(
+                "error-topic-subscription-limit-exceed",
+                String(MAX_TOPIC_SUBSCRIPTION),
+            );
+        }
+        await this.userTopicRepository.updateOne(
+            { user: user._id },
+            { $push: { subscriptions: subscription } },
+            { upsert: true },
+        );
+        return subscription;
     }
-    await this.userTopicRepository.updateOne(
-      { user: user._id },
-      { $push: { subscriptions: subscription } },
-      { upsert: true },
-    );
-    return subscription;
-  }
 }

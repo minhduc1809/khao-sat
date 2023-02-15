@@ -7,28 +7,28 @@ import { HydratedDocument } from "mongoose";
 
 @Schema({ collection: Table.FILE })
 export class File implements BaseEntity {
-  @StrObjectId()
-  _id: string;
+    @StrObjectId()
+    _id: string;
 
-  @IsString()
-  @Prop({ required: true })
-  name: string;
+    @IsString()
+    @Prop({ required: true })
+    name: string;
 
-  @IsString()
-  @Prop()
-  description?: string;
+    @IsString()
+    @Prop()
+    description?: string;
 
-  @IsString()
-  @Prop({ required: true, ref: Table.USER })
-  author: string;
+    @IsString()
+    @Prop({ required: true, ref: Table.USER })
+    author: string;
 
-  @IsString()
-  @Prop({ required: true })
-  authorName: string;
+    @IsString()
+    @Prop({ required: true })
+    authorName: string;
 
-  @IsString()
-  @Prop({ required: true })
-  mimetype: string;
+    @IsString()
+    @Prop({ required: true })
+    mimetype: string;
 }
 
 export const FileSchema = SchemaFactory.createForClass(File);

@@ -5,33 +5,33 @@ import { Prop, Schema } from "@nestjs/mongoose";
 import mongoose, { HydratedDocument } from "mongoose";
 
 @Schema({
-  collection: Table.AUTH,
-  timestamps: true,
+    collection: Table.AUTH,
+    timestamps: true,
 })
 export class Auth implements BaseEntity {
-  @StrObjectId()
-  _id: string;
+    @StrObjectId()
+    _id: string;
 
-  @Prop()
-  ip: string;
+    @Prop()
+    ip: string;
 
-  @Prop({ type: String, enum: Object.values(ClientPlatform) })
-  platform: ClientPlatform;
+    @Prop({ type: String, enum: Object.values(ClientPlatform) })
+    platform: ClientPlatform;
 
-  @Prop({ type: mongoose.Schema.Types.Mixed })
-  userAgent: any;
+    @Prop({ type: mongoose.Schema.Types.Mixed })
+    userAgent: any;
 
-  @Prop()
-  origin: string;
+    @Prop()
+    origin: string;
 
-  @Prop({ index: true, ref: Table.USER })
-  user: string;
+    @Prop({ index: true, ref: Table.USER })
+    user: string;
 
-  @Prop()
-  jti?: string;
+    @Prop()
+    jti?: string;
 
-  @Prop()
-  exp?: number;
+    @Prop()
+    exp?: number;
 }
 
 export type AuthDocument = HydratedDocument<Auth>;

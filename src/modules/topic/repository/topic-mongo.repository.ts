@@ -6,12 +6,12 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 
 export class TopicMongoRepository
-  extends MongoRepository<Topic>
-  implements TopicRepository
+    extends MongoRepository<Topic>
+    implements TopicRepository
 {
-  constructor(
-    @InjectModel(Table.TOPIC) private readonly topicModel: Model<Topic>,
-  ) {
-    super(topicModel);
-  }
+    constructor(
+        @InjectModel(Table.TOPIC) private readonly topicModel: Model<Topic>,
+    ) {
+        super(topicModel);
+    }
 }

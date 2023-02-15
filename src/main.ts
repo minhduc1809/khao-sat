@@ -7,74 +7,78 @@ import { I18nMiddleware } from "nestjs-i18n";
 import { AppModule } from "./app.module";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create(AppModule);
 
-  app.enableCors();
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-    }),
-  );
+    app.enableCors();
+    app.useGlobalPipes(
+        new ValidationPipe({
+            whitelist: true,
+        }),
+    );
 
-  const configService = app.get(ConfigService<Configuration>);
-  const {
-    port,
-    documentPath,
-    address: serverAddress,
-  } = configService.get("server", {
-    infer: true,
-  });
+    const configService = app.get(ConfigService<Configuration>);
+    const {
+        port,
+        documentPath,
+        address: serverAddress,
+    } = configService.get("server", {
+        infer: true,
+    });
 
-  const swaggerConfig = new DocumentBuilder()
-    .addServer(serverAddress, "Server")
-    .addServer(`http://localhost:${port}`, "Local")
-    .addBearerAuth()
-    .setVersion("0.0.1")
-    .build();
+    const swaggerConfig = new DocumentBuilder()
+        .addServer(serverAddress, "Server")
+        .addServer(`http://localhost:${port}`, "Local")
+        .addBearerAuth()
+        .setVersion("0.0.1")
+        .build();
 
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup(documentPath, app, document, {
-    swaggerOptions: {
-      displayRequestDuration: true,
-      filter: true,
-      operationsSorter: (a: any, b: any) => {
-        const order: { [field: string]: string } = {
-          get: "0",
-          post: "1",
-          put: "2",
-          delete: "3",
-        };
-        const [pathA, methodA]: [string, string] = [
-          a._root.entries[0][1],
-          a._root.entries[1][1],
-        ];
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup(documentPath, app, document, {
+        swaggerOptions: {
+            displayRequestDuration: true,
+            filter: true,
+            operationsSorter: (a: any, b: any) => {
+                const order: { [field: string]: string } = {
+                    get: "0",
+                    post: "1",
+                    put: "2",
+                    delete: "3",
+                };
+                const [pathA, methodA]: [string, string] = [
+                    a._root.entries[0][1],
+                    a._root.entries[1][1],
+                ];
 
-        const [pathB, methodB]: [string, string] = [
-          b._root.entries[0][1],
-          b._root.entries[1][1],
-        ];
-        return (
-          pathA.localeCompare(pathB) ||
-          order[methodA].localeCompare(order[methodB])
-        );
-      },
-      plugins: [
-        () => {
-          return {
-            fn: {
-              opsFilter: (taggedOps: any, phrase: string) => {
-                return taggedOps.filter((_: unknown, tag: string) => {
-                  return tag.toLowerCase().includes(phrase.toLowerCase());
-                });
-              },
+                const [pathB, methodB]: [string, string] = [
+                    b._root.entries[0][1],
+                    b._root.entries[1][1],
+                ];
+                return (
+                    pathA.localeCompare(pathB) ||
+                    order[methodA].localeCompare(order[methodB])
+                );
             },
-          };
+            plugins: [
+                () => {
+                    return {
+                        fn: {
+                            opsFilter: (taggedOps: any, phrase: string) => {
+                                return taggedOps.filter(
+                                    (_: unknown, tag: string) => {
+                                        return tag
+                                            .toLowerCase()
+                                            .includes(phrase.toLowerCase());
+                                    },
+                                );
+                            },
+                        },
+                    };
+                },
+            ],
         },
-      ],
-    },
-  });
+    });
 
-  app.use(I18nMiddleware);
-  await app.listen(port);
+    app.use(I18nMiddleware);
+    await app.listen(port);
 }
 bootstrap();

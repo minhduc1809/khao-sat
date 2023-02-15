@@ -4,15 +4,15 @@ import mongoose from "mongoose";
 
 @Schema({ _id: false })
 export class TopicSubscription {
-  @Prop({ required: true, ref: Table.TOPIC })
-  topic: string;
+    @Prop({ required: true, ref: Table.TOPIC })
+    topic: string;
 
-  @Prop({ required: true })
-  joinedAt: Date;
+    @Prop({ required: true })
+    joinedAt: Date;
 
-  @Prop({ type: mongoose.Schema.Types.Mixed })
-  info?: any;
+    @Prop({ type: mongoose.Schema.Types.Mixed })
+    info?: any;
 }
 
 export const TopicSubscriptionSchema =
-  SchemaFactory.createForClass(TopicSubscription);
+    SchemaFactory.createForClass(TopicSubscription);

@@ -9,18 +9,18 @@ import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class NotificationService {
-  constructor(
-    @InjectRepository(Table.NOTIFICATION)
-    private readonly notificationRepository: NotificationRepository,
+    constructor(
+        @InjectRepository(Table.NOTIFICATION)
+        private readonly notificationRepository: NotificationRepository,
 
-    private readonly oneSignalService: OneSignalService,
-  ) {}
+        private readonly oneSignalService: OneSignalService,
+    ) {}
 
-  async createNotification(user: User, dto: CreateDocument<Notification>) {
-    dto.senderName = user.fullname;
-    dto.sender = user._id;
-    const res = await this.notificationRepository.create(dto);
-    this.oneSignalService.sendNotification(dto);
-    return res;
-  }
+    async createNotification(user: User, dto: CreateDocument<Notification>) {
+        dto.senderName = user.fullname;
+        dto.sender = user._id;
+        const res = await this.notificationRepository.create(dto);
+        this.oneSignalService.sendNotification(dto);
+        return res;
+    }
 }

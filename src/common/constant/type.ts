@@ -2,19 +2,19 @@ export type UpdateManyResult = { n?: number; affected: number };
 export type DeleteManyResult = { n?: number; deleted: number };
 
 export type CommonQuery = {
-  select?: { [field: string]: 0 | 1 };
-  sort?: { [field: string]: -1 | 1 };
-  page?: number;
-  limit?: number;
-  skip?: number;
+    select?: { [field: string]: 0 | 1 };
+    sort?: { [field: string]: -1 | 1 };
+    page?: number;
+    limit?: number;
+    skip?: number;
 };
 
 export type GetByIdQuery = Pick<CommonQuery, "select">;
 export type GetOneQuery = Pick<CommonQuery, "select" | "sort">;
 export type GetManyQuery = Pick<CommonQuery, "select" | "sort">;
 export type GetPageQuery = Pick<
-  CommonQuery,
-  "select" | "sort" | "page" | "limit" | "skip"
+    CommonQuery,
+    "select" | "sort" | "page" | "limit" | "skip"
 >;
 export type GetBatchQuery = Pick<CommonQuery, "select" | "limit">;
 

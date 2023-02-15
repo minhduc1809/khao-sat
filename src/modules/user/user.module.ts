@@ -6,8 +6,11 @@ import { UserController } from "./user.controller";
 import { UserService } from "./user.service";
 
 @Module({
-  controllers: [UserController],
-  providers: [UserService, RepositoryProvider(Table.USER, UserMongoRepository)],
-  exports: [UserService],
+    controllers: [UserController],
+    providers: [
+        UserService,
+        RepositoryProvider(Table.USER, UserMongoRepository),
+    ],
+    exports: [UserService],
 })
 export class UserModule {}

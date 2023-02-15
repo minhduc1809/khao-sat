@@ -1,8 +1,8 @@
 import { ApiRecordResponse } from "@common/decorator/api.decorator";
 import {
-  Authorization,
-  ReqPayload,
-  ReqUser,
+    Authorization,
+    ReqPayload,
+    ReqUser,
 } from "@common/decorator/auth.decorator";
 import { OneSignalUser } from "@common/entities/one-signal-user.entity";
 import { User } from "@common/entities/user.entity";
@@ -16,15 +16,15 @@ import { ApiTags } from "@nestjs/swagger";
 @ApiTags("one-signal")
 @Authorization()
 export class OneSignalController {
-  constructor(private readonly oneSignalService: OneSignalService) {}
+    constructor(private readonly oneSignalService: OneSignalService) {}
 
-  @ApiRecordResponse(OneSignalUser)
-  @Put("user")
-  async updateOneSignalUser(
-    @ReqUser() user: User,
-    @ReqPayload() payload: AccessJwtPayload,
-    @Body() dto: UpdateOneSignalUserDto,
-  ) {
-    return this.oneSignalService.updateOneSignalUser(user, payload, dto);
-  }
+    @ApiRecordResponse(OneSignalUser)
+    @Put("user")
+    async updateOneSignalUser(
+        @ReqUser() user: User,
+        @ReqPayload() payload: AccessJwtPayload,
+        @Body() dto: UpdateOneSignalUserDto,
+    ) {
+        return this.oneSignalService.updateOneSignalUser(user, payload, dto);
+    }
 }

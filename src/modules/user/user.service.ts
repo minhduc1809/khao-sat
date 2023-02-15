@@ -12,31 +12,34 @@ import bcrypt from "bcryptjs";
 
 @Injectable()
 export class UserService extends BaseService<User, UserRepository> {
-  constructor(
-    @InjectRepository(Table.USER)
-    private readonly userRepository: UserRepository,
-  ) {
-    super(userRepository, { notFoundCode: "error-user-not-found" });
-  }
-
-  async create(dto: CreateUserDto): Promise<User> {
-    dto.password = await createUserPassword(dto.password);
-    return this.userRepository.create(dto);
-  }
-
-  async changePasswordMe(user: User, dto: ChangePasswordDto) {
-    const correctOldPassword = await this.comparePassword(user, dto.oldPass);
-    if (!correctOldPassword) {
-      throw ApiError.BadRequest("error-old-password-wrong");
+    constructor(
+        @InjectRepository(Table.USER)
+        private readonly userRepository: UserRepository,
+    ) {
+        super(userRepository, { notFoundCode: "error-user-not-found" });
     }
-    user.password = await createUserPassword(dto.newPass);
-    const res = await this.userRepository.updateById(user._id, {
-      $set: { password: dto.oldPass },
-    });
-    return res;
-  }
 
-  async comparePassword(user: User, password: string) {
-    return bcrypt.compare(password, user.password);
-  }
+    async create(dto: CreateUserDto): Promise<User> {
+        dto.password = await createUserPassword(dto.password);
+        return this.userRepository.create(dto);
+    }
+
+    async changePasswordMe(user: User, dto: ChangePasswordDto) {
+        const correctOldPassword = await this.comparePassword(
+            user,
+            dto.oldPass,
+        );
+        if (!correctOldPassword) {
+            throw ApiError.BadRequest("error-old-password-wrong");
+        }
+        user.password = await createUserPassword(dto.newPass);
+        const res = await this.userRepository.updateById(user._id, {
+            $set: { password: dto.oldPass },
+        });
+        return res;
+    }
+
+    async comparePassword(user: User, password: string) {
+        return bcrypt.compare(password, user.password);
+    }
 }

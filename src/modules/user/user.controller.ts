@@ -11,17 +11,17 @@ import { ApiTags } from "@nestjs/swagger";
 @Controller("user")
 @ApiTags("user")
 export class UserController extends BaseControllerFactory<User>(
-  User,
-  UserConditionDto,
-  CreateUserDto,
-  UpdateUserDto,
+    User,
+    UserConditionDto,
+    CreateUserDto,
+    UpdateUserDto,
 ) {
-  constructor(private readonly userService: UserService) {
-    super(userService);
-  }
+    constructor(private readonly userService: UserService) {
+        super(userService);
+    }
 
-  @Put("me/password")
-  async changePasswordMe(@Body() dto: ChangePasswordDto) {
-    return this.userService.changePasswordMe(null, dto);
-  }
+    @Put("me/password")
+    async changePasswordMe(@Body() dto: ChangePasswordDto) {
+        return this.userService.changePasswordMe(null, dto);
+    }
 }

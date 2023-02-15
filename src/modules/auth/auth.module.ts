@@ -10,13 +10,13 @@ import { AuthPublicController } from "./auth-public.controller";
 import { AuthService } from "./auth.service";
 
 @Module({
-  imports: [JwtModule.register({}), UserModule],
-  providers: [
-    AuthService,
-    RepositoryProvider(Table.AUTH, AuthMongoRepository),
-    RepositoryProvider(Table.USER, UserMongoRepository),
-    JwtStrategy,
-  ],
-  controllers: [AuthPublicController],
+    imports: [JwtModule.register({}), UserModule],
+    providers: [
+        AuthService,
+        RepositoryProvider(Table.AUTH, AuthMongoRepository),
+        RepositoryProvider(Table.USER, UserMongoRepository),
+        JwtStrategy,
+    ],
+    controllers: [AuthPublicController],
 })
 export class AuthModule {}

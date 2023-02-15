@@ -2,31 +2,41 @@ import { CommonQuery } from "@common/constant";
 import { ApiProperty } from "@nestjs/swagger";
 
 export class PageableDto<T = any> {
-  total: number;
-  skip: number;
-  limit: number;
-  page: number;
+    total: number;
+    skip: number;
+    limit: number;
+    page: number;
 
-  @ApiProperty()
-  result: T[];
+    @ApiProperty()
+    result: T[];
 
-  constructor(
-    page: number,
-    skip: number,
-    limit: number,
-    total: number,
-    result: T[],
-  ) {
-    Object.assign(this, {
-      page,
-      skip,
-      limit,
-      total,
-      result,
-    });
-  }
+    constructor(
+        page: number,
+        skip: number,
+        limit: number,
+        total: number,
+        result: T[],
+    ) {
+        Object.assign(this, {
+            page,
+            skip,
+            limit,
+            total,
+            result,
+        });
+    }
 
-  static create(query: CommonQuery, total: number, result: any[]): PageableDto {
-    return new PageableDto(query.page, query.skip, query.limit, total, result);
-  }
+    static create(
+        query: CommonQuery,
+        total: number,
+        result: any[],
+    ): PageableDto {
+        return new PageableDto(
+            query.page,
+            query.skip,
+            query.limit,
+            total,
+            result,
+        );
+    }
 }

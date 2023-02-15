@@ -6,14 +6,14 @@ import * as OneSignal from "onesignal-node";
 export const ONE_SIGNAL_CLIENT = "ONE_SIGNAL_CLIENT";
 
 export const OneSignalClient: Provider = {
-  provide: ONE_SIGNAL_CLIENT,
-  useFactory: (configService: ConfigService<Configuration>) => {
-    const { appId, apiKey } = configService.get("oneSignal", {
-      infer: true,
-    });
-    return new OneSignal.Client(appId, apiKey);
-  },
-  inject: [ConfigService],
+    provide: ONE_SIGNAL_CLIENT,
+    useFactory: (configService: ConfigService<Configuration>) => {
+        const { appId, apiKey } = configService.get("oneSignal", {
+            infer: true,
+        });
+        return new OneSignal.Client(appId, apiKey);
+    },
+    inject: [ConfigService],
 };
 
 export type OneSignalClient = OneSignal.Client;

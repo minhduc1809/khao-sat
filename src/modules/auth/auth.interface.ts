@@ -1,24 +1,24 @@
 import { ClientPlatform, SystemRole } from "@common/constant";
 
 export interface AccessJwtPayload {
-  jti: string;
-  sub: {
-    auth: string;
-    user: string;
-    username: string;
-    platform: ClientPlatform;
-    systemRole: SystemRole;
-  };
-  exp?: number;
+    jti: string;
+    sub: {
+        auth: string;
+        user: string;
+        username: string;
+        platform: ClientPlatform;
+        systemRole: SystemRole;
+    };
+    exp?: number;
 }
 
 export interface RefreshJwtPayload {
-  jti: string;
-  sub: {
-    auth: string;
-    user: string;
-    username: string;
-    platform: ClientPlatform;
-  };
-  exp?: number;
+    jti: string;
+    sub: {
+        auth: string;
+        user: string;
+        username: string;
+        platform: ClientPlatform;
+    };
+    exp?: number;
 }

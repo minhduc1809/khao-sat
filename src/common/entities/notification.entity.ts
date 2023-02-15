@@ -6,64 +6,64 @@ import { IsEnum, IsOptional, IsString } from "class-validator";
 import mongoose, { HydratedDocument } from "mongoose";
 
 @Schema({
-  collection: Table.NOTIFICATION,
+    collection: Table.NOTIFICATION,
 })
 export class Notification implements BaseEntity {
-  @StrObjectId()
-  _id: string;
+    @StrObjectId()
+    _id: string;
 
-  @IsString()
-  @Prop({ required: true })
-  title: string;
+    @IsString()
+    @Prop({ required: true })
+    title: string;
 
-  @IsString()
-  @Prop({ required: true })
-  senderName: string;
+    @IsString()
+    @Prop({ required: true })
+    senderName: string;
 
-  @IsString()
-  @Prop()
-  @IsOptional()
-  sender?: string;
+    @IsString()
+    @Prop()
+    @IsOptional()
+    sender?: string;
 
-  @IsString()
-  @Prop()
-  @IsOptional()
-  description?: string;
+    @IsString()
+    @Prop()
+    @IsOptional()
+    description?: string;
 
-  @IsString()
-  @Prop()
-  @IsOptional()
-  content?: string;
+    @IsString()
+    @Prop()
+    @IsOptional()
+    content?: string;
 
-  @IsString()
-  @Prop()
-  @IsOptional()
-  imageUrl?: string;
+    @IsString()
+    @Prop()
+    @IsOptional()
+    imageUrl?: string;
 
-  @IsOptional()
-  @Prop({ type: mongoose.Schema.Types.Mixed })
-  data?: any;
+    @IsOptional()
+    @Prop({ type: mongoose.Schema.Types.Mixed })
+    data?: any;
 
-  @IsEnum(NotificationReceiverType)
-  @Prop({
-    required: true,
-    type: String,
-    enum: Object.values(NotificationReceiverType),
-  })
-  receiverType: NotificationReceiverType;
+    @IsEnum(NotificationReceiverType)
+    @Prop({
+        required: true,
+        type: String,
+        enum: Object.values(NotificationReceiverType),
+    })
+    receiverType: NotificationReceiverType;
 
-  @IsString({ each: true })
-  @IsOptional()
-  @Prop([{ type: String, ref: Table.TOPIC }])
-  topics?: string[];
+    @IsString({ each: true })
+    @IsOptional()
+    @Prop([{ type: String, ref: Table.TOPIC }])
+    topics?: string[];
 
-  @IsString({ each: true })
-  @IsOptional()
-  @Prop([{ type: String, ref: Table.USER }])
-  users?: string[];
+    @IsString({ each: true })
+    @IsOptional()
+    @Prop([{ type: String, ref: Table.USER }])
+    users?: string[];
 
-  @Prop({ default: () => new Date() })
-  createdAt?: Date;
+    @Prop({ default: () => new Date() })
+    createdAt?: Date;
 }
 
 export type NotificationDocument = HydratedDocument<Notification>;

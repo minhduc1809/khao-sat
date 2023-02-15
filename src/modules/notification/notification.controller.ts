@@ -11,11 +11,11 @@ import { ApiTags } from "@nestjs/swagger";
 @ApiTags("notification")
 @Authorization()
 export class NotificationController {
-  constructor(private readonly notificationService: NotificationService) {}
+    constructor(private readonly notificationService: NotificationService) {}
 
-  @ApiRecordResponse(Notification)
-  @Post()
-  async create(@ReqUser() user: User, @Body() dto: CreateNotificationDto) {
-    return this.notificationService.createNotification(user, dto);
-  }
+    @ApiRecordResponse(Notification)
+    @Post()
+    async create(@ReqUser() user: User, @Body() dto: CreateNotificationDto) {
+        return this.notificationService.createNotification(user, dto);
+    }
 }

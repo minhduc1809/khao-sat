@@ -7,16 +7,16 @@ import mongoose from "mongoose";
 
 @Schema({ collection: Table.FILE, timestamps: true })
 export class Setting implements BaseEntity {
-  @StrObjectId()
-  _id: string;
+    @StrObjectId()
+    _id: string;
 
-  @IsString()
-  @Prop({ required: true, unique: true })
-  key: string;
+    @IsString()
+    @Prop({ required: true, unique: true })
+    key: string;
 
-  @IsString()
-  @Prop({ required: true, type: mongoose.Schema.Types.Mixed })
-  value: Record<string, any>;
+    @IsString()
+    @Prop({ required: true, type: mongoose.Schema.Types.Mixed })
+    value: Record<string, any>;
 }
 
 export type SettingDocument = mongoose.HydratedDocument<Setting>;

@@ -6,10 +6,10 @@ import { Module } from "@nestjs/common";
 import { TopicService } from "./topic.service";
 
 @Module({
-  providers: [
-    TopicService,
-    RepositoryProvider(Table.TOPIC, TopicMongoRepository),
-    RepositoryProvider(Table.USER_TOPIC, UserTopicMongoRepository),
-  ],
+    providers: [
+        TopicService,
+        RepositoryProvider(Table.TOPIC, TopicMongoRepository),
+        RepositoryProvider(Table.USER_TOPIC, UserTopicMongoRepository),
+    ],
 })
 export class TopicModule {}
