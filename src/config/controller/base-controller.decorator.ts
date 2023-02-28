@@ -1,4 +1,3 @@
-import { SystemRole } from "@common/constant";
 import {
     AllowSystemRoles,
     Authorization,
@@ -7,6 +6,7 @@ import {
     BaseControllerConfig,
     BaseRoute,
 } from "@config/controller/base-controller.interface";
+import { SystemRole } from "@module/user/common/constant";
 import { applyDecorators, Delete, Get, Patch, Post, Put } from "@nestjs/common";
 
 export const BaseControllerSetup = (config: BaseControllerConfig) => {

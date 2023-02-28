@@ -27,6 +27,7 @@ export interface Configuration {
         port: number;
         address: string;
         documentPath: string;
+        defaultAdminPassword: string;
     };
     jwt: {
         secret: string;
@@ -60,6 +61,7 @@ export default (): Configuration => {
         address: getEnv("SERVER_ADDRESS", `http://localhost:${serverPort}`),
         port: serverPort,
         documentPath: getEnv("SERVER_DOCUMENT_PATH", "api"),
+        defaultAdminPassword: getEnv("SERVER_DEFAULT_ADMIN_PASSWORD", "admin"),
     };
 
     const database: Configuration["database"] = {

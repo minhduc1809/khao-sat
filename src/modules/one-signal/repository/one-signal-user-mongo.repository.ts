@@ -1,9 +1,9 @@
-import { OneSignalUser } from "@common/entities/one-signal-user.entity";
 import { OneSignalUserRepository } from "@module/one-signal/repository/one-signal-user-repository.interface";
 import { Table } from "@module/repository";
 import { MongoRepository } from "@module/repository/mongo/mongo.repository";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
+import { OneSignalUser } from "../entities/one-signal-user.entity";
 
 export class OneSignalUserMongoRepository
     extends MongoRepository<OneSignalUser>

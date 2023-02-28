@@ -1,22 +1,65 @@
 import { createUserPassword } from "@common/constant";
-import { User } from "@common/entities/user.entity";
+import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
+import { AccessJwtPayload } from "@module/auth/auth.interface";
 import { Table } from "@module/repository";
 import { InjectRepository } from "@module/repository/common/repository";
+import { SettingKey } from "@module/setting/common/constant";
+import { SettingService } from "@module/setting/setting.service";
 import { ChangePasswordDto } from "@module/user/dto/change-password.dto";
 import { CreateUserDto } from "@module/user/dto/create-user.dto";
 import { UserRepository } from "@module/user/repository/user-repository.interface";
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import bcrypt from "bcryptjs";
+import { SystemRole } from "./common/constant";
+import { User } from "./entities/user.entity";
 
 @Injectable()
-export class UserService extends BaseService<User, UserRepository> {
+export class UserService
+    extends BaseService<User, UserRepository>
+    implements OnApplicationBootstrap
+{
     constructor(
         @InjectRepository(Table.USER)
         private readonly userRepository: UserRepository,
+        private readonly settingService: SettingService,
+        private readonly configService: ConfigService<Configuration>,
     ) {
         super(userRepository, { notFoundCode: "error-user-not-found" });
+    }
+
+    async onApplicationBootstrap() {
+        const setting = await this.settingService.getSettingValue(
+            SettingKey.INIT_DATA,
+        );
+        const update = setting || {};
+        if (!update.isAdminCreated) {
+            update.isAdminCreated = true;
+            const defaultAdminPassword = this.configService.get(
+                "server.defaultAdminPassword",
+                { infer: true },
+            );
+            await this.userRepository.create({
+                username: "admin",
+                email: "admin@administrator.com",
+                password: defaultAdminPassword,
+                systemRole: SystemRole.ADMIN,
+                fullname: "Administrator",
+            });
+            Logger.verbose("Admin created");
+            await this.settingService.setSettingValue(
+                SettingKey.INIT_DATA,
+                update,
+            );
+        }
+    }
+
+    async getMe(payload: AccessJwtPayload) {
+        return this.userRepository.getById(payload.sub.user, {
+            select: { password: 0 },
+        });
     }
 
     async create(dto: CreateUserDto): Promise<User> {

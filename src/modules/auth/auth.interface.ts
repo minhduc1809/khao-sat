@@ -1,4 +1,5 @@
-import { ClientPlatform, SystemRole } from "@common/constant";
+import { SystemRole } from "@module/user/common/constant";
+import { ClientPlatform } from "./common/constant";
 
 export interface AccessJwtPayload {
     jti: string;

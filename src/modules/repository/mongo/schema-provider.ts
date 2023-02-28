@@ -1,4 +1,4 @@
-import { Auth } from "@common/entities/auth.entity";
+import { Auth } from "@module/auth/entities/auth.entity";
 import { Configuration } from "@config/configuration";
 import { Table } from "@module/repository";
 import { Provider } from "@nestjs/common";

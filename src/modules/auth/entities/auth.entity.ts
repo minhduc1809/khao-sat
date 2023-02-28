@@ -1,8 +1,9 @@
-import { ClientPlatform, StrObjectId } from "@common/constant";
+import { StrObjectId } from "@common/constant";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { Table } from "@module/repository";
 import { Prop, Schema } from "@nestjs/mongoose";
 import mongoose, { HydratedDocument } from "mongoose";
+import { ClientPlatform } from "../common/constant";
 
 @Schema({
     collection: Table.AUTH,

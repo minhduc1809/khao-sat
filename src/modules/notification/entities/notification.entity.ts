@@ -1,9 +1,10 @@
-import { NotificationReceiverType, StrObjectId } from "@common/constant";
+import { StrObjectId } from "@common/constant";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { Table } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsEnum, IsOptional, IsString } from "class-validator";
 import mongoose, { HydratedDocument } from "mongoose";
+import { NotificationReceiverType } from "../common/constant";
 
 @Schema({
     collection: Table.NOTIFICATION,

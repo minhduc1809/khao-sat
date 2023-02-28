@@ -11,4 +11,6 @@ export type ErrorCode =
     | "error-one-signal-id-not-found"
     | "error-topic-not-found"
     | "error-topic-subscribed"
-    | "error-topic-subscription-limit-exceed";
+    | "error-topic-subscription-limit-exceed"
+    | "error-setting-value-invalid"
+    | "error-setting-incomplete";

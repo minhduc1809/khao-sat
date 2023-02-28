@@ -1,5 +1,5 @@
 import { AccessJwtPayload } from "@module/auth/auth.interface";
-import { User } from "@common/entities/user.entity";
+import { User } from "@module/user/entities/user.entity";
 
 export class RequestAuthData {
     constructor(

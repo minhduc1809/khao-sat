@@ -1,8 +1,8 @@
-import { NotificationReceiverType, QueueName } from "@common/constant";
-import { Notification } from "@common/entities/notification.entity";
-import { User } from "@common/entities/user.entity";
+import { QueueName } from "@common/constant";
 import { AccessJwtPayload } from "@module/auth/auth.interface";
 import { AuthRepository } from "@module/auth/repository/auth-repository.interface";
+import { NotificationReceiverType } from "@module/notification/common/constant";
+import { Notification } from "@module/notification/entities/notification.entity";
 import { UpdateOneSignalUserDto } from "@module/one-signal/dto/update-onesignal-user.dto";
 import {
     InjectOneSignalClient,
@@ -13,6 +13,7 @@ import { Table } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
 import { InjectRepository } from "@module/repository/common/repository";
 import { UserTopicRepository } from "@module/topic/repository/user-topic-repository.interface";
+import { User } from "@module/user/entities/user.entity";
 import { InjectQueue } from "@nestjs/bull";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { Queue } from "bull";

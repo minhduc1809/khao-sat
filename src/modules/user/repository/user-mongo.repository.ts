@@ -1,9 +1,9 @@
-import { User } from "@common/entities/user.entity";
 import { Table } from "@module/repository";
 import { MongoRepository } from "@module/repository/mongo/mongo.repository";
 import { UserRepository } from "@module/user/repository/user-repository.interface";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
+import { User } from "../entities/user.entity";
 
 export class UserMongoRepository
     extends MongoRepository<User>

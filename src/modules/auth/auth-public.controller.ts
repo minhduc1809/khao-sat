@@ -1,5 +1,5 @@
 import { ApiRecordResponse } from "@common/decorator/api.decorator";
-import { Auth } from "@common/entities/auth.entity";
+import { Auth } from "@module/auth/entities/auth.entity";
 import { AuthService } from "@module/auth/auth.service";
 import { LoginRequestDto } from "@module/auth/dto/login-request.dto";
 import { LoginResponseDto } from "@module/auth/dto/login-response.dto";

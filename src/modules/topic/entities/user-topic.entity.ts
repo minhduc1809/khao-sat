@@ -1,8 +1,11 @@
 import { StrObjectId } from "@common/constant";
-import { TopicSubscription } from "@common/entities/topic-subscription.entity";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { Table } from "@module/repository";
 import { Prop, raw, Schema, SchemaFactory } from "@nestjs/mongoose";
+import {
+    TopicSubscription,
+    TopicSubscriptionSchema,
+} from "./topic-subscription.entity";
 
 @Schema({ collection: Table.USER_TOPIC })
 export class UserTopic implements BaseEntity {
@@ -12,7 +15,7 @@ export class UserTopic implements BaseEntity {
     @Prop({ required: true, ref: Table.USER, index: true })
     user: string;
 
-    @Prop(raw([{ type: TopicSubscription }]))
+    @Prop(raw([{ type: TopicSubscriptionSchema }]))
     subscriptions: TopicSubscription[];
 }
 

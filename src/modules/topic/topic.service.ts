@@ -1,12 +1,12 @@
 import { MAX_TOPIC_SUBSCRIPTION } from "@common/constant";
-import { TopicSubscription } from "@common/entities/topic-subscription.entity";
-import { User } from "@common/entities/user.entity";
 import { ApiError } from "@config/exception/api-error";
 import { Table } from "@module/repository";
 import { InjectRepository } from "@module/repository/common/repository";
 import { TopicRepository } from "@module/topic/repository/topic-repository.interface";
 import { UserTopicRepository } from "@module/topic/repository/user-topic-repository.interface";
+import { User } from "@module/user/entities/user.entity";
 import { Injectable } from "@nestjs/common";
+import { TopicSubscription } from "./entities/topic-subscription.entity";
 
 @Injectable()
 export class TopicService {
