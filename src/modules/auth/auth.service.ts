@@ -1,5 +1,4 @@
 import { compareUserPassword, ObjectID } from "@common/constant";
-import { Auth } from "@common/entities/auth.entity";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
@@ -10,6 +9,7 @@ import {
 import { LoginRequestDto } from "@module/auth/dto/login-request.dto";
 import { LoginResponseDto } from "@module/auth/dto/login-response.dto";
 import { RefreshTokenDto } from "@module/auth/dto/refresh-token.dto";
+import { Auth } from "@module/auth/entities/auth.entity";
 import { AuthRepository } from "@module/auth/repository/auth-repository.interface";
 import { Table } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
@@ -25,8 +25,8 @@ import { JwtService } from "@nestjs/jwt";
 import { Request } from "express";
 import moment from "moment";
 
-import { User } from "@common/entities/user.entity";
 import { LogoutDto } from "@module/auth/dto/logout.dto";
+import { User } from "@module/user/entities/user.entity";
 import { UAParser } from "ua-parser-js";
 
 @Injectable()

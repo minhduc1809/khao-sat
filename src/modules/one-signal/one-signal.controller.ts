@@ -4,13 +4,13 @@ import {
     ReqPayload,
     ReqUser,
 } from "@common/decorator/auth.decorator";
-import { OneSignalUser } from "@common/entities/one-signal-user.entity";
-import { User } from "@common/entities/user.entity";
 import { AccessJwtPayload } from "@module/auth/auth.interface";
 import { UpdateOneSignalUserDto } from "@module/one-signal/dto/update-onesignal-user.dto";
 import { OneSignalService } from "@module/one-signal/one-signal.service";
+import { User } from "@module/user/entities/user.entity";
 import { Body, Controller, Put } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
+import { OneSignalUser } from "./entities/one-signal-user.entity";
 
 @Controller("one-signal")
 @ApiTags("one-signal")

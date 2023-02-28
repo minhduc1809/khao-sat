@@ -5,3 +5,4 @@ export const NOTIFICATION = "Notification";
 export const TOPIC = "Topic";
 export const USER_TOPIC = "UserTopic";
 export const FILE = "File";
+export const SETTING = "Setting";

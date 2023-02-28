@@ -1,10 +1,10 @@
-import { TopicSubscription } from "@common/entities/topic-subscription.entity";
-import { UserTopic } from "@common/entities/user-topic.entity";
 import { Table } from "@module/repository";
 import { MongoRepository } from "@module/repository/mongo/mongo.repository";
 import { UserTopicRepository } from "@module/topic/repository/user-topic-repository.interface";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
+import { TopicSubscription } from "../entities/topic-subscription.entity";
+import { UserTopic } from "../entities/user-topic.entity";
 
 export class UserTopicMongoRepository
     extends MongoRepository<UserTopic>

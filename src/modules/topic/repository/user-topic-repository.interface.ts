@@ -1,6 +1,6 @@
-import { TopicSubscription } from "@common/entities/topic-subscription.entity";
-import { UserTopic } from "@common/entities/user-topic.entity";
 import { BaseRepository } from "@module/repository/common/base-repository.interface";
+import { TopicSubscription } from "../entities/topic-subscription.entity";
+import { UserTopic } from "../entities/user-topic.entity";
 
 export interface UserTopicRepository extends BaseRepository<UserTopic> {
     bulkUserSubscribeTopic(

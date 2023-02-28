@@ -1,9 +1,9 @@
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { ApiError } from "@config/exception/api-error";
+import { SystemRole } from "@module/user/common/constant";
 import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { Request } from "express";
-import { SystemRole } from "../constant/enum";
 
 @Injectable()
 export class SystemRoleGuard implements CanActivate {

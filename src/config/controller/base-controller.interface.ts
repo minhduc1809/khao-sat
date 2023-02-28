@@ -1,6 +1,7 @@
-import { GetManyQuery, GetPageQuery, SystemRole } from "@common/constant";
+import { GetManyQuery, GetPageQuery } from "@common/constant";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { SystemRole } from "@module/user/common/constant";
 
 export interface BaseController<E extends BaseEntity> {
     create(dto: unknown): Promise<E>;

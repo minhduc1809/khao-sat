@@ -1,11 +1,11 @@
-import { Notification } from "@common/entities/notification.entity";
-import { User } from "@common/entities/user.entity";
 import { NotificationRepository } from "@module/notification/repository/notification-repository.interface";
 import { OneSignalService } from "@module/one-signal/one-signal.service";
 import { Table } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
 import { InjectRepository } from "@module/repository/common/repository";
+import { User } from "@module/user/entities/user.entity";
 import { Injectable } from "@nestjs/common";
+import { Notification } from "./entities/notification.entity";
 
 @Injectable()
 export class NotificationService {

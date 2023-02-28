@@ -19,3 +19,7 @@ export const compareUserPassword = async (
 ) => compare(password, hashPassword);
 
 export const MAX_TOPIC_SUBSCRIPTION = 5000;
+
+export enum QueueName {
+    ONE_SIGNAL = "OneSignal",
+}

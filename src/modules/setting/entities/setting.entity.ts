@@ -5,7 +5,7 @@ import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsString } from "class-validator";
 import mongoose from "mongoose";
 
-@Schema({ collection: Table.FILE, timestamps: true })
+@Schema({ collection: Table.SETTING, timestamps: true })
 export class Setting implements BaseEntity {
     @StrObjectId()
     _id: string;

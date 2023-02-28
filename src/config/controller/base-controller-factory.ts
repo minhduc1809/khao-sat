@@ -1,4 +1,4 @@
-import { GetManyQuery, GetPageQuery, SystemRole } from "@common/constant";
+import { GetManyQuery, GetPageQuery } from "@common/constant";
 import {
     ApiCondition,
     ApiGet,
@@ -22,6 +22,7 @@ import {
 } from "@config/controller/base-controller.interface";
 import { BaseService } from "@config/service/base.service";
 import { BaseRepository } from "@module/repository/common/base-repository.interface";
+import { SystemRole } from "@module/user/common/constant";
 import { Body, Param, Type, UsePipes } from "@nestjs/common";
 import { ApiBody } from "@nestjs/swagger";
 

@@ -1,9 +1,10 @@
-import { FileSchema } from "@common/entities/file.entity";
-import { NotificationSchema } from "@common/entities/notification.entity";
-import { OneSignalUserSchema } from "@common/entities/one-signal-user.entity";
-import { TopicSchema } from "@common/entities/topic.entity";
-import { UserTopicSchema } from "@common/entities/user-topic.entity";
-import { UserSchema } from "@common/entities/user.entity";
+import { FileSchema } from "@module/file/entities/file.entity";
+import { NotificationSchema } from "@module/notification/entities/notification.entity";
+import { OneSignalUserSchema } from "@module/one-signal/entities/one-signal-user.entity";
+import { SettingSchema } from "@module/setting/entities/setting.entity";
+import { TopicSchema } from "@module/topic/entities/topic.entity";
+import { UserTopicSchema } from "@module/topic/entities/user-topic.entity";
+import { UserSchema } from "@module/user/entities/user.entity";
 import { MongooseModule } from "@nestjs/mongoose";
 import { Schema } from "mongoose";
 
@@ -14,6 +15,7 @@ const SCHEMA_LIST: Schema[] = [
     TopicSchema,
     UserTopicSchema,
     FileSchema,
+    SettingSchema,
 ];
 
 const MongooseModel = MongooseModule.forFeature(
