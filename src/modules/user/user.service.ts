@@ -44,7 +44,7 @@ export class UserService
             await this.userRepository.create({
                 username: "admin",
                 email: "admin@administrator.com",
-                password: defaultAdminPassword,
+                password: await createUserPassword(defaultAdminPassword),
                 systemRole: SystemRole.ADMIN,
                 fullname: "Administrator",
             });
