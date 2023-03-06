@@ -28,7 +28,9 @@ export class TopicService {
             "subscriptions.topic": subscription.topic,
         });
         if (existSubscription) {
-            throw ApiError.Conflict("error-topic-subscribed", topic.name);
+            throw ApiError.Conflict("error-topic-subscribed", {
+                topic: topic.name,
+            });
         }
 
         const existMaxSubscription =
@@ -37,10 +39,9 @@ export class TopicService {
                 MAX_TOPIC_SUBSCRIPTION,
             );
         if (existMaxSubscription) {
-            throw ApiError.BadRequest(
-                "error-topic-subscription-limit-exceed",
-                String(MAX_TOPIC_SUBSCRIPTION),
-            );
+            throw ApiError.BadRequest("error-topic-subscription-limit-exceed", {
+                total: String(MAX_TOPIC_SUBSCRIPTION),
+            });
         }
         await this.userTopicRepository.updateOne(
             { user: user._id },
