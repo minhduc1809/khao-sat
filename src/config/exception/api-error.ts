@@ -27,7 +27,7 @@ export class ApiError extends Error {
     }
 
     static BadRequest(code: ErrorCode, ...args: string[]) {
-        return new ApiError(code, HttpStatus.BAD_GATEWAY, ...args);
+        return new ApiError(code, HttpStatus.BAD_REQUEST, ...args);
     }
 
     static Unauthorized(code: ErrorCode, ...args: string[]) {
