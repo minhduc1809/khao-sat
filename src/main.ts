@@ -1,8 +1,9 @@
 import { Configuration } from "@config/configuration";
-import { BadRequestException, ValidationPipe } from "@nestjs/common";
+import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { json, urlencoded } from "body-parser";
 import { I18nMiddleware } from "nestjs-i18n";
 import { AppModule } from "./app.module";
 
@@ -15,6 +16,9 @@ async function bootstrap() {
             whitelist: true,
         }),
     );
+
+    app.use(json({ limit: "50mb" }));
+    app.use(urlencoded({ limit: "50mb", extended: true }));
 
     const configService = app.get(ConfigService<Configuration>);
     const {
