@@ -43,10 +43,9 @@ export class TopicService {
                 total: String(MAX_TOPIC_SUBSCRIPTION),
             });
         }
-        await this.userTopicRepository.updateOne(
-            { user: user._id },
-            { $push: { subscriptions: subscription } },
-            { upsert: true },
+        await this.userTopicRepository.createSubscription(
+            user._id,
+            subscription,
         );
         return subscription;
     }

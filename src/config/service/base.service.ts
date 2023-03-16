@@ -11,7 +11,11 @@ import {
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ApiError } from "@config/exception/api-error";
 import { ErrorCode } from "@config/exception/error-code";
-import { BaseRepository } from "@module/repository/common/base-repository.interface";
+import {
+    BaseRepository,
+    QueryCondition,
+    UpdateDocument,
+} from "@module/repository/common/base-repository.interface";
 
 export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     constructor(
@@ -33,7 +37,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return res;
     }
 
-    async getOne(conditions: unknown, query?: GetOneQuery) {
+    async getOne(conditions: QueryCondition<E>, query?: GetOneQuery) {
         const res = await this.repository.getOne(conditions, query);
         if (!res && this.property.notFoundCode) {
             throw ApiError.NotFound(this.property.notFoundCode);
@@ -41,15 +45,19 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return res;
     }
 
-    getMany(conditions: unknown, query?: GetManyQuery) {
+    getMany(conditions: QueryCondition<E>, query?: GetManyQuery) {
         return this.repository.getMany(conditions, query);
     }
 
-    getPage(conditions: unknown, query?: GetPageQuery) {
+    getPage(conditions: QueryCondition<E>, query?: GetPageQuery) {
         return this.repository.getPage(conditions, query);
     }
 
-    async updateById(id: string, update: unknown, query?: UpdateByIdQuery) {
+    async updateById(
+        id: string,
+        update: UpdateDocument<E>,
+        query?: UpdateByIdQuery,
+    ) {
         const res = await this.repository.updateById(id, update, query);
         if (!res && this.property.notFoundCode) {
             throw ApiError.NotFound(this.property.notFoundCode);
@@ -58,8 +66,8 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     }
 
     async updateOne(
-        conditions: unknown,
-        update: unknown,
+        conditions: QueryCondition<E>,
+        update: UpdateDocument<E>,
         query?: UpdateOneQuery,
     ) {
         const res = await this.repository.updateOne(conditions, update, query);
@@ -69,7 +77,11 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return res;
     }
 
-    updateMany(conditions: unknown, update: unknown, query?: UpdateManyQuery) {
+    updateMany(
+        conditions: QueryCondition<E>,
+        update: UpdateDocument<E>,
+        query?: UpdateManyQuery,
+    ) {
         return this.repository.updateMany(conditions, update, query);
     }
 
@@ -81,7 +93,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return res;
     }
 
-    async deleteOne(conditions: unknown, query?: DeleteOneQuery) {
+    async deleteOne(conditions: QueryCondition<E>, query?: DeleteOneQuery) {
         const res = await this.repository.deleteOne(conditions, query);
         if (!res && this.property.notFoundCode) {
             throw ApiError.NotFound(this.property.notFoundCode);
@@ -89,7 +101,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return res;
     }
 
-    deleteMany(conditions: unknown) {
+    deleteMany(conditions: QueryCondition<E>) {
         return this.repository.deleteMany(conditions);
     }
 }

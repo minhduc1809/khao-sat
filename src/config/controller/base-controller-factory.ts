@@ -21,7 +21,12 @@ import {
     BaseControllerConfig,
 } from "@config/controller/base-controller.interface";
 import { BaseService } from "@config/service/base.service";
-import { BaseRepository } from "@module/repository/common/base-repository.interface";
+import {
+    BaseRepository,
+    CreateDocument,
+    QueryCondition,
+    UpdateDocument,
+} from "@module/repository/common/base-repository.interface";
 import { SystemRole } from "@module/user/common/constant";
 import { Body, Param, Type, UsePipes } from "@nestjs/common";
 import { ApiBody } from "@nestjs/swagger";
@@ -76,7 +81,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @ApiRecordResponse(entity)
         @ApiBody({ type: createDto })
         @UsePipes(createPipe)
-        async create(@Body() dto: unknown) {
+        async create(@Body() dto: CreateDocument<E>) {
             return this.service.create(dto);
         }
 
@@ -84,7 +89,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @ApiListResponse(entity)
         @ApiCondition()
         async getMany(
-            @RequestCondition(conditionDto) conditions: unknown,
+            @RequestCondition(conditionDto) conditions: QueryCondition<E>,
             @RequestQuery() query: GetManyQuery,
         ) {
             return this.service.getMany(conditions, query);
@@ -95,7 +100,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @ApiCondition()
         @ApiGet()
         async getPage(
-            @RequestCondition(conditionDto) conditions: unknown,
+            @RequestCondition(conditionDto) conditions: QueryCondition<E>,
             @RequestQuery() query: GetPageQuery,
         ) {
             return this.service.getPage(conditions, query);
@@ -111,7 +116,10 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @ApiBody({ type: updateDto })
         @ApiRecordResponse(entity)
         @UsePipes(updatePipe)
-        async updateById(@Param("id") id: string, @Body() dto: unknown) {
+        async updateById(
+            @Param("id") id: string,
+            @Body() dto: UpdateDocument<E>,
+        ) {
             return this.service.updateById(id, dto);
         }
 

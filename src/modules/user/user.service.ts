@@ -77,7 +77,7 @@ export class UserService
         }
         user.password = await createUserPassword(dto.newPass);
         const res = await this.userRepository.updateById(user._id, {
-            $set: { password: dto.oldPass },
+            password: dto.oldPass,
         });
         return res;
     }

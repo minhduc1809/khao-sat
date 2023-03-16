@@ -52,4 +52,15 @@ export class UserTopicMongoRepository
             [`subscriptions.${maxLength}`]: { $exists: true },
         });
     }
+
+    async createSubscription(
+        user: string,
+        subscription: TopicSubscription,
+    ): Promise<UserTopic> {
+        return this.updateOne(
+            { user },
+            { $push: { subscriptions: subscription } },
+            { upsert: true },
+        );
+    }
 }

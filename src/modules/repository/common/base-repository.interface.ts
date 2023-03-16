@@ -13,18 +13,37 @@ import {
 } from "@common/constant";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { Path } from "@nestjs/config";
 
 export type CreateDocument<E extends BaseEntity> = Partial<Pick<E, "_id">> &
     Omit<E, "_id">;
+
+export type UpdateDocument<E extends BaseEntity> = Partial<CreateDocument<E>>;
+
+export type QueryCondition<E extends BaseEntity> = {
+    [P in Path<E> | string]?:
+        | boolean
+        | number
+        | bigint
+        | string
+        | Date
+        | object;
+};
 
 export interface BaseRepository<E extends BaseEntity> {
     create(document: CreateDocument<E>): Promise<E>;
     insertMany(documents: CreateDocument<E>[]): Promise<{ n: number }>;
 
     getById(id: string, query?: GetByIdQuery): Promise<E | null>;
-    getOne(conditions: any, query?: GetOneQuery): Promise<E | null>;
-    getMany(conditions: any, query?: GetManyQuery): Promise<E[]>;
-    getPage(conditions: any, query?: GetPageQuery): Promise<PageableDto<E>>;
+    getOne(
+        conditions: QueryCondition<E>,
+        query?: GetOneQuery,
+    ): Promise<E | null>;
+    getMany(conditions: QueryCondition<E>, query?: GetManyQuery): Promise<E[]>;
+    getPage(
+        conditions: QueryCondition<E>,
+        query?: GetPageQuery,
+    ): Promise<PageableDto<E>>;
     getBatch(
         conditions: any,
         query?: GetBatchQuery,
@@ -32,24 +51,27 @@ export interface BaseRepository<E extends BaseEntity> {
 
     updateById(
         id: string,
-        update: any,
+        update: UpdateDocument<E>,
         query?: UpdateByIdQuery,
     ): Promise<E | null>;
     updateOne(
-        conditions: any,
-        update: any,
+        conditions: QueryCondition<E>,
+        update: UpdateDocument<E>,
         query?: UpdateOneQuery,
     ): Promise<E | null>;
     updateMany(
-        conditions: any,
+        conditions: QueryCondition<E>,
         update: any,
         query?: UpdateManyQuery,
     ): Promise<UpdateManyResult>;
 
     deleteById(id: string): Promise<E>;
-    deleteOne(conditions: any, query?: DeleteOneQuery): Promise<E>;
-    deleteMany(conditions: any): Promise<DeleteManyResult>;
+    deleteOne(
+        conditions: QueryCondition<E>,
+        query?: DeleteOneQuery,
+    ): Promise<E>;
+    deleteMany(conditions: QueryCondition<E>): Promise<DeleteManyResult>;
 
-    exists(conditions?: any): Promise<boolean>;
-    count(conditions?: any): Promise<number>;
+    exists(conditions?: QueryCondition<E>): Promise<boolean>;
+    count(conditions?: QueryCondition<E>): Promise<number>;
 }

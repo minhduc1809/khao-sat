@@ -8,4 +8,9 @@ export interface UserTopicRepository extends BaseRepository<UserTopic> {
     ): Promise<void>;
 
     existMaxSubscription(user: string, maxLength: number): Promise<boolean>;
+
+    createSubscription(
+        user: string,
+        subscription: TopicSubscription,
+    ): Promise<UserTopic>;
 }
