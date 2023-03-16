@@ -63,4 +63,11 @@ export class UserTopicMongoRepository
             { upsert: true },
         );
     }
+
+    async existSubscription(user: string, topic: string): Promise<boolean> {
+        return this.exists({
+            user,
+            "subscriptions.topic": topic,
+        });
+    }
 }

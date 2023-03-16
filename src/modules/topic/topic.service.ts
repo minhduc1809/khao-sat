@@ -23,10 +23,11 @@ export class TopicService {
             throw ApiError.NotFound("error-topic-not-found");
         }
 
-        const existSubscription = await this.userTopicRepository.exists({
-            user: user._id,
-            "subscriptions.topic": subscription.topic,
-        });
+        const existSubscription =
+            await this.userTopicRepository.existSubscription(
+                user._id,
+                subscription.topic,
+            );
         if (existSubscription) {
             throw ApiError.Conflict("error-topic-subscribed", {
                 topic: topic.name,

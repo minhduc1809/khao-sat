@@ -13,7 +13,6 @@ import {
 } from "@common/constant";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { Path } from "@nestjs/config";
 
 export type CreateDocument<E extends BaseEntity> = Partial<Pick<E, "_id">> &
     Omit<E, "_id">;
@@ -21,13 +20,7 @@ export type CreateDocument<E extends BaseEntity> = Partial<Pick<E, "_id">> &
 export type UpdateDocument<E extends BaseEntity> = Partial<CreateDocument<E>>;
 
 export type QueryCondition<E extends BaseEntity> = {
-    [P in Path<E> | string]?:
-        | boolean
-        | number
-        | bigint
-        | string
-        | Date
-        | object;
+    [P in keyof E]?: boolean | number | bigint | string | Date | object;
 };
 
 export interface BaseRepository<E extends BaseEntity> {
