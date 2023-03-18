@@ -22,6 +22,7 @@ module.exports = {
     '@typescript-eslint/explicit-module-boundary-types': 'off',
     '@typescript-eslint/no-explicit-any': 'off',
     "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "object-shorthand": ["error", "properties"],
     "@typescript-eslint/no-shadow": "warn",
     "max-classes-per-file": "error",
   },
