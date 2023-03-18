@@ -9,18 +9,9 @@ import { AppModule } from "./app.module";
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
-
-    app.enableCors();
-    app.useGlobalPipes(
-        new ValidationPipe({
-            whitelist: true,
-        }),
-    );
-
-    app.use(json({ limit: "50mb" }));
-    app.use(urlencoded({ limit: "50mb", extended: true }));
-
     const configService = app.get(ConfigService<Configuration>);
+    app.use(I18nMiddleware);
+
     const {
         port,
         documentPath,
@@ -82,7 +73,16 @@ async function bootstrap() {
         },
     });
 
-    app.use(I18nMiddleware);
+    app.enableCors();
+    app.useGlobalPipes(
+        new ValidationPipe({
+            whitelist: true,
+        }),
+    );
+
+    app.use(json({ limit: "50mb" }));
+    app.use(urlencoded({ limit: "50mb", extended: true }));
+
     await app.listen(port);
 }
 bootstrap();
