@@ -50,6 +50,6 @@ export const ReqUser = createParamDecorator(
         } else {
             user = request.user;
         }
-        return prop ? user && user[prop] : user;
+        return prop ? user && user?.[prop] : user;
     },
 );

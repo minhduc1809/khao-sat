@@ -2,19 +2,24 @@ import { GetManyQuery, GetPageQuery } from "@common/constant";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SystemRole } from "@module/user/common/constant";
+import { User } from "@module/user/entities/user.entity";
 
 export interface BaseController<E extends BaseEntity> {
-    create(dto: unknown): Promise<E>;
+    create(user: User, dto: unknown): Promise<E>;
 
-    getMany(conditions: unknown, query: GetManyQuery): Promise<E[]>;
+    getMany(user: User, conditions: unknown, query: GetManyQuery): Promise<E[]>;
 
-    getPage(conditions: unknown, query: GetPageQuery): Promise<PageableDto<E>>;
+    getPage(
+        user: User,
+        conditions: unknown,
+        query: GetPageQuery,
+    ): Promise<PageableDto<E>>;
 
-    getById(id: string): Promise<E>;
+    getById(user: User, id: string): Promise<E>;
 
-    updateById(id: string, dto: unknown): Promise<E>;
+    updateById(user: User, id: string, dto: unknown): Promise<E>;
 
-    deleteById(id: string): Promise<E>;
+    deleteById(user: User, id: string): Promise<E>;
 }
 
 export interface BaseControllerConfig {

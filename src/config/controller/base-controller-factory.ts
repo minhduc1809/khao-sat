@@ -6,6 +6,7 @@ import {
     ApiPageResponse,
     ApiRecordResponse,
 } from "@common/decorator/api.decorator";
+import { ReqUser } from "@common/decorator/auth.decorator";
 import {
     RequestCondition,
     RequestQuery,
@@ -28,6 +29,7 @@ import {
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
 import { SystemRole } from "@module/user/common/constant";
+import { User } from "@module/user/entities/user.entity";
 import { Body, Param, Type, UsePipes } from "@nestjs/common";
 import { ApiBody } from "@nestjs/swagger";
 
@@ -81,18 +83,19 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @ApiRecordResponse(entity)
         @ApiBody({ type: createDto })
         @UsePipes(createPipe)
-        async create(@Body() dto: CreateDocument<E>) {
-            return this.service.create(dto);
+        async create(@ReqUser() user: User, @Body() dto: CreateDocument<E>) {
+            return this.service.create(user, dto);
         }
 
         @BaseRouteSetup("getMany", config, "get")
         @ApiListResponse(entity)
         @ApiCondition()
         async getMany(
+            @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
             @RequestQuery() query: GetManyQuery,
         ) {
-            return this.service.getMany(conditions, query);
+            return this.service.getMany(user, conditions, query);
         }
 
         @BaseRouteSetup("getPage", config, "get")
@@ -100,16 +103,17 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @ApiCondition()
         @ApiGet()
         async getPage(
+            @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
             @RequestQuery() query: GetPageQuery,
         ) {
-            return this.service.getPage(conditions, query);
+            return this.service.getPage(user, conditions, query);
         }
 
         @BaseRouteSetup("getById", config, "get")
         @ApiRecordResponse(entity)
-        async getById(@Param("id") id: string) {
-            return this.service.getById(id);
+        async getById(@ReqUser() user: User, @Param("id") id: string) {
+            return this.service.getById(user, id);
         }
 
         @BaseRouteSetup("updateById", config, "put")
@@ -117,16 +121,17 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @ApiRecordResponse(entity)
         @UsePipes(updatePipe)
         async updateById(
+            @ReqUser() user: User,
             @Param("id") id: string,
             @Body() dto: UpdateDocument<E>,
         ) {
-            return this.service.updateById(id, dto);
+            return this.service.updateById(user, id, dto);
         }
 
         @BaseRouteSetup("deleteById", config, "delete")
         @ApiRecordResponse(entity)
-        async deleteById(@Param("id") id: string) {
-            return this.service.deleteById(id);
+        async deleteById(@ReqUser() user: User, @Param("id") id: string) {
+            return this.service.deleteById(user, id);
         }
     }
     return Controller;
