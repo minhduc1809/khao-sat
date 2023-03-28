@@ -28,7 +28,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     async insertMany(documents: E[]): Promise<{ n: number }> {
         const res = await this.model.insertMany(documents, {
             rawResult: true,
-            ordered: false,
+            ordered: true,
         });
         return { n: res.insertedCount };
     }
