@@ -48,6 +48,8 @@ export class SettingService extends BaseService<Setting, SettingRepository> {
     async getSettingValue<T extends SettingKey>(
         key: T,
     ): Promise<SettingValue<T>> {
-        return this.settingRepository.getOne({ key }).then((res) => res?.value);
+        return this.settingRepository
+            .getOne({ key })
+            .then((res) => res?.value as SettingValue<T>);
     }
 }
