@@ -131,6 +131,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             }
         } else {
             if (query?.upsert === true) {
+                update._id = id;
                 const res = await this.create(update);
                 if (query?.new === true) {
                     return res;

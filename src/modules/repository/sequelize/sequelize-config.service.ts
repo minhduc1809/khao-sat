@@ -6,7 +6,6 @@ import {
     SequelizeOptionsFactory,
 } from "@nestjs/sequelize";
 import { Dialect } from "sequelize";
-import { UserModel } from "./model/user.model";
 
 @Injectable()
 export class SequelizeConfigService implements SequelizeOptionsFactory {
@@ -22,8 +21,8 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             password,
             schema,
             database,
-            models: [UserModel],
-            synchronize: true,
+            models: ["sequelize/model/*"],
+            autoLoadModels: true,
         };
     }
 }
