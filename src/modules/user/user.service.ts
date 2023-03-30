@@ -3,7 +3,7 @@ import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
 import { AccessJwtPayload } from "@module/auth/auth.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { InjectRepository } from "@module/repository/common/repository";
 import { SettingKey } from "@module/setting/common/constant";
 import { SettingService } from "@module/setting/setting.service";
@@ -22,7 +22,7 @@ export class UserService
     implements OnApplicationBootstrap
 {
     constructor(
-        @InjectRepository(Table.USER)
+        @InjectRepository(Entity.USER)
         private readonly userRepository: UserRepository,
         private readonly settingService: SettingService,
         private readonly configService: ConfigService<Configuration>,
@@ -62,7 +62,7 @@ export class UserService
         });
     }
 
-    async create(dto: CreateUserDto): Promise<User> {
+    async create(user: User, dto: CreateUserDto): Promise<User> {
         dto.password = await createUserPassword(dto.password);
         return this.userRepository.create(dto);
     }

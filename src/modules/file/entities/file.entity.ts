@@ -1,11 +1,11 @@
 import { StrObjectId } from "@common/constant";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
 
-@Schema({ collection: Table.FILE })
+@Schema({ collection: Entity.FILE })
 export class File implements BaseEntity {
     @StrObjectId()
     _id: string;
@@ -19,7 +19,7 @@ export class File implements BaseEntity {
     description?: string;
 
     @IsString()
-    @Prop({ required: true, ref: Table.USER })
+    @Prop({ required: true, ref: Entity.USER })
     author: string;
 
     @IsString()

@@ -1,8 +1,8 @@
 import { JwtStrategy } from "@module/auth/common/jwt.strategy";
 import { AuthMongoRepository } from "@module/auth/repository/auth-mongo.repository";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
-import { UserMongoRepository } from "@module/user/repository/user-mongo.repository";
+import { UserSqlRepository } from "@module/user/repository/user-sql.repository";
 import { UserModule } from "@module/user/user.module";
 import { Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
@@ -13,8 +13,8 @@ import { AuthService } from "./auth.service";
     imports: [JwtModule.register({}), UserModule],
     providers: [
         AuthService,
-        RepositoryProvider(Table.AUTH, AuthMongoRepository),
-        RepositoryProvider(Table.USER, UserMongoRepository),
+        RepositoryProvider(Entity.AUTH, AuthMongoRepository),
+        RepositoryProvider(Entity.USER, UserSqlRepository),
         JwtStrategy,
     ],
     controllers: [AuthPublicController],

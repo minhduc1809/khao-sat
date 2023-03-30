@@ -14,9 +14,7 @@ import {
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 
-export type CreateDocument<E extends BaseEntity> = Partial<Pick<E, "_id">> &
-    Omit<E, "_id">;
-
+export type CreateDocument<E extends BaseEntity> = Partial<E>;
 export type UpdateDocument<E extends BaseEntity> = Partial<CreateDocument<E>>;
 
 export type QueryCondition<E extends BaseEntity> = {
@@ -25,7 +23,7 @@ export type QueryCondition<E extends BaseEntity> = {
 
 export interface BaseRepository<E extends BaseEntity> {
     create(document: CreateDocument<E>): Promise<E>;
-    insertMany(documents: CreateDocument<E>[]): Promise<{ n: number }>;
+    insertMany(documents: CreateDocument<E>[]): Promise<E[]>;
 
     getById(id: string, query?: GetByIdQuery): Promise<E | null>;
     getOne(

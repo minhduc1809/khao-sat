@@ -1,0 +1,226 @@
+import {
+    DeleteManyResult,
+    DeleteOneQuery,
+    GetBatchQuery,
+    GetByIdQuery,
+    GetManyQuery,
+    GetOneQuery,
+    GetPageQuery,
+    UpdateManyQuery,
+    UpdateManyResult,
+    UpdateOneQuery,
+} from "@common/constant";
+import { PageableDto } from "@common/dto/pageable.dto";
+import { BaseEntity } from "@common/interface/base-entity.interface";
+import { SqlUtil } from "@common/utils/sql.ulti";
+import { Op } from "sequelize";
+import { Model, ModelCtor } from "sequelize-typescript";
+import {
+    BaseRepository,
+    CreateDocument,
+    QueryCondition,
+} from "../common/base-repository.interface";
+
+export abstract class SqlRepository<E extends BaseEntity>
+    implements BaseRepository<E>
+{
+    constructor(private readonly model: ModelCtor<Model<E>>) {}
+
+    async create(document: CreateDocument<E>): Promise<E> {
+        const res = await this.model.create(document as any);
+        if (res) {
+            return res.toJSON();
+        }
+        return null;
+    }
+
+    async insertMany(documents: CreateDocument<E>[]): Promise<E[]> {
+        const res = await this.model.bulkCreate(documents as any[]);
+        return res.map((doc) => doc.toJSON());
+    }
+
+    async getById(id: string, query?: GetByIdQuery): Promise<E> {
+        console.log(id);
+        const res = await this.model.findByPk(id, {
+            attributes: SqlUtil.getAttributes(query?.select),
+        });
+        if (res) {
+            return res.toJSON();
+        }
+        return null;
+    }
+
+    async getOne(
+        conditions: QueryCondition<E>,
+        query?: GetOneQuery,
+    ): Promise<E> {
+        const res = await this.model.findOne({
+            where: conditions as any,
+            attributes: SqlUtil.getAttributes(query?.select),
+        });
+        if (res) {
+            return res.toJSON();
+        }
+        return null;
+    }
+
+    async getMany(
+        conditions: QueryCondition<E>,
+        query?: GetManyQuery,
+    ): Promise<E[]> {
+        const res = await this.model.findAll({
+            where: conditions as any,
+            attributes: SqlUtil.getAttributes(query?.select),
+            order: SqlUtil.getOrder(query?.sort),
+        });
+        return res.map((doc) => doc.toJSON());
+    }
+
+    async getPage(
+        conditions: QueryCondition<E>,
+        query?: GetPageQuery,
+    ): Promise<PageableDto<E>> {
+        const res = await this.model.findAndCountAll({
+            where: conditions as any,
+            attributes: SqlUtil.getAttributes(query?.select),
+            offset: query?.skip,
+            limit: query?.limit,
+            order: SqlUtil.getOrder(query?.sort),
+        });
+        return PageableDto.create<E>(
+            query,
+            res.count,
+            res.rows.map((item) => item.toJSON()),
+        );
+    }
+
+    async *getBatch(
+        conditions: any,
+        query?: GetBatchQuery,
+    ): AsyncGenerator<E[], E[], string> {
+        let previousId: string;
+        while (true) {
+            if (previousId) {
+                Object.assign(conditions, { _id: { [Op.gt]: previousId } });
+            }
+            const res = await this.model.findAll({
+                where: conditions,
+                attributes: SqlUtil.getAttributes(query?.select),
+                limit: query?.limit,
+            });
+            if (res.length > 0) {
+                yield res.map((doc) => doc.toJSON());
+            } else {
+                return;
+            }
+        }
+    }
+
+    async updateById(
+        id: string,
+        update: Partial<CreateDocument<E>>,
+        query?: { upsert?: boolean; new?: true },
+    ): Promise<E> {
+        const doc = await this.model.findOne({ where: { _id: id as any } });
+        if (doc) {
+            const res = await doc.update(update);
+            if (query?.new === true) {
+                return res.toJSON();
+            } else {
+                return doc.toJSON();
+            }
+        } else {
+            if (query?.upsert === true) {
+                const res = await this.create(update);
+                if (query?.new === true) {
+                    return res;
+                }
+            }
+            return null;
+        }
+    }
+    async updateOne(
+        conditions: QueryCondition<E>,
+        update: Partial<CreateDocument<E>>,
+        query?: UpdateOneQuery,
+    ): Promise<E> {
+        const doc = await this.model.findOne({
+            where: conditions as any,
+            order: SqlUtil.getOrder(query?.sort),
+        });
+        if (doc) {
+            const res = await doc.update(update);
+            if (query?.new === true) {
+                return res.toJSON();
+            } else {
+                return doc.toJSON();
+            }
+        } else {
+            if (query?.upsert === true) {
+                const res = await this.create(update);
+                if (query?.new === true) {
+                    return res;
+                }
+            }
+            return null;
+        }
+    }
+
+    async updateMany(
+        conditions: QueryCondition<E>,
+        update: any,
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        query?: UpdateManyQuery,
+    ): Promise<UpdateManyResult> {
+        const res = await this.model.update(update, {
+            where: conditions as any,
+        });
+        return { n: res.length, affected: res.length };
+    }
+
+    async deleteById(id: string): Promise<E> {
+        const res = await this.model.findOne({ where: { _id: id as any } });
+        if (res) {
+            await res.destroy();
+            return res.toJSON();
+        }
+        return null;
+    }
+
+    async deleteOne(
+        conditions: QueryCondition<E>,
+        query?: DeleteOneQuery,
+    ): Promise<E> {
+        const res = await this.model.findOne({
+            where: conditions as any,
+            order: SqlUtil.getOrder(query?.sort),
+        });
+        if (res) {
+            await res.destroy();
+            return res.toJSON();
+        }
+        return null;
+    }
+
+    async deleteMany(conditions: QueryCondition<E>): Promise<DeleteManyResult> {
+        const res = await this.model.destroy({
+            where: conditions as any,
+        });
+        return {
+            n: res,
+            deleted: res,
+        };
+    }
+
+    async exists(conditions?: QueryCondition<E>): Promise<boolean> {
+        const res = await this.model.findOne({
+            where: conditions as any,
+            attributes: { include: ["_id"] },
+        });
+        return !!res;
+    }
+
+    count(conditions?: QueryCondition<E>): Promise<number> {
+        return this.model.count({ where: conditions as any });
+    }
+}

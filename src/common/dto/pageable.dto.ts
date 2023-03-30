@@ -26,12 +26,12 @@ export class PageableDto<T = any> {
         });
     }
 
-    static create(
+    static create<E = any>(
         query: CommonQuery,
         total: number,
-        result: any[],
-    ): PageableDto {
-        return new PageableDto(
+        result: E[],
+    ): PageableDto<E> {
+        return new PageableDto<E>(
             query.page,
             query.skip,
             query.limit,

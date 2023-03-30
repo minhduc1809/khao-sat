@@ -1,6 +1,6 @@
 import { MAX_TOPIC_SUBSCRIPTION } from "@common/constant";
 import { ApiError } from "@config/exception/api-error";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { InjectRepository } from "@module/repository/common/repository";
 import { TopicRepository } from "@module/topic/repository/topic-repository.interface";
 import { UserTopicRepository } from "@module/topic/repository/user-topic-repository.interface";
@@ -11,9 +11,9 @@ import { TopicSubscription } from "./entities/topic-subscription.entity";
 @Injectable()
 export class TopicService {
     constructor(
-        @InjectRepository(Table.TOPIC)
+        @InjectRepository(Entity.TOPIC)
         private readonly topicRepository: TopicRepository,
-        @InjectRepository(Table.USER_TOPIC)
+        @InjectRepository(Entity.USER_TOPIC)
         private readonly userTopicRepository: UserTopicRepository,
     ) {}
 

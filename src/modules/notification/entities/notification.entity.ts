@@ -1,13 +1,13 @@
 import { StrObjectId } from "@common/constant";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsEnum, IsOptional, IsString } from "class-validator";
 import mongoose, { HydratedDocument } from "mongoose";
 import { NotificationReceiverType } from "../common/constant";
 
 @Schema({
-    collection: Table.NOTIFICATION,
+    collection: Entity.NOTIFICATION,
 })
 export class Notification implements BaseEntity {
     @StrObjectId()
@@ -55,12 +55,12 @@ export class Notification implements BaseEntity {
 
     @IsString({ each: true })
     @IsOptional()
-    @Prop([{ type: String, ref: Table.TOPIC }])
+    @Prop([{ type: String, ref: Entity.TOPIC }])
     topics?: string[];
 
     @IsString({ each: true })
     @IsOptional()
-    @Prop([{ type: String, ref: Table.USER }])
+    @Prop([{ type: String, ref: Entity.USER }])
     users?: string[];
 
     @Prop({ default: () => new Date() })

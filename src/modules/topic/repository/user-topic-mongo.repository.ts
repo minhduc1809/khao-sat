@@ -1,4 +1,4 @@
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { MongoRepository } from "@module/repository/mongo/mongo.repository";
 import { UserTopicRepository } from "@module/topic/repository/user-topic-repository.interface";
 import { InjectModel } from "@nestjs/mongoose";
@@ -11,7 +11,7 @@ export class UserTopicMongoRepository
     implements UserTopicRepository
 {
     constructor(
-        @InjectModel(Table.USER_TOPIC)
+        @InjectModel(Entity.USER_TOPIC)
         private readonly userTopicModel: Model<UserTopic>,
     ) {
         super(userTopicModel);

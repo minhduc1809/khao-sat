@@ -1,5 +1,9 @@
 import { BadRequestException, PipeTransform } from "@nestjs/common";
-import { ClassConstructor, plainToClass } from "class-transformer";
+import {
+    ClassConstructor,
+    instanceToPlain,
+    plainToClass,
+} from "class-transformer";
 import { validateOrReject } from "class-validator";
 
 export class RequestConditionPipe implements PipeTransform {
@@ -13,7 +17,7 @@ export class RequestConditionPipe implements PipeTransform {
                 whitelist: true,
                 stopAtFirstError: true,
             });
-            return condition;
+            return instanceToPlain(condition);
         } catch (err) {
             throw new BadRequestException("Error parsing condition");
         }

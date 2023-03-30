@@ -12,7 +12,7 @@ import {
 } from "@common/constant";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { ObjectUtil } from "@common/utils/object";
+import { ObjectUtil } from "@common/utils/object.util";
 import { BaseRepository } from "@module/repository/common/base-repository.interface";
 import { FilterQuery, Model, UpdateQuery } from "mongoose";
 
@@ -25,12 +25,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         return this.model.create(document);
     }
 
-    async insertMany(documents: E[]): Promise<{ n: number }> {
+    async insertMany(documents: E[]): Promise<E[]> {
         const res = await this.model.insertMany(documents, {
-            rawResult: true,
             ordered: true,
         });
-        return { n: res.insertedCount };
+        return res;
     }
 
     getById(id: string, query?: GetByIdQuery): Promise<E> {

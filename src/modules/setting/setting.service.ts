@@ -1,6 +1,6 @@
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { InjectRepository } from "@module/repository/common/repository";
 import { Injectable } from "@nestjs/common";
 import { plainToClass } from "class-transformer";
@@ -16,7 +16,7 @@ import { SettingRepository } from "./repository/setting-repository.interface";
 @Injectable()
 export class SettingService extends BaseService<Setting, SettingRepository> {
     constructor(
-        @InjectRepository(Table.SETTING)
+        @InjectRepository(Entity.SETTING)
         private readonly settingRepository: SettingRepository,
     ) {
         super(settingRepository);

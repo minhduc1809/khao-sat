@@ -2,6 +2,7 @@ import { applyDecorators } from "@nestjs/common";
 import { Prop } from "@nestjs/mongoose";
 import { compare, hash } from "bcryptjs";
 import { Types } from "mongoose";
+import { Column } from "sequelize-typescript";
 
 export type ObjectID = Types.ObjectId;
 export const ObjectID = Types.ObjectId;
@@ -9,6 +10,10 @@ export const ObjectID = Types.ObjectId;
 export const StrObjectId = () =>
     applyDecorators(
         Prop({ type: String, default: () => new ObjectID().toString() }),
+        Column({
+            primaryKey: true,
+            defaultValue: new ObjectID().toString(),
+        }) as PropertyDecorator,
     );
 
 export const createUserPassword = async (password: string) =>

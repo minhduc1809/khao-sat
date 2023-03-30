@@ -11,7 +11,7 @@ export class MongooseConfigService implements MongooseOptionsFactory {
     constructor(private readonly configService: ConfigService<Configuration>) {}
 
     createMongooseOptions(): MongooseModuleOptions {
-        const uri = this.configService.get("database.uri", { infer: true });
+        const uri = this.configService.get("mongodb.uri", { infer: true });
         if (uri) {
             return {
                 uri,
@@ -19,7 +19,7 @@ export class MongooseConfigService implements MongooseOptionsFactory {
             };
         } else {
             const { host, port, name, username, password } =
-                this.configService.get("database", { infer: true });
+                this.configService.get("mongodb", { infer: true });
             return {
                 uri: `mongodb://${host}:${port}/${name}`,
                 user: username,

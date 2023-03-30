@@ -35,13 +35,22 @@ export interface Configuration {
         refreshSecret: string;
         refreshExp: number;
     };
-    database: {
+    mongodb: {
         uri: string;
         host?: string;
         port?: number;
         username?: string;
         password?: string;
         name?: string;
+    };
+    sql: {
+        type: string;
+        host: string;
+        port: number;
+        username: string;
+        password: string;
+        schema: string;
+        database: string;
     };
     redis: {
         host: string;
@@ -64,8 +73,8 @@ export default (): Configuration => {
         defaultAdminPassword: getEnv("SERVER_DEFAULT_ADMIN_PASSWORD", "admin"),
     };
 
-    const database: Configuration["database"] = {
-        uri: getEnv("DB_URI"),
+    const mongodb: Configuration["mongodb"] = {
+        uri: getEnv("MONGODB_URI"),
     };
 
     const jwt: Configuration["jwt"] = {
@@ -75,13 +84,23 @@ export default (): Configuration => {
         refreshExp: Number(getEnv("JWT_REFRESH_EXP")) || undefined,
     };
 
-    if (!database.uri) {
-        database.host = getEnv("DB_HOST", "localhost");
-        database.port = Number(getEnv("DB_PORT"));
-        database.name = getEnv("DB_NAME");
-        database.username = getEnv("DB_USER");
-        database.password = getEnv("DB_PASSWORD");
+    if (!mongodb.uri) {
+        mongodb.host = getEnv("MONGODB_HOST", "localhost");
+        mongodb.port = Number(getEnv("MONGODB_PORT"));
+        mongodb.name = getEnv("MONGODB_NAME");
+        mongodb.username = getEnv("MONGODB_USER");
+        mongodb.password = getEnv("MONGODB_PASSWORD");
     }
+
+    const sql: Configuration["sql"] = {
+        type: getEnv("SQL_TYPE", "postgres"),
+        host: getEnv("SQL_HOST"),
+        port: Number(getEnv("SQL_PORT")),
+        username: getEnv("SQL_USER"),
+        password: getEnv("SQL_PASSWORD"),
+        schema: getEnv("SQL_SCHEMA"),
+        database: getEnv("SQL_DB"),
+    };
 
     const redis: Configuration["redis"] = {
         host: getEnv("REDIS_HOST"),
@@ -97,7 +116,8 @@ export default (): Configuration => {
     return {
         server,
         jwt,
-        database,
+        mongodb,
+        sql,
         redis,
         oneSignal,
     };
