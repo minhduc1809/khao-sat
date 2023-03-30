@@ -1,10 +1,12 @@
 import { TransformResponseInterceptor } from "@common/interceptor/transform-response.interceptor";
 import { HttpExceptionFilter } from "@config/exception/http-exception.filter";
+import { MongooseConfigService } from "@module/repository/mongo/mongoose-config.service";
 import { SequelizeConfigService } from "@module/repository/sequelize/sequelize-config.service";
 import { BullModule } from "@nestjs/bull";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
+import { MongooseModule } from "@nestjs/mongoose";
 import { SequelizeModule } from "@nestjs/sequelize";
 import { AcceptLanguageResolver, I18nModule, QueryResolver } from "nestjs-i18n";
 import path from "path";
@@ -45,10 +47,10 @@ import { UserModule } from "./modules/user/user.module";
             load: [configuration],
             isGlobal: true,
         }),
-        // MongooseModule.forRootAsync({
-        //     useClass: MongooseConfigService,
-        //     inject: [ConfigService],
-        // }),
+        MongooseModule.forRootAsync({
+            useClass: MongooseConfigService,
+            inject: [ConfigService],
+        }),
         SequelizeModule.forRootAsync({
             useClass: SequelizeConfigService,
             inject: [ConfigService],

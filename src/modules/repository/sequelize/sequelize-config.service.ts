@@ -21,7 +21,7 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             password,
             schema,
             database,
-            models: ["sequelize/model/*"],
+            models: ["sequelize/model"],
             autoLoadModels: true,
         };
     }
