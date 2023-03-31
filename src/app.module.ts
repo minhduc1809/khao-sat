@@ -1,5 +1,6 @@
 import { TransformResponseInterceptor } from "@common/interceptor/transform-response.interceptor";
 import { HttpExceptionFilter } from "@config/exception/http-exception.filter";
+import { RedisModule } from "@module/redis/redis.module";
 import { MongooseConfigService } from "@module/repository/mongo/mongoose-config.service";
 import { SequelizeConfigService } from "@module/repository/sequelize/sequelize-config.service";
 import { BullModule } from "@nestjs/bull";
@@ -17,6 +18,7 @@ import { NotificationModule } from "./modules/notification/notification.module";
 import { OneSignalModule } from "./modules/one-signal/one-signal.module";
 import { RepositoryModule } from "./modules/repository/repository.module";
 import { SettingModule } from "./modules/setting/setting.module";
+import { SsoModule } from "./modules/sso/sso.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
 
@@ -33,6 +35,7 @@ import { UserModule } from "./modules/user/user.module";
                 AcceptLanguageResolver,
             ],
         }),
+        RedisModule,
         BullModule.forRootAsync({
             useFactory: async (configService: ConfigService) => ({
                 redis: {
@@ -63,6 +66,7 @@ import { UserModule } from "./modules/user/user.module";
         TopicModule,
         FileModule,
         SettingModule,
+        SsoModule,
     ],
     providers: [
         {

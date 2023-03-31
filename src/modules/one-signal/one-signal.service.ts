@@ -1,5 +1,5 @@
 import { QueueName } from "@common/constant";
-import { AccessJwtPayload } from "@module/auth/auth.interface";
+import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { AuthRepository } from "@module/auth/repository/auth-repository.interface";
 import { NotificationReceiverType } from "@module/notification/common/constant";
 import { Notification } from "@module/notification/entities/notification.entity";
@@ -15,9 +15,8 @@ import { InjectRepository } from "@module/repository/common/repository";
 import { UserTopicRepository } from "@module/topic/repository/user-topic-repository.interface";
 import { User } from "@module/user/entities/user.entity";
 import { InjectQueue } from "@nestjs/bull";
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Queue } from "bull";
-import moment from "moment";
 
 @Injectable()
 export class OneSignalService {
@@ -37,31 +36,34 @@ export class OneSignalService {
 
     async updateOneSignalUser(
         user: User,
-        payload: AccessJwtPayload,
+        payload: AccessSsoJwtPayload,
         dto: UpdateOneSignalUserDto,
     ) {
-        const existId = await this.existPlayerId(dto.playerId);
-        const authId = payload.sub.auth;
-        if (existId) {
-            const existAuth = await this.authRepository.getById(authId, {
-                select: { exp: 1 },
-            });
-            const inactiveAt = moment().add(1, "month").toDate();
-            if (existAuth) {
-                await this.oneSignalUserRepository.updateOne(
-                    { playerId: dto.playerId },
-                    {
-                        auth: payload.sub.auth,
-                        user: user._id,
-                        inactiveAt,
-                        expireAt: new Date(existAuth.exp * 1000),
-                    },
-                    { upsert: true, new: true },
-                );
-            } else {
-                throw new NotFoundException();
-            }
-        }
+        user;
+        payload;
+        dto;
+        // const existId = await this.existPlayerId(dto.playerId);
+        // // const authId = payload.sub.auth;
+        // if (existId) {
+        //     // const existAuth = await this.authRepository.getById(authId, {
+        //     //     select: { exp: 1 },
+        //     // });
+        //     const inactiveAt = moment().add(1, "month").toDate();
+        //     // if (existAuth) {
+        //     await this.oneSignalUserRepository.updateOne(
+        //         { playerId: dto.playerId },
+        //         {
+        //             auth: payload.sub.auth,
+        //             user: user._id,
+        //             inactiveAt,
+        //             expireAt: new Date(existAuth.exp * 1000),
+        //         },
+        //         { upsert: true, new: true },
+        //     );
+        //     // } else {
+        //     //     throw new NotFoundException();
+        //     // }
+        // }
     }
 
     async sendNotification(notification: CreateDocument<Notification>) {

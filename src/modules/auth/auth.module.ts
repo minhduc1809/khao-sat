@@ -1,4 +1,3 @@
-import { JwtStrategy } from "@module/auth/common/jwt.strategy";
 import { AuthMongoRepository } from "@module/auth/repository/auth-mongo.repository";
 import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
@@ -15,7 +14,7 @@ import { AuthService } from "./auth.service";
         AuthService,
         RepositoryProvider(Entity.AUTH, AuthMongoRepository),
         RepositoryProvider(Entity.USER, UserSqlRepository),
-        JwtStrategy,
+        // JwtStrategy,
     ],
     controllers: [AuthPublicController],
 })

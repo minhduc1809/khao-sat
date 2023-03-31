@@ -4,7 +4,7 @@ import {
     ReqPayload,
     ReqUser,
 } from "@common/decorator/auth.decorator";
-import { AccessJwtPayload } from "@module/auth/auth.interface";
+import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { UpdateOneSignalUserDto } from "@module/one-signal/dto/update-onesignal-user.dto";
 import { OneSignalService } from "@module/one-signal/one-signal.service";
 import { User } from "@module/user/entities/user.entity";
@@ -22,7 +22,7 @@ export class OneSignalController {
     @Put("user")
     async updateOneSignalUser(
         @ReqUser() user: User,
-        @ReqPayload() payload: AccessJwtPayload,
+        @ReqPayload() payload: AccessSsoJwtPayload,
         @Body() dto: UpdateOneSignalUserDto,
     ) {
         return this.oneSignalService.updateOneSignalUser(user, payload, dto);
