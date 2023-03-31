@@ -41,7 +41,8 @@ export abstract class SqlRepository<E extends BaseEntity>
 
     async getById(id: string, query?: GetByIdQuery): Promise<E> {
         console.log(id);
-        const res = await this.model.findByPk(id, {
+        const res = await this.model.findOne({
+            where: { _id: id as any },
             attributes: SqlUtil.getAttributes(query?.select),
         });
         if (res) {
