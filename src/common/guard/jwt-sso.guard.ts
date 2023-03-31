@@ -51,7 +51,7 @@ export class JwtSsoGuard implements CanActivate {
         const req = context.switchToHttp().getRequest<Request>();
         const bearer = req.headers.authorization;
         let success = true;
-        if (bearer.substring(0, 7).toLowerCase() === "bearer ") {
+        if (bearer && bearer.substring(0, 7).toLowerCase() === "bearer ") {
             // Lấy token và verify với JWKS
             const token = bearer.substring(7);
             const certs = await this.getCerts();
