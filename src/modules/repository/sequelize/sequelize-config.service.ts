@@ -23,6 +23,9 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             database,
             models: ["sequelize/model/**"],
             autoLoadModels: true,
+            sync: {
+                force: true,
+            },
         };
     }
 }
