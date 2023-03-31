@@ -159,7 +159,8 @@ export abstract class SqlRepository<E extends BaseEntity>
             }
         } else {
             if (query?.upsert === true) {
-                const res = await this.create(update);
+                const createDoc = Object.assign({}, conditions, update);
+                const res = await this.create(createDoc);
                 if (query?.new === true) {
                     return res;
                 }

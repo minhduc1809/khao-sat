@@ -33,6 +33,9 @@ export class UserModel extends Model implements User {
     @Column
     dob?: string;
 
+    @Column
+    ssoId?: string;
+
     @Column({ type: DataType.ENUM(...Object.values(SystemRole)) })
     systemRole: SystemRole;
 }

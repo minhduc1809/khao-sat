@@ -3,11 +3,13 @@ import { Configuration } from "@config/configuration";
 import { BaseService } from "@config/service/base.service";
 import { Entity } from "@module/repository";
 import { InjectRepository } from "@module/repository/common/repository";
+import { SettingKey } from "@module/setting/common/constant";
 import { SettingService } from "@module/setting/setting.service";
 import { CreateUserDto } from "@module/user/dto/create-user.dto";
 import { UserRepository } from "@module/user/repository/user-repository.interface";
-import { Injectable, OnApplicationBootstrap } from "@nestjs/common";
+import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { SystemRole } from "./common/constant";
 import { User } from "./entities/user.entity";
 
 @Injectable()
@@ -25,29 +27,27 @@ export class UserService
     }
 
     async onApplicationBootstrap() {
-        // const setting = await this.settingService.getSettingValue(
-        //     SettingKey.INIT_DATA,
-        // );
-        // const update = setting || {};
-        // if (!update.isAdminCreated) {
-        //     update.isAdminCreated = true;
-        //     const defaultAdminPassword = this.configService.get(
-        //         "server.defaultAdminPassword",
-        //         { infer: true },
-        //     );
-        //     await this.userRepository.create({
-        //         username: "admin",
-        //         email: "admin@administrator.com",
-        //         password: await createUserPassword(defaultAdminPassword),
-        //         systemRole: SystemRole.ADMIN,
-        //         fullname: "Administrator",
-        //     });
-        //     Logger.verbose("Admin created");
-        //     await this.settingService.setSettingValue(
-        //         SettingKey.INIT_DATA,
-        //         update,
-        //     );
-        // }
+        const setting = await this.settingService.getSettingValue(
+            SettingKey.INIT_DATA,
+        );
+        const update = setting || {};
+        if (!update.isAdminCreated) {
+            update.isAdminCreated = true;
+            const { defaultAdminUsername } = this.configService.get("server", {
+                infer: true,
+            });
+            await this.userRepository.create({
+                username: defaultAdminUsername,
+                email: "admin@administrator.com",
+                systemRole: SystemRole.ADMIN,
+                fullname: "Administrator",
+            });
+            Logger.verbose("Admin created");
+            await this.settingService.setSettingValue(
+                SettingKey.INIT_DATA,
+                update,
+            );
+        }
     }
 
     async getMe(authData: RequestAuthData) {
