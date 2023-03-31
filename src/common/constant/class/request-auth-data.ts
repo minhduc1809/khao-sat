@@ -5,6 +5,7 @@ export class RequestAuthData {
     constructor(
         private payload: AccessJwtPayload,
         private userQuery: () => Promise<User>,
+        private user: User = undefined,
     ) {}
 
     getPayload() {
@@ -13,5 +14,12 @@ export class RequestAuthData {
 
     getUserQuery() {
         return this.userQuery;
+    }
+
+    async getUser() {
+        if (this.user === undefined) {
+            this.user = await this.userQuery();
+        }
+        return this.user;
     }
 }

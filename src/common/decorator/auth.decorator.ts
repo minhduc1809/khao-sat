@@ -43,7 +43,7 @@ export const ReqUser = createParamDecorator(
         let user: any;
         if (request.user instanceof RequestAuthData) {
             const requestAuth = request.user as RequestAuthData;
-            user = await requestAuth.getUserQuery()();
+            user = await requestAuth.getUser();
             if (!user) {
                 throw ApiError.Unauthorized("error-unauthorized");
             }
