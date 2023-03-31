@@ -93,6 +93,8 @@ export class JwtSsoGuard implements CanActivate {
             } catch (err) {
                 success = false;
             }
+        } else {
+            success = false;
         }
         if (success) {
             return true;
