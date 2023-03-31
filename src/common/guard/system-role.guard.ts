@@ -1,7 +1,12 @@
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { ApiError } from "@config/exception/api-error";
 import { SystemRole } from "@module/user/common/constant";
-import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
+import {
+    CanActivate,
+    ExecutionContext,
+    Injectable,
+    UnauthorizedException,
+} from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { Request } from "express";
 
@@ -9,7 +14,7 @@ import { Request } from "express";
 export class SystemRoleGuard implements CanActivate {
     constructor(private readonly reflector: Reflector) {}
 
-    canActivate(context: ExecutionContext): boolean {
+    async canActivate(context: ExecutionContext): Promise<boolean> {
         const systemRoles =
             this.reflector.get<SystemRole[]>(
                 "system-roles",
@@ -25,8 +30,11 @@ export class SystemRoleGuard implements CanActivate {
         }
         const requestAuth = context.switchToHttp().getRequest<Request>().user;
         if (requestAuth instanceof RequestAuthData) {
-            const payload = requestAuth.getPayload();
-            if (systemRoles.includes(payload.sub.systemRole)) {
+            const user = await requestAuth.getUser();
+            if (!user) {
+                throw new UnauthorizedException();
+            }
+            if (systemRoles.includes(user?.systemRole)) {
                 return true;
             }
         }

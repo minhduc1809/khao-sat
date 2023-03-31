@@ -61,6 +61,13 @@ export interface Configuration {
         appId: string;
         apiKey: string;
     };
+    sso: {
+        jwksUri: string;
+        usernameField: string;
+        emailField: string;
+        firstNameField: string;
+        lastNameField: string;
+    };
 }
 
 export default (): Configuration => {
@@ -113,6 +120,14 @@ export default (): Configuration => {
         apiKey: getEnv("ONE_SIGNAL_API_KEY"),
     };
 
+    const sso: Configuration["sso"] = {
+        jwksUri: getEnv("SSO_JWKS_URI"),
+        usernameField: getEnv("SSO_USERNAME_FIELD", "preferred_username"),
+        emailField: getEnv("SSO_EMAIL_FIELD", "email"),
+        firstNameField: getEnv("SSO_EMAIL_FIELD", "given_name"),
+        lastNameField: getEnv("SSO_EMAIL_FIELD", "family_name"),
+    };
+
     return {
         server,
         jwt,
@@ -120,5 +135,6 @@ export default (): Configuration => {
         sql,
         redis,
         oneSignal,
+        sso,
     };
 };

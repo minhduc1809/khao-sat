@@ -12,7 +12,7 @@ export class UserModel extends Model implements User {
     @Column({ allowNull: false, unique: true })
     username: string;
 
-    @Column({ allowNull: false })
+    // @Column({ allowNull: true })
     password: string;
 
     @Column({ allowNull: false })

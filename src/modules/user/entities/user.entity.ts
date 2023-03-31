@@ -3,6 +3,7 @@ import { IsYYYYMMDD } from "@common/decorator/validate.decorator";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { Entity } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
+import { ApiHideProperty } from "@nestjs/swagger";
 import { IsEnum, IsOptional, IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
 import { Gender, SystemRole } from "../common/constant";
@@ -20,20 +21,27 @@ export class User implements BaseEntity {
      * @example username
      */
     @IsString()
-    @Prop({ required: true, unique: true })
+    @Prop({ required: true, unique: true, lowercase: true })
     username: string;
 
-    /**
-     * Password
-     * @example password
-     */
-    @IsString()
-    @Prop({ required: true })
-    password: string;
+    // /**
+    //  * Password
+    //  * @example password
+    //  */
+    // @IsString()
+    // @Prop({ required: true })
+    @ApiHideProperty()
+    password?: string;
 
     @IsString()
-    @Prop({ required: true })
-    email: string;
+    @IsOptional()
+    @Prop({ unique: true, sparse: true })
+    ssoId?: string;
+
+    @IsString()
+    @IsOptional()
+    @Prop({ lowercase: true })
+    email?: string;
 
     @IsString()
     @IsOptional()

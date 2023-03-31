@@ -1,7 +1,7 @@
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
-import { AccessJwtPayload } from "@module/auth/auth.interface";
+import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { UserService } from "@module/user/user.service";
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotImplementedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
 import { ExtractJwt, Strategy } from "passport-jwt";
@@ -19,9 +19,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         });
     }
 
-    validate(payload: AccessJwtPayload): RequestAuthData {
-        return new RequestAuthData(payload, () => {
-            return this.userService.getById(null, payload.sub.user);
-        });
+    validate(payload: AccessSsoJwtPayload): RequestAuthData {
+        // return new RequestAuthData(payload, () => {
+        //     return this.userService.getById(null, payload.sub.user);
+        // });
+        throw new NotImplementedException(payload);
     }
 }
