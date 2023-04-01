@@ -1,4 +1,4 @@
-import { AuthMongoRepository } from "@module/auth/repository/auth-mongo.repository";
+import { AuthSqlRepository } from "@module/auth/repository/auth-sql.repository";
 import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
 import { UserSqlRepository } from "@module/user/repository/user-sql.repository";
@@ -11,7 +11,7 @@ import { SsoService } from "./sso.service";
     providers: [
         SsoService,
         RepositoryProvider(Entity.USER, UserSqlRepository),
-        RepositoryProvider(Entity.AUTH, AuthMongoRepository),
+        RepositoryProvider(Entity.AUTH, AuthSqlRepository),
     ],
     controllers: [SsoController],
     exports: [SsoService],
