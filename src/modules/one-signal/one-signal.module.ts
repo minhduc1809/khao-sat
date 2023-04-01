@@ -4,7 +4,7 @@ import { OneSignalClient } from "@module/one-signal/provider/one-signal-client.p
 import { OneSignalProcessor } from "@module/one-signal/provider/one-signal.process";
 import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
-import { UserTopicMongoRepository } from "@module/topic/repository/user-topic-mongo.repository";
+import { UserTopicSqlRepository } from "@module/topic/repository/user-topic.repository";
 import { BullModule } from "@nestjs/bull";
 import { Module } from "@nestjs/common";
 import { OneSignalController } from "./one-signal.controller";
@@ -18,7 +18,7 @@ import { OneSignalUserSqlRepository } from "./repository/one-signal-user-sql.rep
         OneSignalClient,
         OneSignalProcessor,
         RepositoryProvider(Entity.ONE_SIGNAL_USER, OneSignalUserSqlRepository),
-        RepositoryProvider(Entity.USER_TOPIC, UserTopicMongoRepository),
+        RepositoryProvider(Entity.USER_TOPIC, UserTopicSqlRepository),
         RepositoryProvider(Entity.AUTH, AuthSqlRepository),
     ],
     controllers: [OneSignalController],

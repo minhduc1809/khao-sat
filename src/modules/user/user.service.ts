@@ -37,14 +37,12 @@ export class UserService
         const update = setting || {};
         if (!update.isAdminCreated) {
             update.isAdminCreated = true;
-            const defaultAdminPassword = this.configService.get(
-                "server.defaultAdminPassword",
-                { infer: true },
-            );
+            const { defaultAdminUsername } = this.configService.get("server", {
+                infer: true,
+            });
             await this.userRepository.create({
-                username: "admin",
+                username: defaultAdminUsername,
                 email: "admin@administrator.com",
-                password: await createUserPassword(defaultAdminPassword),
                 systemRole: SystemRole.ADMIN,
                 fullname: "Administrator",
             });
