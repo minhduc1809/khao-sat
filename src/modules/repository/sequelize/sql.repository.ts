@@ -27,7 +27,10 @@ export abstract class SqlRepository<E extends BaseEntity>
     constructor(private readonly model: ModelCtor<Model<E>>) {}
 
     async create(document: CreateDocument<E>): Promise<E> {
-        const res = await this.model.create(document as any);
+        const res = await this.model.create(document as any).catch((err) => {
+            console.log("???", err);
+            return null;
+        });
         if (res) {
             return res.toJSON();
         }
