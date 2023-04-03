@@ -12,7 +12,7 @@ export const StrObjectId = () =>
         Prop({ type: String, default: () => new ObjectID().toString() }),
         Column({
             primaryKey: true,
-            defaultValue: new ObjectID().toString(),
+            defaultValue: () => new ObjectID().toString(),
         }) as PropertyDecorator,
     );
 
