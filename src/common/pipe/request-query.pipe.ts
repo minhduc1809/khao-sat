@@ -15,7 +15,7 @@ export class RequestQueryPipe
             throw new BadRequestException("Invalid client query");
         }
 
-        const { select, sort, limit, page, skip } = value;
+        const { select, sort, limit, page, skip, filters } = value;
         try {
             const parsedPage = page && parseInt(page, 10);
             const parsedLimit = limit && parseInt(limit, 10);
@@ -37,22 +37,13 @@ export class RequestQueryPipe
                     return selectOpts;
                 }, {});
 
-            const parsedSort =
-                (sort &&
-                    sort.split(/\s+/).reduce((sortOpts, field) => {
-                        const desc = field.startsWith("-");
-                        if (desc) {
-                            field = field.substring(1);
-                            sortOpts[field] = -1;
-                        } else {
-                            sortOpts[field] = 1;
-                        }
-                        return sortOpts;
-                    }, {})) ||
-                {};
+            const parsedSort = (sort && JSON.parse(sort)) || {};
             if (!("_id" in parsedSort)) {
                 Object.assign(parsedSort, { _id: -1 });
             }
+
+            const parsedFilters =
+                (filters && filters.map((fil) => JSON.parse(fil))) || [];
 
             const res: CommonQuery = {
                 page: parsedPage,
@@ -60,6 +51,7 @@ export class RequestQueryPipe
                 skip: calculatedSkip,
                 select: parsedSelect,
                 sort: parsedSort,
+                filters: parsedFilters,
             };
             return res;
         } catch (err) {

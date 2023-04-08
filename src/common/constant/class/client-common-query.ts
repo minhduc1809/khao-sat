@@ -1,4 +1,4 @@
-import { IsNumberString, IsOptional, IsString } from "class-validator";
+import { IsArray, IsNumberString, IsOptional, IsString } from "class-validator";
 
 export class ClientCommonQuery {
     @IsOptional()
@@ -20,4 +20,8 @@ export class ClientCommonQuery {
     @IsOptional()
     @IsNumberString()
     skip?: string;
+
+    @IsOptional()
+    @IsArray()
+    filters?: string[];
 }

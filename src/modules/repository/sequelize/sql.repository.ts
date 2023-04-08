@@ -73,7 +73,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         query?: GetManyQuery,
     ): Promise<E[]> {
         const res = await this.model.findAll({
-            where: conditions as any,
+            where: SqlUtil.getCondition(conditions, query?.filters),
             attributes: SqlUtil.getAttributes(query?.select),
             order: SqlUtil.getOrder(query?.sort),
         });
@@ -85,7 +85,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         query?: GetPageQuery,
     ): Promise<PageableDto<E>> {
         const res = await this.model.findAndCountAll({
-            where: conditions as any,
+            where: SqlUtil.getCondition(conditions, query?.filters),
             attributes: SqlUtil.getAttributes(query?.select),
             offset: query?.skip,
             limit: query?.limit,
