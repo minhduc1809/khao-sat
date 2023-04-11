@@ -2,6 +2,7 @@ import { applyDecorators } from "@nestjs/common";
 import { Prop } from "@nestjs/mongoose";
 import { compare, hash } from "bcryptjs";
 import { Types } from "mongoose";
+import { Op } from "sequelize";
 import { Column } from "sequelize-typescript";
 
 export type ObjectID = Types.ObjectId;
@@ -28,3 +29,37 @@ export const MAX_TOPIC_SUBSCRIPTION = 5000;
 export enum QueueName {
     ONE_SIGNAL = "OneSignal",
 }
+
+export enum OperatorType {
+    EQUAL = "eq",
+    NOT_EQUAL = "ne",
+    CONTAIN = "contain",
+    NOT_CONTAIN = "not_contain",
+    START_WITH = "start",
+    END_WITH = "end",
+    LESS_EQUAL = "lte",
+    GREAT_EQUAL = "gte",
+    LESS_THAN = "lt",
+    GREAT_THAN = "gt",
+    BETWEEN = "between",
+    NOT_BETWEEN = "not_between",
+    INCLUDE = "in",
+    NOT_INCLUDE = "not_in",
+}
+
+export const OperatorSqlOptions = {
+    [OperatorType.EQUAL]: Op.eq,
+    [OperatorType.NOT_EQUAL]: Op.ne,
+    [OperatorType.CONTAIN]: Op.iRegexp,
+    [OperatorType.NOT_CONTAIN]: Op.notIRegexp,
+    [OperatorType.START_WITH]: Op.iRegexp,
+    [OperatorType.END_WITH]: Op.iRegexp,
+    [OperatorType.LESS_EQUAL]: Op.lte,
+    [OperatorType.LESS_THAN]: Op.lt,
+    [OperatorType.GREAT_EQUAL]: Op.gte,
+    [OperatorType.GREAT_THAN]: Op.gt,
+    [OperatorType.BETWEEN]: Op.between,
+    [OperatorType.NOT_BETWEEN]: Op.notBetween,
+    [OperatorType.INCLUDE]: Op.in,
+    [OperatorType.NOT_INCLUDE]: Op.notIn,
+};
