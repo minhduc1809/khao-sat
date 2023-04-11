@@ -24,9 +24,9 @@ import {
 export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E>
 {
-    private getOneInclude: Includeable | Includeable[];
-    private getManyInclude: Includeable | Includeable[];
-    private getPageInclude: Includeable | Includeable[];
+    protected getOneInclude: Includeable | Includeable[];
+    protected getManyInclude: Includeable | Includeable[];
+    protected getPageInclude: Includeable | Includeable[];
 
     constructor(private readonly model: ModelCtor<Model<E>>) {}
 
