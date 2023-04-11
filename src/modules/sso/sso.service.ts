@@ -13,7 +13,8 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import Redis from "ioredis";
-import jose from "jose";
+import { JWTPayload, createLocalJWKSet, jwtVerify } from "jose";
+import fetch from "node-fetch";
 
 @Injectable()
 export class SsoService {
@@ -71,16 +72,17 @@ export class SsoService {
         }
     }
 
-    async verify(bearer: string): Promise<jose.JWTPayload> {
+    async verify(bearer: string): Promise<JWTPayload> {
         if (bearer && bearer.substring(0, 7).toLowerCase() === "bearer ") {
             // Lấy token và verify với JWKS
             try {
                 const token = bearer.substring(7);
                 const certs = await this.getCerts();
-                const JWKS = jose.createLocalJWKSet(certs);
-                const { payload } = await jose.jwtVerify(token, JWKS);
+                const JWKS = createLocalJWKSet(certs);
+                const { payload } = await jwtVerify(token, JWKS);
                 return payload;
             } catch (err) {
+                console.error("??", err);
                 throw new UnauthorizedException();
             }
         } else {
