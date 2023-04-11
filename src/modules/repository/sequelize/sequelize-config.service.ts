@@ -1,4 +1,4 @@
-import { Configuration } from "@config/configuration";
+import { Configuration, Environment } from "@config/configuration";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
@@ -13,6 +13,9 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
     createSequelizeOptions(): SequelizeModuleOptions {
         const { type, host, port, username, password, schema, database } =
             this.configService.get("sql", { infer: true });
+        const environment = this.configService.get("server.env", {
+            infer: true,
+        });
         return {
             dialect: type as Dialect,
             host,
@@ -21,11 +24,11 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             password,
             schema,
             database,
-            models: ["sequelize/model/**"],
             autoLoadModels: true,
-            sync: {
-                force: true,
-            },
+            synchronize: environment !== Environment.PRODUCTION,
+            // sync: {
+            //     force: true,
+            // },
         };
     }
 }

@@ -7,7 +7,6 @@ import { UserTopicSchema } from "@module/topic/entities/user-topic.entity";
 import { UserSchema } from "@module/user/entities/user.entity";
 import { MongooseModule } from "@nestjs/mongoose";
 import { Schema } from "mongoose";
-
 const SCHEMA_LIST: Schema[] = [
     UserSchema,
     OneSignalUserSchema,
