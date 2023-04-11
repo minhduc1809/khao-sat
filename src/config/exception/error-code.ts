@@ -13,4 +13,6 @@ export type ErrorCode =
     | "error-topic-subscribed"
     | "error-topic-subscription-limit-exceed"
     | "error-setting-value-invalid"
-    | "error-setting-incomplete";
+    | "error-setting-incomplete"
+    | "error-file-invalid-mimetype"
+    | "error-file-not-found";

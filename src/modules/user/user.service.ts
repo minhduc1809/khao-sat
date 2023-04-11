@@ -1,3 +1,4 @@
+import { createUserPassword } from "@common/constant";
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { Configuration } from "@config/configuration";
 import { BaseService } from "@config/service/base.service";
@@ -33,12 +34,14 @@ export class UserService
         const update = setting || {};
         if (!update.isAdminCreated) {
             update.isAdminCreated = true;
-            const { defaultAdminUsername } = this.configService.get("server", {
-                infer: true,
-            });
+            const { defaultAdminUsername, defaultAdminPassword } =
+                this.configService.get("server", {
+                    infer: true,
+                });
             await this.userRepository.create({
                 username: defaultAdminUsername,
                 email: "admin@administrator.com",
+                password: await createUserPassword(defaultAdminPassword),
                 systemRole: SystemRole.ADMIN,
                 fullname: "Administrator",
             });

@@ -9,5 +9,7 @@
     "error-forbidden": "Không có quyền truy cập",
     "error-topic-not-found": "Chủ đề không tồn tại",
     "error-topic-subscribed": "Bạn đã theo dõi chủ đề {topic}",
-    "error-topic-subscription-limit-exceed": "Bạn đã theo dõi {total} chủ đề, vui lòng bỏ theo dõi các chủ đề cũ trước khi có thể tiếp tục theo dõi chủ đề mới"
+    "error-topic-subscription-limit-exceed": "Bạn đã theo dõi {total} chủ đề, vui lòng bỏ theo dõi các chủ đề cũ trước khi có thể tiếp tục theo dõi chủ đề mới",
+    "error-file-invalid-mimetype": "Định dạng tệp tin không hợp lệ",
+    "error-file-not-found": "Không tìm thấy tệp tin"
 }

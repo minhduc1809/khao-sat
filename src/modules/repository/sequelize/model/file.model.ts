@@ -1,7 +1,8 @@
 import { StrObjectId } from "@common/constant";
+import { FileStorageType } from "@module/file/common/constant";
 import { File } from "@module/file/entities/file.entity";
 import { Entity } from "@module/repository";
-import { Column, Model, Table } from "sequelize-typescript";
+import { Column, DataType, Model, Table } from "sequelize-typescript";
 
 @Table({ tableName: Entity.FILE })
 export class FileModel extends Model implements File {
@@ -11,9 +12,6 @@ export class FileModel extends Model implements File {
     @Column({ allowNull: false })
     name: string;
 
-    @Column
-    description?: string;
-
     @Column({ allowNull: false })
     author: string;
 
@@ -22,4 +20,16 @@ export class FileModel extends Model implements File {
 
     @Column({ allowNull: false })
     mimetype: string;
+
+    @Column({ allowNull: false })
+    size: number;
+
+    @Column({ defaultValue: true })
+    isPublic: boolean;
+
+    @Column({ type: DataType.ENUM(...Object.values(FileStorageType)) })
+    storageType: FileStorageType;
+
+    @Column({ allowNull: false, type: DataType.TEXT })
+    data: string;
 }
