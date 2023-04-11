@@ -26,6 +26,7 @@ export abstract class SqlRepository<E extends BaseEntity>
 {
     constructor(
         private readonly model: ModelCtor<Model<E>>,
+        protected getIdInclude: Includeable | Includeable[],
         protected getOneInclude: Includeable | Includeable[],
         protected getManyInclude: Includeable | Includeable[],
         protected getPageInclude: Includeable | Includeable[],
@@ -45,6 +46,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.findOne({
             where: { _id: id as any },
             attributes: SqlUtil.getAttributes(query?.select),
+            include: this.getIdInclude,
         });
         return res as any;
     }
