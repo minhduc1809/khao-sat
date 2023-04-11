@@ -32,15 +32,12 @@ export abstract class SqlRepository<E extends BaseEntity>
 
     async create(document: CreateDocument<E>): Promise<E> {
         const res = await this.model.create(document as any);
-        if (res) {
-            return res.toJSON();
-        }
-        return null;
+        return res as any;
     }
 
     async insertMany(documents: CreateDocument<E>[]): Promise<E[]> {
         const res = await this.model.bulkCreate(documents as any[]);
-        return res.map((doc) => doc.toJSON());
+        return res as any[];
     }
 
     async getById(id: string, query?: GetByIdQuery): Promise<E> {
@@ -48,10 +45,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             where: { _id: id as any },
             attributes: SqlUtil.getAttributes(query?.select),
         });
-        if (res) {
-            return res.toJSON();
-        }
-        return null;
+        return res as any;
     }
 
     async getOne(
@@ -63,10 +57,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             attributes: SqlUtil.getAttributes(query?.select),
             include: this.getOneInclude,
         });
-        if (res) {
-            return res.toJSON();
-        }
-        return null;
+        return res as any;
     }
 
     async getMany(
@@ -79,7 +70,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             include: this.getManyInclude,
             order: SqlUtil.getOrder(query?.sort),
         });
-        return res.map((doc) => doc.toJSON());
+        return res as any[];
     }
 
     async getPage(
@@ -94,11 +85,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             order: SqlUtil.getOrder(query?.sort),
             include: this.getPageInclude,
         });
-        return PageableDto.create<E>(
-            query,
-            res.count,
-            res.rows.map((item) => item.toJSON()),
-        );
+        return PageableDto.create<E>(query, res.count, res.rows as any[]);
     }
 
     async *getBatch(
@@ -116,7 +103,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                 limit: query?.limit,
             });
             if (res.length > 0) {
-                yield res.map((doc) => doc.toJSON());
+                yield res as any[];
             } else {
                 return;
             }
@@ -132,9 +119,9 @@ export abstract class SqlRepository<E extends BaseEntity>
         if (doc) {
             const res = await doc.update(update);
             if (query?.new === true) {
-                return res.toJSON();
+                return res as any;
             } else {
-                return doc.toJSON();
+                return doc as any;
             }
         } else {
             if (query?.upsert === true) {
@@ -159,9 +146,9 @@ export abstract class SqlRepository<E extends BaseEntity>
         if (doc) {
             const res = await doc.update(update);
             if (query?.new === true) {
-                return res.toJSON();
+                return res as any;
             } else {
-                return doc.toJSON();
+                return doc as any;
             }
         } else {
             if (query?.upsert === true) {
@@ -191,7 +178,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.findOne({ where: { _id: id as any } });
         if (res) {
             await res.destroy();
-            return res.toJSON();
+            return res as any;
         }
         return null;
     }
@@ -206,7 +193,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         });
         if (res) {
             await res.destroy();
-            return res.toJSON();
+            return res as any;
         }
         return null;
     }
