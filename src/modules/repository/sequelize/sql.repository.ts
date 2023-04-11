@@ -27,10 +27,7 @@ export abstract class SqlRepository<E extends BaseEntity>
     constructor(private readonly model: ModelCtor<Model<E>>) {}
 
     async create(document: CreateDocument<E>): Promise<E> {
-        const res = await this.model.create(document as any).catch((err) => {
-            console.log("???", err);
-            return null;
-        });
+        const res = await this.model.create(document as any);
         if (res) {
             return res.toJSON();
         }
@@ -43,7 +40,6 @@ export abstract class SqlRepository<E extends BaseEntity>
     }
 
     async getById(id: string, query?: GetByIdQuery): Promise<E> {
-        console.log(id);
         const res = await this.model.findOne({
             where: { _id: id as any },
             attributes: SqlUtil.getAttributes(query?.select),

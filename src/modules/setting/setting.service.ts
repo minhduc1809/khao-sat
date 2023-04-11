@@ -36,6 +36,7 @@ export class SettingService extends BaseService<Setting, SettingRepository> {
             stopAtFirstError: true,
         });
         if (validateResult.length > 0) {
+            console.error(validateResult);
             throw ApiError.BadRequest("error-setting-value-invalid");
         }
         return this.settingRepository.updateOne(
