@@ -32,4 +32,10 @@ export class FileModel extends Model implements File {
 
     @Column({ allowNull: false, type: DataType.TEXT })
     data: string;
+
+    toJSON() {
+        const res = super.toJSON();
+        delete res.data;
+        return res;
+    }
 }
