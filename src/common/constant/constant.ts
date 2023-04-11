@@ -23,3 +23,29 @@ export const MAX_TOPIC_SUBSCRIPTION = 5000;
 export enum QueueName {
     ONE_SIGNAL = "OneSignal",
 }
+
+export const AllowMimeTypes: Array<{ ext: string; type: string }> = [
+    { ext: "webp", type: "image/webp" },
+    { ext: "bmp", type: "image/bmp" },
+    { ext: "jpg", type: "image/jpg" },
+    { ext: "jpeg", type: "image/jpeg" },
+    { ext: "png", type: "image/png" },
+    { ext: "gif", type: "image/gif" },
+    { ext: "txt", type: "text/plain" },
+    { ext: "pdf", type: "application/pdf" },
+    { ext: "doc", type: "application/msword" },
+    {
+        ext: "docx",
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    },
+    { ext: "xls", type: "application/vnd.ms-excel" },
+    {
+        ext: "xlsx",
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    },
+    { ext: "ppt", type: "application/vnd.ms-powerpoint" },
+    {
+        ext: "pptx",
+        type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    },
+];
