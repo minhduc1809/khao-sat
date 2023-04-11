@@ -13,7 +13,7 @@ import {
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SqlUtil } from "@common/utils/sql.ulti";
-import { Op } from "sequelize";
+import { Includeable, Op } from "sequelize";
 import { Model, ModelCtor } from "sequelize-typescript";
 import {
     BaseRepository,
@@ -24,7 +24,12 @@ import {
 export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E>
 {
-    constructor(private readonly model: ModelCtor<Model<E>>) {}
+    constructor(
+        private readonly model: ModelCtor<Model<E>>,
+        private readonly getOneInclude: Includeable | Includeable[],
+        private readonly getManyInclude: Includeable | Includeable[],
+        private readonly getPageInclude: Includeable | Includeable[],
+    ) {}
 
     async create(document: CreateDocument<E>): Promise<E> {
         const res = await this.model.create(document as any);
@@ -57,6 +62,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.findOne({
             where: conditions as any,
             attributes: SqlUtil.getAttributes(query?.select),
+            include: this.getOneInclude,
         });
         if (res) {
             return res.toJSON();
@@ -71,6 +77,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.findAll({
             where: SqlUtil.getCondition(conditions, query?.filters),
             attributes: SqlUtil.getAttributes(query?.select),
+            include: this.getManyInclude,
             order: SqlUtil.getOrder(query?.sort),
         });
         return res.map((doc) => doc.toJSON());
@@ -86,6 +93,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             offset: query?.skip,
             limit: query?.limit,
             order: SqlUtil.getOrder(query?.sort),
+            include: this.getPageInclude,
         });
         return PageableDto.create<E>(
             query,
