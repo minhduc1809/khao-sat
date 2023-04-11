@@ -13,6 +13,6 @@ export class AuthSqlRepository
         @InjectModel(AuthModel)
         private readonly authModel: ModelCtor<AuthModel>,
     ) {
-        super(authModel);
+        super(authModel, null, null, null);
     }
 }
