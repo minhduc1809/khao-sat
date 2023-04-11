@@ -11,12 +11,13 @@ import {
     UseInterceptors,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { ApiConsumes, ApiTags } from "@nestjs/swagger";
+import { ApiBody, ApiConsumes, ApiTags } from "@nestjs/swagger";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { CreateFileTransformedDto } from "./dto/create-file-transformed.dto";
 import { File } from "./entities/file.entity";
 import { FileService } from "./file.service";
 import { FileUploadTransform } from "./pipe/file-upload-transform.pipe";
+import { CreateFileDto } from "./dto/create-file.dto";
 
 @Controller("file")
 @ApiTags("file")
@@ -28,6 +29,7 @@ export class FileController {
     @ApiConsumes("multipart/form-data")
     @UseInterceptors(FileInterceptor("file"))
     @ApiRecordResponse(CreateFileResponseDto)
+    @ApiBody({ type: CreateFileDto })
     async create(
         @ReqUser() user: User,
         @Body(FileUploadTransform) dto: CreateFileTransformedDto,
