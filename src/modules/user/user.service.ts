@@ -1,3 +1,4 @@
+import { createUserPassword } from "@common/constant";
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { Configuration } from "@config/configuration";
 import { BaseService } from "@config/service/base.service";

@@ -1,23 +1,22 @@
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
-import { AccessJwtPayload } from "@module/auth/auth.interface";
 import { FileRepository } from "@module/file/repository/file-repository.interface";
 import { Entity } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
 import { InjectRepository } from "@module/repository/common/repository";
 import { SettingKey } from "@module/setting/common/constant";
 import { SettingService } from "@module/setting/setting.service";
+import { SsoService } from "@module/sso/sso.service";
 import { User } from "@module/user/entities/user.entity";
 import {
     Injectable,
     Logger,
     NotImplementedException,
     OnApplicationBootstrap,
-    UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { JwtService } from "@nestjs/jwt";
 import { NextFunction, Request, Response } from "express";
+import { JWTPayload } from "jose";
 import { FileStorageType } from "./common/constant";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { CreateFileTransformedDto } from "./dto/create-file-transformed.interface";
@@ -30,7 +29,7 @@ export class FileService implements OnApplicationBootstrap {
         private readonly fileRepository: FileRepository,
         private readonly configService: ConfigService<Configuration>,
         private readonly settingService: SettingService,
-        private readonly jwtService: JwtService,
+        private readonly ssoService: SsoService,
     ) {}
 
     async onApplicationBootstrap() {
@@ -54,34 +53,20 @@ export class FileService implements OnApplicationBootstrap {
         )}`;
     }
 
-    private validateJwt(bearerToken: string): AccessJwtPayload {
-        const secret = this.configService.get("jwt.secret", {
-            infer: true,
-        });
-        if (bearerToken?.substring(0, 7)?.toLowerCase() === "bearer ") {
-            const jwt = bearerToken.substring(7);
-            try {
-                return this.jwtService.verify(jwt, { secret });
-            } catch (err) {
-                throw new UnauthorizedException();
-            }
-        } else {
-            throw new UnauthorizedException();
-        }
-    }
-
     private async accessFile(id: string, req: Request) {
         // TODO: Phân quyền đọc file
         const file = await this.fileRepository.getById(id);
         if (!file) {
             throw ApiError.NotFound("error-file-not-found");
         }
-        let payload: AccessJwtPayload;
+        let payload: JWTPayload;
         if (!file.isPublic) {
-            payload = this.validateJwt(req.headers.authorization);
+            payload = await this.ssoService.verify(req.headers.authorization);
         } else {
             try {
-                payload = this.validateJwt(req.headers.authorization);
+                payload = await this.ssoService.verify(
+                    req.headers.authorization,
+                );
             } catch (err) {
                 payload = null;
             }
