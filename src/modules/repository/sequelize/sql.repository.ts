@@ -24,11 +24,12 @@ import {
 export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E>
 {
-    protected getOneInclude: Includeable | Includeable[];
-    protected getManyInclude: Includeable | Includeable[];
-    protected getPageInclude: Includeable | Includeable[];
-
-    constructor(private readonly model: ModelCtor<Model<E>>) {}
+    constructor(
+        private readonly model: ModelCtor<Model<E>>,
+        protected getOneInclude: Includeable | Includeable[],
+        protected getManyInclude: Includeable | Includeable[],
+        protected getPageInclude: Includeable | Includeable[],
+    ) {}
 
     async create(document: CreateDocument<E>): Promise<E> {
         const res = await this.model.create(document as any);
