@@ -1,4 +1,3 @@
-import { BaseEntity } from "@common/interface/base-entity.interface";
 import { Model, ModelCtor } from "sequelize-typescript";
 import { AuthModel } from "../model/auth.model";
 import { FileModel } from "../model/file.model";
@@ -9,7 +8,7 @@ import TopicModel from "../model/topic.model";
 import { UserTopicModel } from "../model/user-topic.model";
 import { UserModel } from "../model/user.model";
 
-export const SequelizeModel: ModelCtor<Model<BaseEntity>>[] = [
+export const SequelizeModel: ModelCtor<Model>[] = [
     UserModel,
     AuthModel,
     FileModel,
