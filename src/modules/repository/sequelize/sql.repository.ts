@@ -80,15 +80,20 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: GetPageQuery,
     ): Promise<PageableDto<E>> {
-        const res = await this.model.findAndCountAll({
-            where: SqlUtil.getCondition(conditions, query?.filters),
-            attributes: SqlUtil.getAttributes(query?.select),
-            offset: query?.skip,
-            limit: query?.limit,
-            order: SqlUtil.getOrder(query?.sort),
-            include: this.getPageInclude,
-        });
-        return PageableDto.create<E>(query, res.count, res.rows as any[]);
+        const [rows, count] = await Promise.all([
+            await this.model.findAll({
+                where: SqlUtil.getCondition(conditions, query?.filters),
+                attributes: SqlUtil.getAttributes(query?.select),
+                offset: query?.skip,
+                limit: query?.limit,
+                order: SqlUtil.getOrder(query?.sort),
+                include: this.getPageInclude,
+            }),
+            await this.model.count({
+                where: SqlUtil.getCondition(conditions, query?.filters),
+            }),
+        ]);
+        return PageableDto.create<E>(query, count, rows as any[]);
     }
 
     async *getBatch(
