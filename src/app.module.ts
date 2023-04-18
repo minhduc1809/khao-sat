@@ -17,6 +17,7 @@ import { TopicModule } from "./modules/topic/topic.module";
 import { BullModule } from "@nestjs/bull";
 import { FileModule } from "./modules/file/file.module";
 import { SettingModule } from "./modules/setting/setting.module";
+import { IncrementModule } from "@module/increment/increment.module";
 
 @Module({
     imports: [
@@ -57,6 +58,7 @@ import { SettingModule } from "./modules/setting/setting.module";
         TopicModule,
         FileModule,
         SettingModule,
+        IncrementModule,
     ],
     providers: [
         {
