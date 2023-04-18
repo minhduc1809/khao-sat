@@ -11,7 +11,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Request } from "express";
-import { Redis } from "ioredis";
+import Redis from "ioredis";
 
 @Injectable()
 export class JwtSsoGuard implements CanActivate {
