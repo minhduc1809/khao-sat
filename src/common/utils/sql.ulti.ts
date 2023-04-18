@@ -39,7 +39,7 @@ export class SqlUtil {
         filters: CommonQuery["filters"],
     ): WhereOptions<E> {
         const res = {};
-        filters.forEach((item) => {
+        filters?.forEach((item) => {
             if (!(item.field in res)) res[item.field] = {};
             if (item.values && item.values.length) {
                 const regex = StringUtil.regexMatch(item.values[0].toString());
