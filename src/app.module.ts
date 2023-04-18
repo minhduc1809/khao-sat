@@ -1,6 +1,8 @@
 import { TransformResponseInterceptor } from "@common/interceptor/transform-response.interceptor";
 import { HttpExceptionFilter } from "@config/exception/http-exception.filter";
 import { MongooseConfigService } from "@module/repository/mongo/mongoose-config.service";
+import { SsoModule } from "@module/sso/sso.module";
+import { BullModule } from "@nestjs/bull";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
@@ -9,14 +11,14 @@ import { AcceptLanguageResolver, I18nModule, QueryResolver } from "nestjs-i18n";
 import path from "path";
 import configuration from "./config/configuration";
 import { AuthModule } from "./modules/auth/auth.module";
+import { FileModule } from "./modules/file/file.module";
+import { NotificationModule } from "./modules/notification/notification.module";
 import { OneSignalModule } from "./modules/one-signal/one-signal.module";
 import { RepositoryModule } from "./modules/repository/repository.module";
-import { UserModule } from "./modules/user/user.module";
-import { NotificationModule } from "./modules/notification/notification.module";
-import { TopicModule } from "./modules/topic/topic.module";
-import { BullModule } from "@nestjs/bull";
-import { FileModule } from "./modules/file/file.module";
 import { SettingModule } from "./modules/setting/setting.module";
+import { TopicModule } from "./modules/topic/topic.module";
+import { UserModule } from "./modules/user/user.module";
+import { RedisModule } from "@module/redis/redis.module";
 
 @Module({
     imports: [
@@ -57,6 +59,8 @@ import { SettingModule } from "./modules/setting/setting.module";
         TopicModule,
         FileModule,
         SettingModule,
+        RedisModule,
+        SsoModule,
     ],
     providers: [
         {

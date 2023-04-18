@@ -1,16 +1,23 @@
-import { SystemRole } from "@module/user/common/constant";
 import { ClientPlatform } from "./common/constant";
 
-export interface AccessJwtPayload {
+export interface AccessSsoJwtPayload {
+    // jti: string;
+    // sub: {
+    //     auth: string;
+    //     user: string;
+    //     username: string;
+    //     platform: ClientPlatform;
+    //     systemRole: SystemRole;
+    // };
+    // exp?: number;
+    iat: number;
     jti: string;
-    sub: {
-        auth: string;
-        user: string;
-        username: string;
-        platform: ClientPlatform;
-        systemRole: SystemRole;
-    };
-    exp?: number;
+    sub: string;
+    scope: string;
+    username: string;
+    email: string;
+    firstName: string;
+    lastName: string;
 }
 
 export interface RefreshJwtPayload {

@@ -6,6 +6,7 @@ import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsEnum, IsOptional, IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
 import { Gender, SystemRole } from "../common/constant";
+import { ApiHideProperty } from "@nestjs/swagger";
 
 @Schema({
     collection: Table.USER,
@@ -23,13 +24,19 @@ export class User implements BaseEntity {
     @Prop({ required: true, unique: true })
     username: string;
 
-    /**
-     * Password
-     * @example password
-     */
+    // /**
+    //  * Password
+    //  * @example password
+    //  */
+    // @IsString()
+    // @Prop({ required: true })
+    @ApiHideProperty()
+    password?: string;
+
     @IsString()
-    @Prop({ required: true })
-    password: string;
+    @IsOptional()
+    @Prop({ unique: true, sparse: true })
+    ssoId?: string;
 
     @IsString()
     @Prop({ required: true })

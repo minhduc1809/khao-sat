@@ -1,6 +1,6 @@
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
-import { AccessJwtPayload } from "@module/auth/auth.interface";
+import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { FileRepository } from "@module/file/repository/file-repository.interface";
 import { Table } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
@@ -54,7 +54,7 @@ export class FileService implements OnApplicationBootstrap {
         )}`;
     }
 
-    private validateJwt(bearerToken: string): AccessJwtPayload {
+    private validateJwt(bearerToken: string): AccessSsoJwtPayload {
         const secret = this.configService.get("jwt.secret", {
             infer: true,
         });
@@ -76,7 +76,7 @@ export class FileService implements OnApplicationBootstrap {
         if (!file) {
             throw ApiError.NotFound("error-file-not-found");
         }
-        let payload: AccessJwtPayload;
+        let payload: AccessSsoJwtPayload;
         if (!file.isPublic) {
             payload = this.validateJwt(req.headers.authorization);
         } else {

@@ -1,8 +1,8 @@
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
-import { JwtAuthGuard } from "@common/guard/jwt-auth.guard";
+import { JwtSsoGuard } from "@common/guard/jwt-sso.guard";
 import { SystemRoleGuard } from "@common/guard/system-role.guard";
 import { ApiError } from "@config/exception/api-error";
-import { AccessJwtPayload } from "@module/auth/auth.interface";
+import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
 import {
@@ -20,13 +20,20 @@ export const AllowSystemRoles = (...systemRoles: SystemRole[]) => {
 };
 
 export const Authorization = () =>
-    applyDecorators(UseGuards(JwtAuthGuard, SystemRoleGuard), ApiBearerAuth());
+    applyDecorators(
+        UseGuards(
+            // JwtAuthGuard,
+            JwtSsoGuard,
+            SystemRoleGuard,
+        ),
+        ApiBearerAuth(),
+    );
 
 export const ReqPayload = createParamDecorator(
     async (
-        prop: keyof AccessJwtPayload,
+        prop: keyof AccessSsoJwtPayload,
         ctx: ExecutionContext,
-    ): Promise<AccessJwtPayload | unknown> => {
+    ): Promise<AccessSsoJwtPayload | unknown> => {
         const request = ctx.switchToHttp().getRequest<Request>();
         if (request.user instanceof RequestAuthData) {
             const requestAuth = request.user as RequestAuthData;

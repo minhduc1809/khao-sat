@@ -1,8 +1,8 @@
 import { createUserPassword } from "@common/constant";
+import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
-import { AccessJwtPayload } from "@module/auth/auth.interface";
 import { Table } from "@module/repository";
 import { InjectRepository } from "@module/repository/common/repository";
 import { SettingKey } from "@module/setting/common/constant";
@@ -56,10 +56,9 @@ export class UserService
         }
     }
 
-    async getMe(payload: AccessJwtPayload) {
-        return this.userRepository.getById(payload.sub.user, {
-            select: { password: 0 },
-        });
+    async getMe(authData: RequestAuthData) {
+        const user = await authData.getUser();
+        return user;
     }
 
     async create(dto: CreateUserDto): Promise<User> {
