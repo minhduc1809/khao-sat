@@ -19,6 +19,7 @@ import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
 import { RedisModule } from "@module/redis/redis.module";
+import { IncrementModule } from "@module/increment/increment.module";
 
 @Module({
     imports: [
@@ -61,6 +62,7 @@ import { RedisModule } from "@module/redis/redis.module";
         SettingModule,
         RedisModule,
         SsoModule,
+        IncrementModule,
     ],
     providers: [
         {
