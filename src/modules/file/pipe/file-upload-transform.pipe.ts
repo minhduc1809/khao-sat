@@ -1,5 +1,5 @@
 import { ArgumentMetadata, PipeTransform } from "@nestjs/common";
-import { CreateFileTransformedDto } from "../dto/create-file-transformed.dto";
+import { CreateFileTransformedDto } from "../dto/create-file-transformed.interface";
 import { CreateFileDto } from "../dto/create-file.dto";
 
 export class FileUploadTransform

@@ -20,7 +20,7 @@ import { JwtService } from "@nestjs/jwt";
 import { NextFunction, Request, Response } from "express";
 import { FileStorageType } from "./common/constant";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
-import { CreateFileTransformedDto } from "./dto/create-file-transformed.dto";
+import { CreateFileTransformedDto } from "./dto/create-file-transformed.interface";
 import { File } from "./entities/file.entity";
 
 @Injectable()

@@ -13,7 +13,7 @@ import {
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBody, ApiConsumes, ApiTags } from "@nestjs/swagger";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
-import { CreateFileTransformedDto } from "./dto/create-file-transformed.dto";
+import { CreateFileTransformedDto } from "./dto/create-file-transformed.interface";
 import { File } from "./entities/file.entity";
 import { FileService } from "./file.service";
 import { FileUploadTransform } from "./pipe/file-upload-transform.pipe";
