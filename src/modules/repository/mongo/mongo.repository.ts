@@ -1,25 +1,36 @@
 import {
+    CommonQuery,
+    DeleteOneQuery,
+    GetBatchQuery,
     GetByIdQuery,
-    GetOneQuery,
     GetManyQuery,
+    GetOneQuery,
     GetPageQuery,
     UpdateByIdQuery,
-    UpdateOneQuery,
     UpdateManyQuery,
-    DeleteOneQuery,
-    CommonQuery,
-    GetBatchQuery,
+    UpdateOneQuery,
 } from "@common/constant";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ObjectUtil } from "@common/utils/object";
 import { BaseRepository } from "@module/repository/common/base-repository.interface";
-import { FilterQuery, Model, UpdateQuery } from "mongoose";
+import { FilterQuery, Model, PopulateOptions, UpdateQuery } from "mongoose";
 
+type MongoPopulate = PopulateOptions | (PopulateOptions | string)[];
+type MongoPopulateOptions = {
+    getById?: MongoPopulate;
+    getOne?: MongoPopulate;
+    getMany?: MongoPopulate;
+    getPage?: MongoPopulate;
+    getBatch?: MongoPopulate;
+};
 export abstract class MongoRepository<E extends BaseEntity>
     implements BaseRepository<E>
 {
-    constructor(private readonly model: Model<E>) {}
+    constructor(
+        private readonly model: Model<E>,
+        private readonly populateOption: MongoPopulateOptions = {},
+    ) {}
 
     create(document: E): Promise<E> {
         return this.model.create(document);
@@ -35,20 +46,29 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     getById(id: string, query?: GetByIdQuery): Promise<E> {
         const mongooseOptions = this.getMongooseOption(query);
-        return this.model.findById(id).setOptions(mongooseOptions).exec();
+        return this.model
+            .findById(id)
+            .populate<any>(this.populateOption.getById)
+            .setOptions(mongooseOptions)
+            .exec();
     }
 
     getOne(conditions: FilterQuery<E>, query?: GetOneQuery): Promise<E> {
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
             .findOne(conditions)
+            .populate<any>(this.populateOption.getOne)
             .setOptions(mongooseOptions)
             .exec();
     }
 
     getMany(conditions: FilterQuery<E>, query?: GetManyQuery): Promise<E[]> {
         const mongooseOptions = this.getMongooseOption(query);
-        return this.model.find(conditions).setOptions(mongooseOptions).exec();
+        return this.model
+            .find(conditions)
+            .populate<any>(this.populateOption.getMany)
+            .setOptions(mongooseOptions)
+            .exec();
     }
 
     async getPage(
@@ -58,7 +78,10 @@ export abstract class MongoRepository<E extends BaseEntity>
         const mongooseOptions = this.getMongooseOption(query);
         const [total, result] = await Promise.all([
             this.count(conditions),
-            this.model.find(conditions).setOptions(mongooseOptions),
+            this.model
+                .find(conditions)
+                .populate<any>(this.populateOption.getPage)
+                .setOptions(mongooseOptions),
         ]);
         return PageableDto.create(query, total, result);
     }
@@ -72,7 +95,10 @@ export abstract class MongoRepository<E extends BaseEntity>
             if (previousId) {
                 Object.assign(conditions, { _id: { $gt: previousId } });
             }
-            const res = await this.model.find(conditions).setOptions(query);
+            const res = await this.model
+                .find(conditions)
+                .populate(this.populateOption.getBatch)
+                .setOptions(query);
             if (res.length > 0) {
                 yield res;
                 previousId = res[res.length - 1]._id;
