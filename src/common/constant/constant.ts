@@ -46,7 +46,7 @@ export enum OperatorType {
     INCLUDE = "in",
     NOT_INCLUDE = "not_in",
     NOT_NULL = "not_null",
-    IS_NULL = "is_null",
+    NULL = "null",
 }
 
 export const OperatorSqlOptions = {
