@@ -86,7 +86,7 @@ export class SqlUtil {
                         res[item.field][Op.ne] = null;
                         break;
                     }
-                    case OperatorType.IS_NULL: {
+                    case OperatorType.NULL: {
                         res[item.field][Op.eq] = null;
                         break;
                     }
