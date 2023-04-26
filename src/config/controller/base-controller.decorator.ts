@@ -35,7 +35,8 @@ export const BaseRouteSetup = (
     if (enable) {
         const authorization = config?.authorize ?? true;
         if (authorization) {
-            const routeRoles = routeConfig.roles || [SystemRole.ADMIN];
+            const routeRoles = routeConfig.roles ||
+                config?.roles || [SystemRole.ADMIN];
             if (routeRoles) {
                 decorators.push(AllowSystemRoles(...routeRoles));
             }
