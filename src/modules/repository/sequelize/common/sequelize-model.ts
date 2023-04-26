@@ -7,6 +7,7 @@ import { SettingModel } from "../model/setting.model";
 import TopicModel from "../model/topic.model";
 import { UserTopicModel } from "../model/user-topic.model";
 import { UserModel } from "../model/user.model";
+import { IncrementModel } from "../model/increment.model";
 
 export const SequelizeModel: ModelCtor<Model>[] = [
     UserModel,
@@ -17,4 +18,5 @@ export const SequelizeModel: ModelCtor<Model>[] = [
     TopicModel,
     UserTopicModel,
     SettingModel,
+    IncrementModel,
 ];

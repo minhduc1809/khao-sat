@@ -38,7 +38,7 @@
     "class-validator": "^0.14.0",
     "moment": "^2.29.4",
     "mongoose": "^6.8.0",
-    "nestjs-i18n": "^10.1.0",
+    "nestjs-i18n": "^10.2.6",
     "onesignal-node": "^3.4.0",
     "passport": "^0.6.0",
     "passport-jwt": "^4.0.0",

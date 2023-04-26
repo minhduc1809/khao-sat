@@ -1,4 +1,5 @@
 import { FileSchema } from "@module/file/entities/file.entity";
+import { IncrementSchema } from "@module/increment/entities/increment.entity";
 import { NotificationSchema } from "@module/notification/entities/notification.entity";
 import { OneSignalUserSchema } from "@module/one-signal/entities/one-signal-user.entity";
 import { SettingSchema } from "@module/setting/entities/setting.entity";
@@ -15,6 +16,7 @@ const SCHEMA_LIST: Schema[] = [
     UserTopicSchema,
     FileSchema,
     SettingSchema,
+    IncrementSchema,
 ];
 
 const MongooseModel = MongooseModule.forFeature(

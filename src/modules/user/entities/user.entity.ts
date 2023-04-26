@@ -28,8 +28,9 @@ export class User implements BaseEntity {
      * @example password
      */
     @IsString()
-    @Prop({ required: true })
-    password: string;
+    @IsOptional()
+    @Prop({ required: false })
+    password?: string;
 
     @IsString()
     @Prop({ required: true })
