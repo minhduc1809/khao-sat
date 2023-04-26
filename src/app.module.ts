@@ -1,58 +1,19 @@
-import { TransformResponseInterceptor } from "@common/interceptor/transform-response.interceptor";
-import { HttpExceptionFilter } from "@config/exception/http-exception.filter";
-import { MongooseConfigService } from "@module/repository/mongo/mongoose-config.service";
-import { SsoModule } from "@module/sso/sso.module";
-import { BullModule } from "@nestjs/bull";
+import { DefaultModules, DefaultProviders } from "@config/module/config";
+import { IncrementModule } from "@module/increment/increment.module";
 import { Module } from "@nestjs/common";
-import { ConfigModule, ConfigService } from "@nestjs/config";
-import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
-import { MongooseModule } from "@nestjs/mongoose";
-import { AcceptLanguageResolver, I18nModule, QueryResolver } from "nestjs-i18n";
-import path from "path";
-import configuration from "./config/configuration";
 import { AuthModule } from "./modules/auth/auth.module";
 import { FileModule } from "./modules/file/file.module";
 import { NotificationModule } from "./modules/notification/notification.module";
 import { OneSignalModule } from "./modules/one-signal/one-signal.module";
-import { RepositoryModule } from "./modules/repository/repository.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
 import { RedisModule } from "@module/redis/redis.module";
-import { IncrementModule } from "@module/increment/increment.module";
+import { SsoModule } from "@module/sso/sso.module";
 
 @Module({
     imports: [
-        I18nModule.forRoot({
-            fallbackLanguage: "vi",
-            loaderOptions: {
-                path: path.join(__dirname, "/common/i18n/"),
-                watch: true,
-            },
-            resolvers: [
-                { use: QueryResolver, options: ["lang"] },
-                AcceptLanguageResolver,
-            ],
-        }),
-        BullModule.forRootAsync({
-            useFactory: async (configService: ConfigService) => ({
-                redis: {
-                    host: configService.get<string>("redis.host"),
-                    port: configService.get<number>("redis.port"),
-                    password: configService.get<string>("redis.password"),
-                },
-            }),
-            inject: [ConfigService],
-        }),
-        ConfigModule.forRoot({
-            load: [configuration],
-            isGlobal: true,
-        }),
-        MongooseModule.forRootAsync({
-            useClass: MongooseConfigService,
-            inject: [ConfigService],
-        }),
-        RepositoryModule,
+        ...DefaultModules,
         AuthModule,
         UserModule,
         OneSignalModule,
@@ -64,15 +25,6 @@ import { IncrementModule } from "@module/increment/increment.module";
         SsoModule,
         IncrementModule,
     ],
-    providers: [
-        {
-            provide: APP_FILTER,
-            useClass: HttpExceptionFilter,
-        },
-        {
-            provide: APP_INTERCEPTOR,
-            useClass: TransformResponseInterceptor,
-        },
-    ],
+    providers: [...DefaultProviders],
 })
 export class AppModule {}
