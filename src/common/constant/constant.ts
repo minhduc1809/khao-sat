@@ -45,6 +45,8 @@ export enum OperatorType {
     NOT_BETWEEN = "not_between",
     INCLUDE = "in",
     NOT_INCLUDE = "not_in",
+    NOT_NULL = "not_null",
+    NULL = "null",
 }
 
 export const OperatorSqlOptions = {

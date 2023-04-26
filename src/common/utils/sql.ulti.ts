@@ -39,7 +39,7 @@ export class SqlUtil {
         filters: CommonQuery["filters"],
     ): WhereOptions<E> {
         const res = {};
-        filters.forEach((item) => {
+        filters?.forEach((item) => {
             if (!(item.field in res)) res[item.field] = {};
             if (item.values && item.values.length) {
                 const regex = StringUtil.regexMatch(item.values[0].toString());
@@ -80,6 +80,14 @@ export class SqlUtil {
                     case OperatorType.NOT_INCLUDE: {
                         res[item.field][OperatorSqlOptions[item.operator]] =
                             item.values;
+                        break;
+                    }
+                    case OperatorType.NOT_NULL: {
+                        res[item.field][Op.not] = null;
+                        break;
+                    }
+                    case OperatorType.NULL: {
+                        res[item.field][Op.is] = null;
                         break;
                     }
                     default: {
