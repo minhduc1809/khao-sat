@@ -1,14 +1,14 @@
 import { ClientCommonQuery } from "@common/constant/class/client-common-query";
-import { CommonQuery } from "@common/constant/class/common-query";
+import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { BadRequestException, Injectable, PipeTransform } from "@nestjs/common";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
 
 @Injectable()
 export class RequestQueryPipe
-    implements PipeTransform<ClientCommonQuery, Promise<CommonQuery>>
+    implements PipeTransform<ClientCommonQuery, Promise<CommonQueryDto>>
 {
-    async transform(value: ClientCommonQuery): Promise<CommonQuery> {
+    async transform(value: ClientCommonQuery): Promise<CommonQueryDto> {
         const param = plainToClass(ClientCommonQuery, value);
         const errors = await validate(param);
         if (errors.length > 0) {
@@ -45,7 +45,7 @@ export class RequestQueryPipe
             const parsedFilters =
                 (filters && filters.map((fil) => JSON.parse(fil))) || [];
 
-            const res: CommonQuery = {
+            const res: CommonQueryDto = {
                 page: parsedPage,
                 limit: parsedLimit,
                 skip: calculatedSkip,

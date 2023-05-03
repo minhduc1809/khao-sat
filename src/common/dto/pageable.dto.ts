@@ -1,5 +1,5 @@
-import { CommonQuery } from "@common/constant";
 import { ApiProperty } from "@nestjs/swagger";
+import { CommonQueryDto } from "./common-query.dto";
 
 export class PageableDto<T = any> {
     total: number;
@@ -27,7 +27,7 @@ export class PageableDto<T = any> {
     }
 
     static create<E = any>(
-        query: CommonQuery,
+        query: CommonQueryDto,
         total: number,
         result: E[],
     ): PageableDto<E> {
