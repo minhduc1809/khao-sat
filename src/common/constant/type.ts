@@ -4,11 +4,11 @@ export type UpdateManyResult = { n?: number; affected: number };
 export type DeleteManyResult = { n?: number; deleted: number };
 
 export type GetByIdQuery = Pick<CommonQueryDto, "select">;
-export type GetOneQuery = Pick<CommonQueryDto, "select" | "sort">;
-export type GetManyQuery = Pick<CommonQueryDto, "select" | "sort">;
+export type GetOneQuery = Pick<CommonQueryDto, "select" | "sort" | "filters">;
+export type GetManyQuery = Pick<CommonQueryDto, "select" | "sort" | "filters">;
 export type GetPageQuery = Pick<
     CommonQueryDto,
-    "select" | "sort" | "page" | "limit" | "skip"
+    "select" | "sort" | "page" | "limit" | "skip" | "filters"
 >;
 export type GetBatchQuery = Pick<CommonQueryDto, "select" | "limit">;
 
