@@ -1,15 +1,14 @@
-import {
-    CommonQuery,
-    OperatorSqlOptions,
-    OperatorType,
-} from "@common/constant";
+import { OperatorSqlOptions, OperatorType } from "@common/constant";
+import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { QueryCondition } from "@module/repository/common/base-repository.interface";
 import { FindAttributeOptions, Op, Order, WhereOptions } from "sequelize";
 import { StringUtil } from "./string.util";
 
 export class SqlUtil {
-    static getAttributes(select: CommonQuery["select"]): FindAttributeOptions {
+    static getAttributes(
+        select: CommonQueryDto["select"],
+    ): FindAttributeOptions {
         select = select || {};
         const include = Object.entries(select).filter((item) => item[1] === 1);
         const exclude = Object.entries(select).filter((item) => item[1] === 0);
@@ -22,7 +21,7 @@ export class SqlUtil {
         return res;
     }
 
-    static getOrder(sort: CommonQuery["sort"]): Order {
+    static getOrder(sort: CommonQueryDto["sort"]): Order {
         sort = sort || {};
         const res: Order = Object.entries(sort).map((item) => {
             if (item[1] === -1) {
@@ -36,7 +35,7 @@ export class SqlUtil {
 
     static getCondition<E extends BaseEntity>(
         condition: QueryCondition<E>,
-        filters: CommonQuery["filters"],
+        filters: CommonQueryDto["filters"],
     ): WhereOptions<E> {
         const res = {};
         filters?.forEach((item) => {
