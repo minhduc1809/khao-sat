@@ -69,7 +69,7 @@ export interface Configuration {
 export default (): Configuration => {
     const serverPort = Number(getEnv("SERVER_PORT")) || 3000;
     const serverMicroservicePort =
-        Number(getEnv("SERVER_MICROSERVICE_PORT")) || 3000;
+        Number(getEnv("SERVER_MICROSERVICE_PORT")) || 3001;
     const server: Configuration["server"] = {
         env: getEnv("SERVER_ENV", Environment.DEVELOPMENT) as Environment,
         address: getEnv("SERVER_ADDRESS", `http://localhost:${serverPort}`),
