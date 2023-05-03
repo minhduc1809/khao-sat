@@ -1,5 +1,4 @@
 import {
-    CommonQuery,
     DeleteOneQuery,
     GetBatchQuery,
     GetByIdQuery,
@@ -10,6 +9,7 @@ import {
     UpdateManyQuery,
     UpdateOneQuery,
 } from "@common/constant";
+import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ObjectUtil } from "@common/utils/object.util";
@@ -162,7 +162,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         }
     }
 
-    private getMongooseOption(query: CommonQuery) {
+    private getMongooseOption(query: CommonQueryDto) {
         const option: any = {};
         if (query) {
             Object.entries(query).forEach(([key, value]) => {
