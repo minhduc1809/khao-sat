@@ -108,7 +108,7 @@ async function bootstrap() {
             port: microservicePort,
         },
     });
-    app.startAllMicroservices();
-    app.listen(port);
+    await app.startAllMicroservices();
+    await app.listen(port);
 }
 bootstrap();
