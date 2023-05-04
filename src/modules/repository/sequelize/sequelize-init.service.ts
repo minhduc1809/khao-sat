@@ -54,7 +54,7 @@ export class SequelizeInitService implements OnApplicationBootstrap {
             }
             await Promise.all(
                 duplicatedIndexList.map(async (index) => {
-                    await query.removeIndex(tableName, index);
+                    await query.removeConstraint(tableName, index);
                     Logger.verbose(
                         `Removed duplicated Index: ${tableName} - ${index}`,
                         SequelizeInitService.name,
