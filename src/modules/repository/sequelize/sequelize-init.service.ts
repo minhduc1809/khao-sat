@@ -10,7 +10,10 @@ export class SequelizeInitService implements OnApplicationBootstrap {
     }
 
     private async removeSequelizeDuplicateForeignKeys() {
-        Logger.log("Removing duplicated FK", SequelizeInitService.name);
+        Logger.log(
+            "Removing duplicated constraints",
+            SequelizeInitService.name,
+        );
         const query = this.sequelize.getQueryInterface();
         const tableNames = Object.values(this.sequelize.models).map(
             (model) => model.tableName,
