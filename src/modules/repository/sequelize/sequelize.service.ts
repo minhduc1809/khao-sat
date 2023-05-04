@@ -1,19 +1,38 @@
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
-import { Sequelize } from "sequelize-typescript";
+import { ModelType, Sequelize } from "sequelize-typescript";
+import { ImportDefinitionDto } from "../dto/import-definition.dto";
+import { UserModel } from "./model/user.model";
 
 @Injectable()
-export class SequelizeInitService implements OnApplicationBootstrap {
+export class SequelizeService implements OnApplicationBootstrap {
     constructor(private sequelize: Sequelize) {}
 
+    getModelImportDefinition(
+        modelCtor: ModelType<unknown, unknown>,
+    ): ImportDefinitionDto[] {
+        const model = this.sequelize.model(modelCtor);
+        const attributes = Object.values(model.getAttributes());
+        const importDefinition: ImportDefinitionDto[] = attributes
+            .filter((a) => a.comment)
+            .map((a) => {
+                return {
+                    field: a.field,
+                    title: a.comment,
+                    required: a.allowNull === false,
+                    type: a.type.toString({}),
+                };
+            });
+        return importDefinition;
+    }
+
     async onApplicationBootstrap() {
+        const res = this.getModelImportDefinition(UserModel);
+        console.log(res);
         await this.removeSequelizeDuplicateForeignKeys();
     }
 
     private async removeSequelizeDuplicateForeignKeys() {
-        Logger.log(
-            "Removing duplicated constraints",
-            SequelizeInitService.name,
-        );
+        Logger.log("Removing duplicated constraints", SequelizeService.name);
         const query = this.sequelize.getQueryInterface();
         const tableNames = Object.values(this.sequelize.models).map(
             (model) => model.tableName,
@@ -36,7 +55,7 @@ export class SequelizeInitService implements OnApplicationBootstrap {
                     await query.removeConstraint(tableName, fk);
                     Logger.verbose(
                         `Removed duplicated FK: ${tableName} - ${fk}`,
-                        SequelizeInitService.name,
+                        SequelizeService.name,
                     );
                 }),
             );
@@ -60,7 +79,7 @@ export class SequelizeInitService implements OnApplicationBootstrap {
                     await query.removeConstraint(tableName, index);
                     Logger.verbose(
                         `Removed duplicated Index: ${tableName} - ${index}`,
-                        SequelizeInitService.name,
+                        SequelizeService.name,
                     );
                 }),
             );
