@@ -20,6 +20,7 @@ import {
     CreateDocument,
     QueryCondition,
 } from "../common/base-repository.interface";
+import { ImportDefinitionDto } from "../dto/import-definition.dto";
 
 export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E>
@@ -226,5 +227,20 @@ export abstract class SqlRepository<E extends BaseEntity>
 
     count(conditions?: QueryCondition<E>): Promise<number> {
         return this.model.count({ where: conditions as any });
+    }
+
+    getImportDefinition(): ImportDefinitionDto[] {
+        const attributes = Object.values(this.model.getAttributes());
+        const importDefinition: ImportDefinitionDto[] = attributes
+            .filter((a) => a.comment)
+            .map((a) => {
+                return {
+                    field: a.field,
+                    title: a.comment,
+                    required: a.allowNull === false,
+                    type: SqlUtil.convertImportDataType(a.type["key"]),
+                };
+            });
+        return importDefinition;
     }
 }
