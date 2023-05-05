@@ -13,6 +13,7 @@ import {
 } from "@common/constant";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { ImportDefinitionDto } from "../dto/import-definition.dto";
 
 export type CreateDocument<E extends BaseEntity> = Partial<E>;
 export type UpdateDocument<E extends BaseEntity> = Partial<CreateDocument<E>>;
@@ -65,4 +66,6 @@ export interface BaseRepository<E extends BaseEntity> {
 
     exists(conditions?: QueryCondition<E>): Promise<boolean>;
     count(conditions?: QueryCondition<E>): Promise<number>;
+
+    getImportDefinition(): ImportDefinitionDto[];
 }
