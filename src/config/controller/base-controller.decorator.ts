@@ -62,12 +62,16 @@ export const BaseRouteSetup = (
                 path = "page";
                 break;
             }
-            case "importXlsxTemplate": {
-                path = "import/xlsx-template";
+            case "importDefinition": {
+                path = "entity-definition/import";
                 break;
             }
-            case "importDefinition": {
-                path = "import/definition";
+            case "exportDefinition": {
+                path = "entity-definition/export";
+                break;
+            }
+            case "importXlsxTemplate": {
+                path = "import/template/xlsx";
                 break;
             }
             default: {

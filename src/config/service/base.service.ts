@@ -11,6 +11,10 @@ import {
     UpdateOneQuery,
     exportFileHelper,
 } from "@common/constant";
+import {
+    getExportDefinition,
+    getImportDefinition,
+} from "@common/constant/class/entity-definition";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ApiError } from "@config/exception/api-error";
 import { ErrorCode } from "@config/exception/error-code";
@@ -20,6 +24,7 @@ import {
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
 import { User } from "@module/user/entities/user.entity";
+import { Type } from "@nestjs/common";
 import { NextFunction, Response } from "express";
 import xlsx from "xlsx";
 
@@ -122,14 +127,23 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return this.repository.deleteMany(conditions);
     }
 
-    getImportDefinition(user: User) {
-        return this.repository.getImportDefinition();
+    getImportDefinition(user: User, entity: Type<E>) {
+        return getImportDefinition(entity);
     }
 
-    getImportTemplate(user: User, res: Response, next: NextFunction) {
+    getExportDefinition(user: User, entity: Type<E>) {
+        return getExportDefinition(entity);
+    }
+
+    getImportTemplate(
+        user: User,
+        entity: Type<E>,
+        res: Response,
+        next: NextFunction,
+    ) {
         try {
-            const definition = this.repository.getImportDefinition();
-            const header = definition.map((d) => d.title);
+            const definition = getImportDefinition(entity);
+            const header = definition.map((d) => d.label);
             const wb = xlsx.utils.book_new();
             wb.SheetNames.push("Data");
             const ws = xlsx.utils.aoa_to_sheet([header]);

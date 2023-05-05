@@ -12,11 +12,9 @@ import {
 import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { MongoUtil } from "@common/utils/mongo.util";
 import { ObjectUtil } from "@common/utils/object.util";
 import { BaseRepository } from "@module/repository/common/base-repository.interface";
 import { FilterQuery, Model, PopulateOptions, UpdateQuery } from "mongoose";
-import { ImportDefinitionDto } from "../dto/import-definition.dto";
 
 type MongoPopulate = PopulateOptions | (PopulateOptions | string)[];
 type MongoPopulateOptions = {
@@ -175,20 +173,5 @@ export abstract class MongoRepository<E extends BaseEntity>
             });
         }
         return option;
-    }
-
-    getImportDefinition(): ImportDefinitionDto[] {
-        const attributes = Object.values(this.model.schema.paths);
-        const importDefinition: ImportDefinitionDto[] = attributes
-            .filter((a) => a.options.alias)
-            .map((a) => {
-                return {
-                    field: a.path,
-                    title: a.options.alias,
-                    required: a.options.required === true,
-                    type: MongoUtil.convertImportDataType(a.instance),
-                };
-            });
-        return importDefinition;
     }
 }

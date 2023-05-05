@@ -42,5 +42,6 @@ export type BaseRoute =
     | "getById"
     | "updateById"
     | "deleteById"
-    | "importXlsxTemplate"
-    | "importDefinition";
+    | "importDefinition"
+    | "exportDefinition"
+    | "importXlsxTemplate";

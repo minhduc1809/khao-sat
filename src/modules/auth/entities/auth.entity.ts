@@ -4,6 +4,7 @@ import { Table } from "@module/repository";
 import { Prop, Schema } from "@nestjs/mongoose";
 import mongoose, { HydratedDocument } from "mongoose";
 import { ClientPlatform } from "../common/constant";
+import { EntityDefinition } from "@common/constant/class/entity-definition";
 
 @Schema({
     collection: Table.AUTH,
@@ -17,6 +18,7 @@ export class Auth implements BaseEntity {
     ip: string;
 
     @Prop({ type: String, enum: Object.values(ClientPlatform) })
+    @EntityDefinition.field({ label: "Client platform" })
     platform: ClientPlatform;
 
     @Prop({ type: mongoose.Schema.Types.Mixed })
