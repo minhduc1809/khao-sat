@@ -2,6 +2,7 @@ import { OperatorSqlOptions, OperatorType } from "@common/constant";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { QueryCondition } from "@module/repository/common/base-repository.interface";
+import { ImportDataType } from "@module/repository/common/constant";
 import { FindAttributeOptions, Op, Order, WhereOptions } from "sequelize";
 import { StringUtil } from "./string.util";
 
@@ -102,5 +103,48 @@ export class SqlUtil {
         });
 
         return res;
+    }
+    static convertImportDataType(instance: string): ImportDataType {
+        switch (instance) {
+            case "CHAR":
+            case "CITEXT":
+            case "ENUM":
+            case "STRING":
+            case "TEXT":
+            case "UUID":
+            case "UUIDV1":
+            case "UUIDV4": {
+                return "string";
+            }
+
+            case "INTEGER":
+            case "MEDIUMINT":
+            case "TINYINT":
+            case "BIGINT": {
+                return "integer";
+            }
+
+            case "FLOAT":
+            case "DOUBLE":
+            case "DECIMAL":
+            case "REAL": {
+                return "float";
+            }
+
+            case "BOOLEAN": {
+                return "boolean";
+            }
+
+            case "NOW":
+            case "DATE":
+            case "DATEONLY":
+            case "TIME": {
+                return "date";
+            }
+
+            default: {
+                return "string";
+            }
+        }
     }
 }

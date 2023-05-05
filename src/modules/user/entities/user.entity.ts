@@ -20,7 +20,7 @@ export class User implements BaseEntity {
      * @example username
      */
     @IsString()
-    @Prop({ required: true, unique: true, lowercase: true })
+    @Prop({ required: true, unique: true, lowercase: true, alias: "Username" })
     username: string;
 
     /**
@@ -29,7 +29,7 @@ export class User implements BaseEntity {
      */
     @IsString()
     @IsOptional()
-    @Prop({ required: false })
+    @Prop({ required: false, alias: "Password" })
     password?: string;
 
     @IsString()
@@ -39,27 +39,27 @@ export class User implements BaseEntity {
 
     @IsString()
     @IsOptional()
-    @Prop({ lowercase: true })
+    @Prop({ lowercase: true, alias: "Email" })
     email?: string;
 
     @IsString()
     @IsOptional()
-    @Prop()
+    @Prop({ alias: "First name" })
     firstname?: string;
 
     @IsString()
     @IsOptional()
-    @Prop()
+    @Prop({ alias: "First name" })
     lastname?: string;
 
     @IsString()
     @IsOptional()
-    @Prop()
+    @Prop({ alias: "Last name" })
     fullname?: string;
 
     @IsEnum(Gender)
     @IsOptional()
-    @Prop({ type: String, enum: Object.values(Gender) })
+    @Prop({ type: String, enum: Object.values(Gender), alias: "Gender" })
     gender?: Gender;
 
     /**
@@ -72,7 +72,11 @@ export class User implements BaseEntity {
     dob?: string;
 
     @IsEnum(SystemRole)
-    @Prop({ required: true, enum: Object.values(SystemRole) })
+    @Prop({
+        required: true,
+        enum: Object.values(SystemRole),
+        alias: "System role",
+    })
     systemRole: SystemRole;
 }
 

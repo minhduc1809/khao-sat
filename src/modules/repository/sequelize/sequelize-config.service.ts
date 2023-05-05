@@ -27,6 +27,7 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             database,
             models: SequelizeModel,
             autoLoadModels: true,
+            logging: false,
             synchronize: environment !== Environment.PRODUCTION,
             sync: {
                 alter: true,

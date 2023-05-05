@@ -2,18 +2,15 @@ import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { Sequelize } from "sequelize-typescript";
 
 @Injectable()
-export class SequelizeInitService implements OnApplicationBootstrap {
+export class SequelizeService implements OnApplicationBootstrap {
     constructor(private sequelize: Sequelize) {}
 
     async onApplicationBootstrap() {
-        await this.removeSequelizeDuplicateForeignKeys();
+        await this.removeSequelizeDuplicateConstraints();
     }
 
-    private async removeSequelizeDuplicateForeignKeys() {
-        Logger.log(
-            "Removing duplicated constraints",
-            SequelizeInitService.name,
-        );
+    private async removeSequelizeDuplicateConstraints() {
+        Logger.log("Removing duplicated constraints", SequelizeService.name);
         const query = this.sequelize.getQueryInterface();
         const tableNames = Object.values(this.sequelize.models).map(
             (model) => model.tableName,
@@ -36,7 +33,7 @@ export class SequelizeInitService implements OnApplicationBootstrap {
                     await query.removeConstraint(tableName, fk);
                     Logger.verbose(
                         `Removed duplicated FK: ${tableName} - ${fk}`,
-                        SequelizeInitService.name,
+                        SequelizeService.name,
                     );
                 }),
             );
@@ -60,7 +57,7 @@ export class SequelizeInitService implements OnApplicationBootstrap {
                     await query.removeConstraint(tableName, index);
                     Logger.verbose(
                         `Removed duplicated Index: ${tableName} - ${index}`,
-                        SequelizeInitService.name,
+                        SequelizeService.name,
                     );
                 }),
             );

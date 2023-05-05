@@ -56,7 +56,8 @@
     "rxjs": "^7.2.0",
     "sequelize": "^6.30.0",
     "sequelize-typescript": "^2.1.5",
-    "ua-parser-js": "^1.0.33"
+    "ua-parser-js": "^1.0.33",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@nestjs/cli": "^9.0.0",

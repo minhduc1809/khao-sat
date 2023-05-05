@@ -41,4 +41,6 @@ export type BaseRoute =
     | "getPage"
     | "getById"
     | "updateById"
-    | "deleteById";
+    | "deleteById"
+    | "importXlsxTemplate"
+    | "importDefinition";
