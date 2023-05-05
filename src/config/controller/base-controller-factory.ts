@@ -28,10 +28,12 @@ import {
     QueryCondition,
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
+import { ImportDefinitionDto } from "@module/repository/dto/import-definition.dto";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
-import { Body, Param, Type, UsePipes } from "@nestjs/common";
+import { Body, Next, Param, Res, Type, UsePipes } from "@nestjs/common";
 import { ApiBody } from "@nestjs/swagger";
+import { NextFunction, Response } from "express";
 
 export function BaseControllerFactory<E extends BaseEntity>(
     entity: Type<E>,
@@ -132,6 +134,22 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @ApiRecordResponse(entity)
         async deleteById(@ReqUser() user: User, @Param("id") id: string) {
             return this.service.deleteById(user, id);
+        }
+
+        @BaseRouteSetup("importDefinition", config, "get")
+        @ApiListResponse(ImportDefinitionDto)
+        async getImportModelDefinition(@ReqUser() user: User) {
+            return this.service.getImportDefinition(user);
+        }
+
+        @BaseRouteSetup("importXlsxTemplate", config, "get")
+        @ApiListResponse(ImportDefinitionDto)
+        async getImportXlsxTemplate(
+            @ReqUser() user: User,
+            @Res() res: Response,
+            @Next() next: NextFunction,
+        ) {
+            return this.service.getImportTemplate(user, res, next);
         }
     }
     return Controller;

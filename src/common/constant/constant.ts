@@ -1,6 +1,7 @@
 import { applyDecorators } from "@nestjs/common";
 import { Prop } from "@nestjs/mongoose";
 import { compare, hash } from "bcryptjs";
+import { Response } from "express";
 import { Types } from "mongoose";
 
 export type ObjectID = Types.ObjectId;
@@ -49,3 +50,75 @@ export const AllowMimeTypes: Array<{ ext: string; type: string }> = [
         type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     },
 ];
+
+export enum ExportType {
+    WORD = "word",
+    PDF = "pdf",
+    XLSX = "excel",
+    ZIP = "zip",
+}
+
+export const exportFileHelper = (
+    buffer: Buffer,
+    filename: string,
+    exportType: ExportType,
+    res: Response,
+) => {
+    switch (exportType) {
+        case ExportType.WORD: {
+            res.setHeader(
+                "Access-Control-Expose-Headers",
+                "Content-Disposition",
+            );
+            res.setHeader(
+                "Content-Type",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            );
+            res.setHeader(
+                "Content-Disposition",
+                `filename="${encodeURIComponent(filename)}.docx"`,
+            );
+            break;
+        }
+        case ExportType.PDF: {
+            res.setHeader(
+                "Access-Control-Expose-Headers",
+                "Content-Disposition",
+            );
+            res.setHeader("Content-Type", "application/pdf");
+            res.setHeader(
+                "Content-Disposition",
+                `filename="${encodeURIComponent(filename)}.pdf"`,
+            );
+            break;
+        }
+        case ExportType.XLSX: {
+            res.setHeader(
+                "Access-Control-Expose-Headers",
+                "Content-Disposition",
+            );
+            res.setHeader(
+                "Content-Type",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            );
+            res.setHeader(
+                "Content-Disposition",
+                `filename="${encodeURIComponent(filename)}.xlsx"`,
+            );
+            break;
+        }
+        case ExportType.ZIP: {
+            res.setHeader(
+                "Access-Control-Expose-Headers",
+                "Content-Disposition",
+            );
+            res.setHeader("Content-Type", "application/zip");
+            res.setHeader(
+                "Content-Disposition",
+                `filename="${encodeURIComponent(filename)}.zip"`,
+            );
+            break;
+        }
+    }
+    res.end(buffer);
+};

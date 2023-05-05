@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
     DeleteOneQuery,
+    ExportType,
     GetByIdQuery,
     GetManyQuery,
     GetOneQuery,
@@ -7,6 +9,7 @@ import {
     UpdateByIdQuery,
     UpdateManyQuery,
     UpdateOneQuery,
+    exportFileHelper,
 } from "@common/constant";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ApiError } from "@config/exception/api-error";
@@ -17,6 +20,8 @@ import {
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
 import { User } from "@module/user/entities/user.entity";
+import { NextFunction, Response } from "express";
+import xlsx from "xlsx";
 
 export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     constructor(
@@ -115,5 +120,27 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
 
     deleteMany(user: User, conditions: QueryCondition<E>) {
         return this.repository.deleteMany(conditions);
+    }
+
+    getImportDefinition(user: User) {
+        return this.repository.getImportDefinition();
+    }
+
+    getImportTemplate(user: User, res: Response, next: NextFunction) {
+        try {
+            const definition = this.repository.getImportDefinition();
+            const header = definition.map((d) => d.title);
+            const wb = xlsx.utils.book_new();
+            wb.SheetNames.push("Data");
+            const ws = xlsx.utils.aoa_to_sheet([header]);
+            wb.Sheets[wb.SheetNames[0]] = ws;
+            const buffer = xlsx.write(wb, {
+                type: "buffer",
+                compression: true,
+            });
+            exportFileHelper(buffer, "import-template", ExportType.XLSX, res);
+        } catch (err) {
+            next(err);
+        }
     }
 }
