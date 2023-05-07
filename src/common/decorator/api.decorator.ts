@@ -133,18 +133,32 @@ export const ApiBoolResponse = (status: HttpStatus = HttpStatus.OK) => {
 export const ApiCondition = () =>
     ApiQuery({ name: "condition", type: String, required: false });
 
-export const ApiGet = () =>
-    applyDecorators(
-        ApiQuery({
-            name: "page",
-            required: false,
-            example: 1,
-        }),
-        ApiQuery({
-            name: "limit",
-            required: false,
-            example: 20,
-        }),
+export const ApiGet = (
+    props: { mode: "default" | "page" | "many" } = { mode: "default" },
+) => {
+    const decorators: MethodDecorator[] = [];
+    switch (props.mode) {
+        case "default":
+        case "page": {
+            decorators.push(
+                ApiQuery({
+                    name: "page",
+                    required: false,
+                    example: 1,
+                }),
+                ApiQuery({
+                    name: "limit",
+                    required: false,
+                    example: 20,
+                }),
+            );
+            break;
+        }
+        case "many": {
+            break;
+        }
+    }
+    decorators.push(
         ApiQuery({
             name: "select",
             required: false,
@@ -173,6 +187,8 @@ export const ApiGet = () =>
             },
         }),
     );
+    return applyDecorators(...decorators);
+};
 
 type ErrorData = Pick<ResponseErrorDto, "code" | "message">;
 
