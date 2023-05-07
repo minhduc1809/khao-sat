@@ -44,7 +44,7 @@ export class User implements BaseEntity {
     @IsOptional()
     @Prop()
     @EntityDefinition.field({ label: "First name" })
-    firstname?: Auth;
+    firstname?: string;
 
     @IsString()
     @IsOptional()
