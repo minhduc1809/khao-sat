@@ -157,6 +157,16 @@ export function BaseControllerFactory<E extends BaseEntity>(
         ) {
             return this.service.getImportTemplate(user, entity, res, next);
         }
+
+        @BaseRouteSetup("exportXlsx", config, "get")
+        @ApiListResponse(EntityDefinitionDto)
+        async getExport(
+            @ReqUser() user: User,
+            @Res() res: Response,
+            @Next() next: NextFunction,
+        ) {
+            return this.service.getImportTemplate(user, entity, res, next);
+        }
     }
     return Controller;
 }

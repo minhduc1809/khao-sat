@@ -11,6 +11,7 @@ import {
     UpdateManyResult,
     UpdateOneQuery,
 } from "@common/constant";
+import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 
@@ -67,4 +68,6 @@ export interface BaseRepository<E extends BaseEntity> {
 
     exists(conditions?: QueryCondition<E>): Promise<boolean>;
     count(conditions?: QueryCondition<E>): Promise<number>;
+
+    getExport(query: ExportQueryDto): Promise<E[]>;
 }

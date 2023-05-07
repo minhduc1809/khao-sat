@@ -15,6 +15,7 @@ import {
     getExportDefinition,
     getImportDefinition,
 } from "@common/constant/class/entity-definition";
+import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ApiError } from "@config/exception/api-error";
 import { ErrorCode } from "@config/exception/error-code";
@@ -26,7 +27,13 @@ import {
 import { User } from "@module/user/entities/user.entity";
 import { Type } from "@nestjs/common";
 import { NextFunction, Response } from "express";
+import _ from "lodash";
 import xlsx from "xlsx";
+
+type ExportTransformedData = {
+    fields: string[];
+    value: unknown;
+};
 
 export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     constructor(
@@ -156,5 +163,50 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         } catch (err) {
             next(err);
         }
+    }
+
+    private transformExportData(
+        object: unknown,
+        parendFields: string[],
+    ): ExportTransformedData[] {
+        const type = typeof object;
+        let result: ExportTransformedData[] = [];
+        if (type === "object") {
+            _.forOwn(document, (value, key) => {
+                const fields = parendFields.concat(key);
+                const childResult = this.transformExportData(value, fields);
+                result = result.concat(...childResult);
+            });
+        } else {
+            return [{ fields: parendFields, value: object }];
+        }
+        return result;
+    }
+
+    async getExport(
+        user: User,
+        entity: Type<E>,
+        query: ExportQueryDto,
+        res: Response,
+        next: NextFunction,
+    ) {
+        const data = await this.repository.getExport(query);
+        const exportData = data.map((document) =>
+            this.transformExportData(document, []),
+        );
+        const wb = xlsx.utils.book_new();
+        wb.SheetNames.push("Data");
+        const ws = xlsx.utils.json_to_sheet(exportData);
+        wb.Sheets[wb.SheetNames[0]] = ws;
+        const buffer = xlsx.write(wb, {
+            type: "buffer",
+            compression: true,
+        });
+        exportFileHelper(
+            buffer,
+            `export-${entity.name}.xlsx`,
+            ExportType.XLSX,
+            res,
+        );
     }
 }

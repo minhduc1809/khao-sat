@@ -10,10 +10,12 @@ import {
     UpdateOneQuery,
 } from "@common/constant";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
+import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ObjectUtil } from "@common/utils/object.util";
 import { BaseRepository } from "@module/repository/common/base-repository.interface";
+import { NotImplementedException } from "@nestjs/common";
 import { FilterQuery, Model, PopulateOptions, UpdateQuery } from "mongoose";
 
 type MongoPopulate = PopulateOptions | (PopulateOptions | string)[];
@@ -173,5 +175,10 @@ export abstract class MongoRepository<E extends BaseEntity>
             });
         }
         return option;
+    }
+
+    getExport(query: ExportQueryDto): Promise<E[]> {
+        query;
+        throw new NotImplementedException();
     }
 }

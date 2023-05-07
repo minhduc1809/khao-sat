@@ -7,7 +7,7 @@ import {
     BaseRoute,
 } from "@config/controller/base-controller.interface";
 import { SystemRole } from "@module/user/common/constant";
-import { applyDecorators, Delete, Get, Patch, Post, Put } from "@nestjs/common";
+import { Delete, Get, Patch, Post, Put, applyDecorators } from "@nestjs/common";
 
 export const BaseControllerSetup = (config: BaseControllerConfig) => {
     const decorators: ClassDecorator[] = [];
@@ -72,6 +72,10 @@ export const BaseRouteSetup = (
             }
             case "importXlsxTemplate": {
                 path = "import/template/xlsx";
+                break;
+            }
+            case "exportXlsx": {
+                path = "export/xlsx";
                 break;
             }
             default: {
