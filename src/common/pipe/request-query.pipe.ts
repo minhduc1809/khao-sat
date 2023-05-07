@@ -43,7 +43,7 @@ export class RequestQueryPipe
             }
 
             const parsedFilters =
-                (filters && filters.map((fil) => JSON.parse(fil))) || [];
+                (filters && filters.map((filter) => JSON.parse(filter))) || [];
 
             const res: CommonQueryDto = {
                 page: parsedPage,

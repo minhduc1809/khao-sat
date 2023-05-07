@@ -10,6 +10,7 @@ import {
     UpdateManyResult,
     UpdateOneQuery,
 } from "@common/constant";
+import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SqlUtil } from "@common/utils/sql.ulti";
@@ -20,7 +21,8 @@ import {
     CreateDocument,
     QueryCondition,
 } from "../common/base-repository.interface";
-import { ImportDefinitionDto } from "../dto/import-definition.dto";
+import { Type } from "@nestjs/common";
+import { CommonQueryDto } from "@common/dto/common-query.dto";
 
 export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E>
@@ -229,18 +231,17 @@ export abstract class SqlRepository<E extends BaseEntity>
         return this.model.count({ where: conditions as any });
     }
 
-    getImportDefinition(): ImportDefinitionDto[] {
-        const attributes = Object.values(this.model.getAttributes());
-        const importDefinition: ImportDefinitionDto[] = attributes
-            .filter((a) => a.comment)
-            .map((a) => {
-                return {
-                    field: a.field,
-                    title: a.comment,
-                    required: a.allowNull === false,
-                    type: SqlUtil.convertImportDataType(a.type["key"]),
-                };
-            });
-        return importDefinition;
+    async getExport(
+        condition: any,
+        query: CommonQueryDto,
+        exportQuery: ExportQueryDto,
+    ): Promise<E[]> {
+        const finalQuery = SqlUtil.getExportQuery(
+            condition,
+            query,
+            exportQuery,
+        );
+        const res = await this.model.findAll(finalQuery);
+        return res.map((doc) => doc.toJSON());
     }
 }

@@ -11,6 +11,12 @@ import {
     UpdateOneQuery,
     exportFileHelper,
 } from "@common/constant";
+import {
+    getExportDefinition,
+    getImportDefinition,
+} from "@common/constant/class/entity-definition";
+import { CommonQueryDto } from "@common/dto/common-query.dto";
+import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ApiError } from "@config/exception/api-error";
 import { ErrorCode } from "@config/exception/error-code";
@@ -20,8 +26,15 @@ import {
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
 import { User } from "@module/user/entities/user.entity";
+import { Type } from "@nestjs/common";
 import { NextFunction, Response } from "express";
+import _ from "lodash";
 import xlsx from "xlsx";
+
+type ExportTransformedData = {
+    fields: string[];
+    value: unknown;
+};
 
 export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     constructor(
@@ -122,14 +135,23 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return this.repository.deleteMany(conditions);
     }
 
-    getImportDefinition(user: User) {
-        return this.repository.getImportDefinition();
+    getImportDefinition(user: User, entity: Type<E>) {
+        return getImportDefinition(entity);
     }
 
-    getImportTemplate(user: User, res: Response, next: NextFunction) {
+    getExportDefinition(user: User, entity: Type<E>) {
+        return getExportDefinition(entity);
+    }
+
+    getImportTemplate(
+        user: User,
+        entity: Type<E>,
+        res: Response,
+        next: NextFunction,
+    ) {
         try {
-            const definition = this.repository.getImportDefinition();
-            const header = definition.map((d) => d.title);
+            const definition = getImportDefinition(entity);
+            const header = definition.map((d) => d.label);
             const wb = xlsx.utils.book_new();
             wb.SheetNames.push("Data");
             const ws = xlsx.utils.aoa_to_sheet([header]);
@@ -142,5 +164,56 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         } catch (err) {
             next(err);
         }
+    }
+
+    private transformExportData(
+        object: unknown,
+        parendFields: string[],
+    ): ExportTransformedData[] {
+        const type = typeof object;
+        let result: ExportTransformedData[] = [];
+        if (type === "object") {
+            _.forOwn(document, (value, key) => {
+                const fields = parendFields.concat(key);
+                const childResult = this.transformExportData(value, fields);
+                result = result.concat(...childResult);
+            });
+        } else {
+            return [{ fields: parendFields, value: object }];
+        }
+        return result;
+    }
+
+    async getExport(
+        user: User,
+        entity: Type<E>,
+        condition: Type<unknown>,
+        query: CommonQueryDto,
+        exportQuery: ExportQueryDto,
+        res: Response,
+        next: NextFunction,
+    ) {
+        const data = await this.repository.getExport(
+            condition,
+            query,
+            exportQuery,
+        );
+        const exportData = data.map((document) =>
+            this.transformExportData(document, []),
+        );
+        const wb = xlsx.utils.book_new();
+        wb.SheetNames.push("Data");
+        const ws = xlsx.utils.json_to_sheet(exportData);
+        wb.Sheets[wb.SheetNames[0]] = ws;
+        const buffer = xlsx.write(wb, {
+            type: "buffer",
+            compression: true,
+        });
+        exportFileHelper(
+            buffer,
+            `export-${entity.name}.xlsx`,
+            ExportType.XLSX,
+            res,
+        );
     }
 }

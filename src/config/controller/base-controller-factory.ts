@@ -11,6 +11,7 @@ import {
     RequestCondition,
     RequestQuery,
 } from "@common/decorator/query.decorator";
+import { EntityDefinitionDto } from "@common/dto/entity-definition/entity-definition.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { AbstractValidationPipe } from "@common/pipe/abstract-validation.pipe";
 import {
@@ -28,7 +29,6 @@ import {
     QueryCondition,
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
-import { ImportDefinitionDto } from "@module/repository/dto/import-definition.dto";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
 import { Body, Next, Param, Res, Type, UsePipes } from "@nestjs/common";
@@ -137,19 +137,35 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("importDefinition", config, "get")
-        @ApiListResponse(ImportDefinitionDto)
-        async getImportModelDefinition(@ReqUser() user: User) {
-            return this.service.getImportDefinition(user);
+        @ApiListResponse(EntityDefinitionDto)
+        async getImportDefinition(@ReqUser() user: User) {
+            return this.service.getImportDefinition(user, entity);
+        }
+
+        @BaseRouteSetup("exportDefinition", config, "get")
+        @ApiListResponse(EntityDefinitionDto)
+        async getExportDefinition(@ReqUser() user: User) {
+            return this.service.getExportDefinition(user, entity);
         }
 
         @BaseRouteSetup("importXlsxTemplate", config, "get")
-        @ApiListResponse(ImportDefinitionDto)
+        @ApiListResponse(EntityDefinitionDto)
         async getImportXlsxTemplate(
             @ReqUser() user: User,
             @Res() res: Response,
             @Next() next: NextFunction,
         ) {
-            return this.service.getImportTemplate(user, res, next);
+            return this.service.getImportTemplate(user, entity, res, next);
+        }
+
+        @BaseRouteSetup("exportXlsx", config, "get")
+        @ApiListResponse(EntityDefinitionDto)
+        async getExport(
+            @ReqUser() user: User,
+            @Res() res: Response,
+            @Next() next: NextFunction,
+        ) {
+            return this.service.getImportTemplate(user, entity, res, next);
         }
     }
     return Controller;

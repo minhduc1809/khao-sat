@@ -31,7 +31,6 @@ export class UserService
     }
 
     async onApplicationBootstrap() {
-        this.userRepository.getImportDefinition();
         const setting = await this.settingService.getSettingValue(
             SettingKey.INIT_DATA,
         );
