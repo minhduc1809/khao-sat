@@ -92,6 +92,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @BaseRouteSetup("getMany", config, "get")
         @ApiListResponse(entity)
         @ApiCondition()
+        @ApiGet({ mode: "many" })
         async getMany(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
