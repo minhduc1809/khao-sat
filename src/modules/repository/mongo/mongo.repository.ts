@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
     DeleteOneQuery,
     GetBatchQuery,
@@ -15,7 +16,6 @@ import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ObjectUtil } from "@common/utils/object.util";
 import { BaseRepository } from "@module/repository/common/base-repository.interface";
-import { NotImplementedException } from "@nestjs/common";
 import { FilterQuery, Model, PopulateOptions, UpdateQuery } from "mongoose";
 
 type MongoPopulate = PopulateOptions | (PopulateOptions | string)[];
@@ -177,19 +177,20 @@ export abstract class MongoRepository<E extends BaseEntity>
         return option;
     }
 
-    getExport(query: ExportQueryDto): Promise<E[]> {
-        query;
-        throw new NotImplementedException();
+    async getExport(
+        condition: any,
+        query: CommonQueryDto,
+        exportQuery: ExportQueryDto,
+    ): Promise<E[]> {
+        // TODO: Implement mongo get export
+        return null;
     }
 
-    async insertImport(
+    insertImport(
         data: E[],
-        options?: { validateOnly: boolean },
+        options?: { dryRun: boolean },
     ): Promise<{ [index: number]: string[] }> {
-        // TODO: Add validate data
-        if (options?.validateOnly !== true) {
-            await this.model.insertMany(data);
-        }
-        return {};
+        // TODO: Implement mongo insert import
+        return null;
     }
 }

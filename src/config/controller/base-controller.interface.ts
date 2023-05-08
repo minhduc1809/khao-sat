@@ -1,9 +1,9 @@
 import { GetManyQuery, GetPageQuery } from "@common/constant";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { BaseImportDto } from "@common/interface/base-import-dto.interface";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
+import { Type } from "@nestjs/common";
 
 export interface BaseController<E extends BaseEntity> {
     create(user: User, dto: unknown): Promise<E>;
@@ -31,7 +31,7 @@ export interface BaseControllerConfig {
     };
     import?: {
         enable: boolean;
-        dto?: BaseImportDto;
+        dto?: Type<any>;
     };
 }
 

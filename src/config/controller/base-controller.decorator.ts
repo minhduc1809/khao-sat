@@ -70,7 +70,7 @@ export const BaseRouteSetup = (
         }
     }
 
-    const path = BaseRoutePath[route] || "undefined";
+    const path = BaseRoutePath[route] ?? "undefined";
 
     switch (method) {
         case "get": {

@@ -80,7 +80,7 @@ export interface BaseRepository<E extends BaseEntity> {
     insertImport(
         data: E[],
         options?: {
-            validateOnly: boolean;
+            dryRun: boolean;
         },
     ): Promise<{ [index: number]: ImportValidateRowDto["dataError"] }>;
 }

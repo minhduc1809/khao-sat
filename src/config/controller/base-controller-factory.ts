@@ -12,8 +12,10 @@ import {
     RequestQuery,
 } from "@common/decorator/query.decorator";
 import { EntityDefinitionDto } from "@common/dto/entity-definition/entity-definition.dto";
+import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { BaseImportDto } from "@common/interface/base-import.dto";
 import { AbstractValidationPipe } from "@common/pipe/abstract-validation.pipe";
 import {
     BaseControllerSetup,
@@ -60,6 +62,24 @@ export function BaseControllerFactory<E extends BaseEntity>(
                 roles: [SystemRole.ADMIN],
             },
             deleteById: {
+                roles: [SystemRole.ADMIN],
+            },
+            importDefinition: {
+                roles: [SystemRole.ADMIN],
+            },
+            importXlsxTemplate: {
+                roles: [SystemRole.ADMIN],
+            },
+            importInsert: {
+                roles: [SystemRole.ADMIN],
+            },
+            importValidate: {
+                roles: [SystemRole.ADMIN],
+            },
+            exportDefinition: {
+                roles: [SystemRole.ADMIN],
+            },
+            exportXlsx: {
                 roles: [SystemRole.ADMIN],
             },
         },
@@ -148,13 +168,37 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("importXlsxTemplate", config, "get")
-        @ApiListResponse(EntityDefinitionDto)
         async getImportXlsxTemplate(
             @ReqUser() user: User,
             @Res() res: Response,
             @Next() next: NextFunction,
         ) {
             return this.service.getImportTemplate(user, entity, res, next);
+        }
+
+        @BaseRouteSetup("importValidate", config, "post")
+        @ApiListResponse(ImportResultDto)
+        async importValidate(
+            @ReqUser() user: User,
+            @Body() dto: BaseImportDto,
+        ) {
+            return this.service.insertImport(
+                user,
+                dto,
+                config.import.dto,
+                "validate",
+            );
+        }
+
+        @BaseRouteSetup("importInsert", config, "post")
+        @ApiListResponse(ImportResultDto)
+        async importInsert(@ReqUser() user: User, @Body() dto: BaseImportDto) {
+            return this.service.insertImport(
+                user,
+                dto,
+                config.import.dto,
+                "insert",
+            );
         }
 
         @BaseRouteSetup("exportDefinition", config, "get")

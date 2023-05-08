@@ -16,10 +16,11 @@ import {
     getImportDefinition,
 } from "@common/constant/class/entity-definition";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
+import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
 import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { BaseImportDto } from "@common/interface/base-import-dto.interface";
+import { BaseImportDto } from "@common/interface/base-import.dto";
 import { ApiError } from "@config/exception/api-error";
 import { ErrorCode } from "@config/exception/error-code";
 import {
@@ -166,10 +167,12 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         }
     }
 
-    async importValidate(
+    async insertImport(
+        user: User,
         dto: BaseImportDto,
         RowClass: Type<any>,
-    ): Promise<ImportValidateRowDto[]> {
+        mode: "validate" | "insert",
+    ): Promise<ImportResultDto> {
         const mapTypeErrors: {
             [index: number]: ImportValidateRowDto["typeError"];
         } = {};
@@ -185,16 +188,24 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
 
         const mapDataErrors: {
             [index: number]: ImportValidateRowDto["dataError"];
-        } = {};
+        } = await this.repository.insertImport(dto.rows, {
+            dryRun: mode === "validate",
+        });
 
-        const res: ImportValidateRowDto[] = dto.rows.map((row, index) => {
+        const validate: ImportValidateRowDto[] = dto.rows.map((row, index) => {
             return {
                 index,
                 typeError: mapTypeErrors[index],
                 dataError: mapDataErrors[index],
             };
         });
-        return res;
+        const error =
+            Object.values(mapTypeErrors).some((e) => e.length > 0) ||
+            Object.values(mapDataErrors).some((e) => e.length > 0);
+        return {
+            error,
+            validate,
+        };
     }
 
     getExportDefinition(user: User, entity: Type<E>) {
