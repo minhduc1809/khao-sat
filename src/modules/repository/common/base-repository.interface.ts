@@ -12,6 +12,7 @@ import {
     UpdateOneQuery,
 } from "@common/constant";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
+import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
@@ -69,8 +70,15 @@ export interface BaseRepository<E extends BaseEntity> {
     count(conditions?: QueryCondition<E>): Promise<number>;
 
     getExport(
-        condition: any,
+        conditions: any,
         query: CommonQueryDto,
         exportQuery: ExportQueryDto,
     ): Promise<E[]>;
+
+    insertImport(
+        data: E[],
+        options?: {
+            dryRun: boolean;
+        },
+    ): Promise<{ [index: number]: ImportValidateRowDto["dataError"] }>;
 }

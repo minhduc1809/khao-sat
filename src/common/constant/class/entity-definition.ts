@@ -61,7 +61,7 @@ const getImportDefinition = (entity: Type): ImportDefinitionDto[] => {
 
 const getExportDefinition = (
     entity: Type,
-    parentData: { fields: string[]; labels: string[] } = {
+    parentData: Pick<ExportDefinitionDto, "fields" | "labels"> = {
         fields: [],
         labels: [],
     },

@@ -183,4 +183,15 @@ export abstract class MongoRepository<E extends BaseEntity>
     ): Promise<E[]> {
         return [];
     }
+
+    async insertImport(
+        data: E[],
+        options?: { validateOnly: boolean },
+    ): Promise<{ [index: number]: string[] }> {
+        // TODO: Add validate data
+        if (options?.validateOnly !== true) {
+            await this.model.insertMany(data);
+        }
+        return {};
+    }
 }
