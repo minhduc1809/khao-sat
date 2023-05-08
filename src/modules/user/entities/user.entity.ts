@@ -20,14 +20,9 @@ export class User implements BaseEntity {
      * Username
      * @example username
      */
-<<<<<<< HEAD
-    @IsString()
-    @Prop({ required: true, unique: true, lowercase: true, alias: "Username" })
-=======
     @IsString({ message: "Tên đăng nhập phải là xâu ký tự" })
-    @Prop({ required: true, unique: true })
+    @Prop({ required: true, unique: true, lowercase: true })
     @EntityDefinition.field({ label: "Username", required: true })
->>>>>>> sequelize
     username: string;
 
     /**

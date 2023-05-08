@@ -7,11 +7,8 @@ import { UserConditionDto } from "@module/user/dto/user-condition.dto";
 import { UserService } from "@module/user/user.service";
 import { Controller, Get, Req } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-<<<<<<< HEAD
 import { Request } from "express";
-=======
 import { ImportUserDto } from "./dto/import-user.dto";
->>>>>>> sequelize
 import { User } from "./entities/user.entity";
 
 @Controller("user")
