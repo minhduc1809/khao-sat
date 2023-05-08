@@ -118,10 +118,12 @@ class SqlUtilLoader {
         index = 0,
     ): Includeable {
         if (index + 1 > definition.fields.length) {
-            return undefined;
+            return null;
         }
         const res: Includeable = { association: definition.fields[index] };
-        res.include = [this.convertInclude(definition, index + 1)];
+        res.include = [this.convertInclude(definition, index + 1)].filter(
+            Boolean,
+        );
         return res;
     }
 
@@ -136,12 +138,23 @@ class SqlUtilLoader {
         } else {
             finalQuery = { where: this.getCondition(condition, query.filters) };
         }
-        finalQuery.attributes = exportQuery.definitions.map(
-            (def) => def.fields[0],
-        );
-        finalQuery.include = exportQuery.definitions.map((def) =>
-            this.convertInclude(def),
-        );
+
+        const setAttributes = new Set<string>();
+        finalQuery.attributes = exportQuery.definitions
+            .map((def) => {
+                return def.fields[0];
+            })
+            .filter((att) => {
+                if (!setAttributes.has(att)) {
+                    setAttributes.add(att);
+                    return true;
+                } else {
+                    return false;
+                }
+            });
+        finalQuery.include = exportQuery.definitions
+            .map((def) => this.convertInclude(def))
+            .filter(Boolean);
         return finalQuery;
     }
 }

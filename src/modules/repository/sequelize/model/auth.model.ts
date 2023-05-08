@@ -2,7 +2,16 @@ import { StrObjectId } from "@common/constant";
 import { ClientPlatform } from "@module/auth/common/constant";
 import { Auth } from "@module/auth/entities/auth.entity";
 import { Entity } from "@module/repository";
-import { Column, DataType, Model, Table } from "sequelize-typescript";
+import { User } from "@module/user/entities/user.entity";
+import {
+    BelongsTo,
+    Column,
+    DataType,
+    ForeignKey,
+    Model,
+    Table,
+} from "sequelize-typescript";
+import { UserModel } from "./user.model";
 
 @Table({ tableName: Entity.AUTH })
 export class AuthModel extends Model implements Auth {
@@ -22,7 +31,11 @@ export class AuthModel extends Model implements Auth {
     origin: string;
 
     @Column
+    @ForeignKey(() => UserModel)
     user: string;
+
+    @BelongsTo(() => UserModel)
+    userInfo: User;
 
     @Column
     jti?: string;
