@@ -8,6 +8,7 @@ import { json, urlencoded } from "body-parser";
 import { AsyncApiDocumentBuilder, AsyncApiModule } from "nestjs-asyncapi";
 import { I18nMiddleware } from "nestjs-i18n";
 import { AppModule } from "./app.module";
+import "reflect-metadata";
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
@@ -76,7 +77,6 @@ async function bootstrap() {
             ],
         },
     });
-
     const asyncApiOptions = new AsyncApiDocumentBuilder()
         .setVersion("0.0.1")
         .setDefaultContentType("application/json")

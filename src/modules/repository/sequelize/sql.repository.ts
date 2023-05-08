@@ -10,17 +10,26 @@ import {
     UpdateManyResult,
     UpdateOneQuery,
 } from "@common/constant";
+import { CommonQueryDto } from "@common/dto/common-query.dto";
+import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
+import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SqlUtil } from "@common/utils/sql.ulti";
-import { Includeable, Op } from "sequelize";
+import {
+    AssociationError,
+    BaseError,
+    DatabaseError,
+    Includeable,
+    Op,
+    ValidationError,
+} from "sequelize";
 import { Model, ModelCtor } from "sequelize-typescript";
 import {
     BaseRepository,
     CreateDocument,
     QueryCondition,
 } from "../common/base-repository.interface";
-import { ImportDefinitionDto } from "../dto/import-definition.dto";
 
 export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E>
@@ -229,18 +238,59 @@ export abstract class SqlRepository<E extends BaseEntity>
         return this.model.count({ where: conditions as any });
     }
 
-    getImportDefinition(): ImportDefinitionDto[] {
-        const attributes = Object.values(this.model.getAttributes());
-        const importDefinition: ImportDefinitionDto[] = attributes
-            .filter((a) => a.comment)
-            .map((a) => {
-                return {
-                    field: a.field,
-                    title: a.comment,
-                    required: a.allowNull === false,
-                    type: SqlUtil.convertImportDataType(a.type["key"]),
-                };
-            });
-        return importDefinition;
+    async getExport(
+        conditions: QueryCondition<E>,
+        query: CommonQueryDto,
+        exportQuery: ExportQueryDto,
+    ): Promise<E[]> {
+        const finalQuery = SqlUtil.getExportQuery(
+            conditions,
+            query,
+            exportQuery,
+        );
+        // console.log("???", JSON.stringify(finalQuery, null, 2));
+        const res = await this.model.findAll(finalQuery);
+        return res.map((doc) => doc.toJSON());
+    }
+
+    async insertImport(
+        data: E[],
+        options: { dryRun: boolean } = { dryRun: false },
+    ): Promise<{ [index: number]: ImportValidateRowDto["dataError"] }> {
+        const transaction = await this.model.sequelize.transaction();
+        const res: { [index: number]: ImportValidateRowDto["dataError"] } = {};
+
+        for (let index = 0; index < data.length; ++index) {
+            const row = data[index];
+            let dataError: string[] = [];
+            try {
+                await this.model.create(row as any, { transaction });
+            } catch (err) {
+                let messages: string[];
+                if (err instanceof ValidationError) {
+                    messages = err.errors.map((e) => e.message);
+                } else if (err instanceof DatabaseError) {
+                    messages = [err.original.message];
+                } else if (err instanceof BaseError) {
+                    messages = [err.name];
+                } else {
+                    messages = [err.message];
+                }
+                dataError = messages;
+            }
+            res[index] = dataError;
+        }
+        if (options.dryRun !== true) {
+            const error = Object.values(res).some((err) => err.length > 0);
+            if (!error) {
+                await transaction.commit();
+            } else {
+                await transaction.rollback();
+            }
+        } else {
+            await transaction.rollback();
+        }
+
+        return res;
     }
 }

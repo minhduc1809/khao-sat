@@ -1,15 +1,21 @@
 import { OperatorSqlOptions, OperatorType } from "@common/constant";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
+import { ExportDefinitionQueryDto } from "@common/dto/entity-definition/export-definition-query.dto";
+import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { QueryCondition } from "@module/repository/common/base-repository.interface";
-import { ImportDataType } from "@module/repository/common/constant";
-import { FindAttributeOptions, Op, Order, WhereOptions } from "sequelize";
+import {
+    FindAttributeOptions,
+    FindOptions,
+    Includeable,
+    Op,
+    Order,
+    WhereOptions,
+} from "sequelize";
 import { StringUtil } from "./string.util";
 
-export class SqlUtil {
-    static getAttributes(
-        select: CommonQueryDto["select"],
-    ): FindAttributeOptions {
+class SqlUtilLoader {
+    getAttributes(select: CommonQueryDto["select"]): FindAttributeOptions {
         select = select || {};
         const include = Object.entries(select).filter((item) => item[1] === 1);
         const exclude = Object.entries(select).filter((item) => item[1] === 0);
@@ -22,7 +28,7 @@ export class SqlUtil {
         return res;
     }
 
-    static getOrder(sort: CommonQueryDto["sort"]): Order {
+    getOrder(sort: CommonQueryDto["sort"]): Order {
         sort = sort || {};
         const res: Order = Object.entries(sort).map((item) => {
             if (item[1] === -1) {
@@ -34,13 +40,15 @@ export class SqlUtil {
         return res;
     }
 
-    static getCondition<E extends BaseEntity>(
+    getCondition<E extends BaseEntity>(
         condition: QueryCondition<E>,
         filters: CommonQueryDto["filters"],
     ): WhereOptions<E> {
         const res = {};
         filters?.forEach((item) => {
-            if (!(item.field in res)) res[item.field] = {};
+            if (!(item.field in res)) {
+                res[item.field] = {};
+            }
             if (item.values && item.values.length) {
                 const regex = StringUtil.regexMatch(item.values[0].toString());
                 switch (item.operator) {
@@ -63,7 +71,7 @@ export class SqlUtil {
                         ] = `${regex}$`;
                         break;
                     }
-                    // LƯU Ý: Phép equal, not eual không áp dụng regex nên bắt buộc chuỗi kí tự phải chính xác theo case-sensitive
+                    // LƯU Ý: Phép equal, not equal không áp dụng regex nên bắt buộc chuỗi kí tự phải chính xác theo case-sensitive
                     case OperatorType.EQUAL:
                     case OperatorType.NOT_EQUAL:
                     case OperatorType.LESS_EQUAL:
@@ -104,47 +112,54 @@ export class SqlUtil {
 
         return res;
     }
-    static convertImportDataType(instance: string): ImportDataType {
-        switch (instance) {
-            case "CHAR":
-            case "CITEXT":
-            case "ENUM":
-            case "STRING":
-            case "TEXT":
-            case "UUID":
-            case "UUIDV1":
-            case "UUIDV4": {
-                return "string";
-            }
 
-            case "INTEGER":
-            case "MEDIUMINT":
-            case "TINYINT":
-            case "BIGINT": {
-                return "integer";
-            }
-
-            case "FLOAT":
-            case "DOUBLE":
-            case "DECIMAL":
-            case "REAL": {
-                return "float";
-            }
-
-            case "BOOLEAN": {
-                return "boolean";
-            }
-
-            case "NOW":
-            case "DATE":
-            case "DATEONLY":
-            case "TIME": {
-                return "date";
-            }
-
-            default: {
-                return "string";
-            }
+    private convertInclude(
+        definition: ExportDefinitionQueryDto,
+        index = 0,
+    ): Includeable {
+        if (index + 1 > definition.fields.length) {
+            return null;
         }
+        const res: Includeable = { association: definition.fields[index] };
+        res.include = [this.convertInclude(definition, index + 1)].filter(
+            Boolean,
+        );
+        return res;
+    }
+
+    getExportQuery<E extends BaseEntity>(
+        condition: any,
+        query: CommonQueryDto,
+        exportQuery: ExportQueryDto,
+    ): FindOptions<E> {
+        let finalQuery: FindOptions = {};
+        if (exportQuery.ids) {
+            finalQuery = { where: { _id: { [Op.in]: exportQuery.ids } } };
+        } else {
+            finalQuery = { where: this.getCondition(condition, query.filters) };
+        }
+
+        const setAttributes = new Set<string>();
+        finalQuery.attributes = exportQuery.definitions
+            .map((def) => {
+                return def.fields[0];
+            })
+            .filter((att) => {
+                if (!setAttributes.has(att)) {
+                    setAttributes.add(att);
+                    return true;
+                } else {
+                    return false;
+                }
+            });
+        finalQuery.include = exportQuery.definitions
+            .map((def) => this.convertInclude(def))
+            .filter(Boolean);
+        return finalQuery;
     }
 }
+
+const SqlUtil: SqlUtilLoader =
+    global.SqlUtil || (global.SqlUtil = new SqlUtilLoader());
+
+export { SqlUtil };
