@@ -13,7 +13,7 @@ export class ExportQueryDto {
     @IsOptional()
     query?: CommonQueryDto;
 
-    @ValidateNested()
+    @ValidateNested({ each: true })
     @Type(() => ExportDefinitionQueryDto)
     definitions: ExportDefinitionQueryDto[];
 }

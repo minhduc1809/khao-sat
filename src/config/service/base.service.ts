@@ -15,8 +15,11 @@ import {
     getExportDefinition,
     getImportDefinition,
 } from "@common/constant/class/entity-definition";
+import { CommonQueryDto } from "@common/dto/common-query.dto";
+import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { BaseImportDto } from "@common/interface/base-import-dto.interface";
 import { ApiError } from "@config/exception/api-error";
 import { ErrorCode } from "@config/exception/error-code";
 import {
@@ -26,6 +29,8 @@ import {
 } from "@module/repository/common/base-repository.interface";
 import { User } from "@module/user/entities/user.entity";
 import { Type } from "@nestjs/common";
+import { plainToClass } from "class-transformer";
+import { validateSync } from "class-validator";
 import { NextFunction, Response } from "express";
 import _ from "lodash";
 import xlsx from "xlsx";
@@ -138,10 +143,6 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return getImportDefinition(entity);
     }
 
-    getExportDefinition(user: User, entity: Type<E>) {
-        return getExportDefinition(entity);
-    }
-
     getImportTemplate(
         user: User,
         entity: Type<E>,
@@ -165,6 +166,41 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         }
     }
 
+    async importValidate(
+        dto: BaseImportDto,
+        RowClass: Type<any>,
+    ): Promise<ImportValidateRowDto[]> {
+        const mapTypeErrors: {
+            [index: number]: ImportValidateRowDto["typeError"];
+        } = {};
+        dto.rows.forEach((item, index) => {
+            const row = plainToClass(RowClass, item);
+            const errorData = validateSync(row);
+            const typeErrorStrings = errorData.reduce(
+                (list, e) => list.concat(Object.values(e.constraints)),
+                [],
+            );
+            mapTypeErrors[index] = typeErrorStrings;
+        });
+
+        const mapDataErrors: {
+            [index: number]: ImportValidateRowDto["dataError"];
+        } = {};
+
+        const res: ImportValidateRowDto[] = dto.rows.map((row, index) => {
+            return {
+                index,
+                typeError: mapTypeErrors[index],
+                dataError: mapDataErrors[index],
+            };
+        });
+        return res;
+    }
+
+    getExportDefinition(user: User, entity: Type<E>) {
+        return getExportDefinition(entity);
+    }
+
     private transformExportData(
         object: unknown,
         parendFields: string[],
@@ -186,11 +222,17 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     async getExport(
         user: User,
         entity: Type<E>,
-        query: ExportQueryDto,
+        conditions: QueryCondition<E>,
+        query: CommonQueryDto,
+        exportQuery: ExportQueryDto,
         res: Response,
         next: NextFunction,
     ) {
-        const data = await this.repository.getExport(query);
+        const data = await this.repository.getExport(
+            conditions,
+            query,
+            exportQuery,
+        );
         const exportData = data.map((document) =>
             this.transformExportData(document, []),
         );

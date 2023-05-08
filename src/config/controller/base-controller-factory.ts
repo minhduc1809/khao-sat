@@ -12,6 +12,7 @@ import {
     RequestQuery,
 } from "@common/decorator/query.decorator";
 import { EntityDefinitionDto } from "@common/dto/entity-definition/entity-definition.dto";
+import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { AbstractValidationPipe } from "@common/pipe/abstract-validation.pipe";
 import {
@@ -61,6 +62,9 @@ export function BaseControllerFactory<E extends BaseEntity>(
             deleteById: {
                 roles: [SystemRole.ADMIN],
             },
+        },
+        import: {
+            enable: false,
         },
     },
 ): Type<BaseController<E>> {
@@ -143,12 +147,6 @@ export function BaseControllerFactory<E extends BaseEntity>(
             return this.service.getImportDefinition(user, entity);
         }
 
-        @BaseRouteSetup("exportDefinition", config, "get")
-        @ApiListResponse(EntityDefinitionDto)
-        async getExportDefinition(@ReqUser() user: User) {
-            return this.service.getExportDefinition(user, entity);
-        }
-
         @BaseRouteSetup("importXlsxTemplate", config, "get")
         @ApiListResponse(EntityDefinitionDto)
         async getImportXlsxTemplate(
@@ -159,14 +157,33 @@ export function BaseControllerFactory<E extends BaseEntity>(
             return this.service.getImportTemplate(user, entity, res, next);
         }
 
-        @BaseRouteSetup("exportXlsx", config, "get")
+        @BaseRouteSetup("exportDefinition", config, "get")
         @ApiListResponse(EntityDefinitionDto)
+        async getExportDefinition(@ReqUser() user: User) {
+            return this.service.getExportDefinition(user, entity);
+        }
+
+        @BaseRouteSetup("exportXlsx", config, "post")
+        @ApiListResponse(EntityDefinitionDto)
+        @ApiCondition()
+        @ApiGet({ mode: "many" })
         async getExport(
             @ReqUser() user: User,
+            @RequestCondition(conditionDto) conditions: QueryCondition<E>,
+            @RequestQuery() query: GetPageQuery,
+            @Body() exportQuery: ExportQueryDto,
             @Res() res: Response,
             @Next() next: NextFunction,
         ) {
-            return this.service.getImportTemplate(user, entity, res, next);
+            return this.service.getExport(
+                user,
+                entity,
+                conditions,
+                query,
+                exportQuery,
+                res,
+                next,
+            );
         }
     }
     return Controller;

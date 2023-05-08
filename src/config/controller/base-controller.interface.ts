@@ -1,6 +1,7 @@
 import { GetManyQuery, GetPageQuery } from "@common/constant";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { BaseImportDto } from "@common/interface/base-import-dto.interface";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
 
@@ -28,6 +29,10 @@ export interface BaseControllerConfig {
     routes?: {
         [key in BaseRoute]?: BaseRouteConfig;
     };
+    import?: {
+        enable: boolean;
+        dto?: BaseImportDto;
+    };
 }
 
 export interface BaseRouteConfig {
@@ -44,5 +49,7 @@ export type BaseRoute =
     | "deleteById"
     | "importDefinition"
     | "importXlsxTemplate"
+    | "importValidate"
+    | "importInsert"
     | "exportDefinition"
     | "exportXlsx";
