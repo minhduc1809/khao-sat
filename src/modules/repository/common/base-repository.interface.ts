@@ -11,9 +11,11 @@ import {
     UpdateManyResult,
     UpdateOneQuery,
 } from "@common/constant";
+import { CommonQueryDto } from "@common/dto/common-query.dto";
+import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
+import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { ImportDefinitionDto } from "../dto/import-definition.dto";
 
 export type CreateDocument<E extends BaseEntity> = Partial<E>;
 export type UpdateDocument<E extends BaseEntity> = Partial<CreateDocument<E>>;
@@ -67,5 +69,16 @@ export interface BaseRepository<E extends BaseEntity> {
     exists(conditions?: QueryCondition<E>): Promise<boolean>;
     count(conditions?: QueryCondition<E>): Promise<number>;
 
-    getImportDefinition(): ImportDefinitionDto[];
+    getExport(
+        conditions: any,
+        query: CommonQueryDto,
+        exportQuery: ExportQueryDto,
+    ): Promise<E[]>;
+
+    insertImport(
+        data: E[],
+        options?: {
+            dryRun: boolean;
+        },
+    ): Promise<{ [index: number]: ImportValidateRowDto["dataError"] }>;
 }

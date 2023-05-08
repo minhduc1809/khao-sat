@@ -1,9 +1,10 @@
 import { StrObjectId } from "@common/constant";
+import { EntityDefinition } from "@common/constant/class/entity-definition";
 import { IsYYYYMMDD } from "@common/decorator/validate.decorator";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { Entity } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { IsEnum, IsOptional, IsString } from "class-validator";
+import { IsEmail, IsEnum, IsOptional, IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
 import { Gender, SystemRole } from "../common/constant";
 
@@ -19,47 +20,59 @@ export class User implements BaseEntity {
      * Username
      * @example username
      */
+<<<<<<< HEAD
     @IsString()
     @Prop({ required: true, unique: true, lowercase: true, alias: "Username" })
+=======
+    @IsString({ message: "Tên đăng nhập phải là xâu ký tự" })
+    @Prop({ required: true, unique: true })
+    @EntityDefinition.field({ label: "Username", required: true })
+>>>>>>> sequelize
     username: string;
 
     /**
      * Password
      * @example password
      */
-    @IsString()
+    @IsString({ message: "Mật khẩu phải là xâu ký tự" })
     @IsOptional()
-    @Prop({ required: false, alias: "Password" })
+    @Prop()
+    @EntityDefinition.field({ label: "Password" })
     password?: string;
 
     @IsString()
     @IsOptional()
     @Prop({ unique: true, sparse: true })
+    @EntityDefinition.field({ label: "SSO ID" })
     ssoId?: string;
 
-    @IsString()
-    @IsOptional()
-    @Prop({ lowercase: true, alias: "Email" })
-    email?: string;
+    @IsEmail({}, { message: "Email không đúng định dạng" })
+    @Prop({ required: true })
+    @EntityDefinition.field({ label: "Email", required: true })
+    email: string;
 
     @IsString()
     @IsOptional()
-    @Prop({ alias: "First name" })
+    @Prop()
+    @EntityDefinition.field({ label: "First name" })
     firstname?: string;
 
     @IsString()
     @IsOptional()
-    @Prop({ alias: "First name" })
+    @Prop()
+    @EntityDefinition.field({ label: "Last name" })
     lastname?: string;
 
     @IsString()
     @IsOptional()
-    @Prop({ alias: "Last name" })
+    @Prop()
+    @EntityDefinition.field({ label: "Full name" })
     fullname?: string;
 
     @IsEnum(Gender)
     @IsOptional()
-    @Prop({ type: String, enum: Object.values(Gender), alias: "Gender" })
+    @Prop({ type: String, enum: Object.values(Gender) })
+    @EntityDefinition.field({ label: "Gender" })
     gender?: Gender;
 
     /**
@@ -69,14 +82,15 @@ export class User implements BaseEntity {
     @IsYYYYMMDD()
     @IsOptional()
     @Prop({ type: String, minlength: 10, maxlength: 10 })
+    @EntityDefinition.field({ label: "Date of birth" })
     dob?: string;
 
     @IsEnum(SystemRole)
     @Prop({
         required: true,
         enum: Object.values(SystemRole),
-        alias: "System role",
     })
+    @EntityDefinition.field({ label: "System role" })
     systemRole: SystemRole;
 }
 
