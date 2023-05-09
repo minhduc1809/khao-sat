@@ -84,7 +84,8 @@ export function BaseControllerFactory<E extends BaseEntity>(
             },
         },
         import: {
-            enable: false,
+            enable: true,
+            dto: null,
         },
     },
 ): Type<BaseController<E>> {
