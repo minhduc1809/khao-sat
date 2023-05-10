@@ -85,7 +85,6 @@ export function BaseControllerFactory<E extends BaseEntity>(
         },
         import: {
             enable: true,
-            dto: null,
         },
     },
 ): Type<BaseController<E>> {
@@ -183,23 +182,13 @@ export function BaseControllerFactory<E extends BaseEntity>(
             @ReqUser() user: User,
             @Body() dto: BaseImportDto,
         ) {
-            return this.service.insertImport(
-                user,
-                dto,
-                config.import.dto,
-                "validate",
-            );
+            return this.service.insertImport(user, entity, dto, "validate");
         }
 
         @BaseRouteSetup("importInsert", config, "post")
         @ApiListResponse(ImportResultDto)
         async importInsert(@ReqUser() user: User, @Body() dto: BaseImportDto) {
-            return this.service.insertImport(
-                user,
-                dto,
-                config.import.dto,
-                "insert",
-            );
+            return this.service.insertImport(user, entity, dto, "insert");
         }
 
         @BaseRouteSetup("exportDefinition", config, "get")
