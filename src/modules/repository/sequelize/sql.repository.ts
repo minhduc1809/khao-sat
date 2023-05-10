@@ -17,7 +17,6 @@ import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SqlUtil } from "@common/utils/sql.ulti";
 import {
-    AssociationError,
     BaseError,
     DatabaseError,
     Includeable,

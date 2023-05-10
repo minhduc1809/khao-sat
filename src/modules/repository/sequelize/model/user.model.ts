@@ -9,36 +9,35 @@ export class UserModel extends Model implements User {
     @StrObjectId()
     _id: string;
 
-    @Column({ allowNull: false, unique: true, comment: "Username" })
+    @Column({ allowNull: false, unique: true })
     username: string;
 
-    @Column({ allowNull: true, comment: "Password" })
+    @Column({ allowNull: true })
     password?: string;
 
-    @Column({ allowNull: false, comment: "Email" })
+    @Column({ allowNull: false, validate: { isEmail: true } })
     email: string;
 
-    @Column({ comment: "First name" })
+    @Column({})
     firstname?: string;
 
-    @Column({ comment: "Last name" })
+    @Column({})
     lastname?: string;
 
-    @Column({ comment: "Full name" })
+    @Column({ type: DataType.STRING })
     fullname?: string;
 
     @Column({
         type: DataType.ENUM(...Object.values(Gender)),
-        comment: "Gender",
     })
     gender?: Gender;
 
-    @Column({ comment: "Date of birth" })
+    @Column({})
     dob?: string;
 
     @Column({
         type: DataType.ENUM(...Object.values(SystemRole)),
-        comment: "System role",
+        allowNull: false,
     })
     systemRole: SystemRole;
 }
