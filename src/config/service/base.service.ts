@@ -30,6 +30,7 @@ import {
 } from "@module/repository/common/base-repository.interface";
 import { User } from "@module/user/entities/user.entity";
 import { Type } from "@nestjs/common";
+import { PickType } from "@nestjs/swagger";
 import { plainToClass } from "class-transformer";
 import { validateSync } from "class-validator";
 import { NextFunction, Response } from "express";
@@ -169,15 +170,18 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
 
     async insertImport(
         user: User,
+        entity: Type<any>,
         dto: BaseImportDto,
-        RowClass: Type<any>,
         mode: "validate" | "insert",
     ): Promise<ImportResultDto> {
         const mapTypeErrors: {
             [index: number]: ImportValidateRowDto["typeError"];
         } = {};
+        const importFields = getImportDefinition(entity).map(
+            (def) => def.field,
+        );
         dto.rows.forEach((item, index) => {
-            const row = plainToClass(RowClass, item);
+            const row = plainToClass(PickType(entity, importFields), item);
             const errorData = validateSync(row);
             const typeErrorStrings = errorData.reduce(
                 (list, e) => list.concat(Object.values(e.constraints)),
