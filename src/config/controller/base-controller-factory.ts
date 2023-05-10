@@ -1,4 +1,5 @@
 import { GetManyQuery, GetPageQuery } from "@common/constant";
+import { getImportDefinition } from "@common/constant/class/entity-definition";
 import {
     ApiCondition,
     ApiGet,
@@ -35,7 +36,7 @@ import {
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
 import { Body, Next, Param, Res, Type, UsePipes } from "@nestjs/common";
-import { ApiBody } from "@nestjs/swagger";
+import { ApiBody, PickType } from "@nestjs/swagger";
 import { NextFunction, Response } from "express";
 
 export function BaseControllerFactory<E extends BaseEntity>(
@@ -182,13 +183,23 @@ export function BaseControllerFactory<E extends BaseEntity>(
             @ReqUser() user: User,
             @Body() dto: BaseImportDto,
         ) {
-            return this.service.insertImport(user, entity, dto, "validate");
+            const importFields = getImportDefinition(entity).map(
+                (def) => def.field,
+            );
+            const RowClass =
+                config.import?.dto || PickType(entity, importFields as any);
+            return this.service.insertImport(user, dto, RowClass, "validate");
         }
 
         @BaseRouteSetup("importInsert", config, "post")
         @ApiListResponse(ImportResultDto)
         async importInsert(@ReqUser() user: User, @Body() dto: BaseImportDto) {
-            return this.service.insertImport(user, entity, dto, "insert");
+            const importFields = getImportDefinition(entity).map(
+                (def) => def.field,
+            );
+            const RowClass =
+                config.import?.dto || PickType(entity, importFields as any);
+            return this.service.insertImport(user, dto, RowClass, "insert");
         }
 
         @BaseRouteSetup("exportDefinition", config, "get")
