@@ -51,7 +51,7 @@ export class RequestQueryPipe
                     }, {})) ||
                 {};
             if (!("_id" in parsedSort)) {
-                Object.assign(parsedSort, { _id: -1 });
+                Object.assign(parsedSort, { _id: 1 });
             }
 
             const res: CommonQueryDto = {
