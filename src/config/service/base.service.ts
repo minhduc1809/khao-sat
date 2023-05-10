@@ -170,18 +170,15 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
 
     async insertImport(
         user: User,
-        entity: Type<any>,
         dto: BaseImportDto,
+        RowClass: Type<any>,
         mode: "validate" | "insert",
     ): Promise<ImportResultDto> {
         const mapTypeErrors: {
             [index: number]: ImportValidateRowDto["typeError"];
         } = {};
-        const importFields = getImportDefinition(entity).map(
-            (def) => def.field,
-        );
         dto.rows.forEach((item, index) => {
-            const row = plainToClass(PickType(entity, importFields), item);
+            const row = plainToClass(RowClass, item);
             const errorData = validateSync(row);
             const typeErrorStrings = errorData.reduce(
                 (list, e) => list.concat(Object.values(e.constraints)),
