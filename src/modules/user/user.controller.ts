@@ -9,7 +9,6 @@ import { UserConditionDto } from "@module/user/dto/user-condition.dto";
 import { UserService } from "@module/user/user.service";
 import { Body, Controller, Get, Put } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { ImportUserDto } from "./dto/import-user.dto";
 import { User } from "./entities/user.entity";
 
 @Controller("user")
@@ -19,9 +18,6 @@ export class UserController extends BaseControllerFactory<User>(
     UserConditionDto,
     CreateUserDto,
     UpdateUserDto,
-    {
-        import: { enable: true, dto: ImportUserDto },
-    },
 ) {
     constructor(private readonly userService: UserService) {
         super(userService);
