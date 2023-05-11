@@ -7,8 +7,8 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { json, urlencoded } from "body-parser";
 import { AsyncApiDocumentBuilder, AsyncApiModule } from "nestjs-asyncapi";
 import { I18nMiddleware } from "nestjs-i18n";
-import { AppModule } from "./app.module";
 import "reflect-metadata";
+import { AppModule } from "./app.module";
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
@@ -54,7 +54,7 @@ async function bootstrap() {
                     b._root.entries[1][1],
                 ];
                 return (
-                    pathA.localeCompare(pathB) ||
+                    `${pathA}/`.localeCompare(`${pathB}/`) ||
                     order[methodA].localeCompare(order[methodB])
                 );
             },
