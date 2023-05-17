@@ -13,6 +13,6 @@ export class FileSqlRepository
         @InjectModel(FileModel)
         private readonly fileModel: ModelCtor<FileModel>,
     ) {
-        super(fileModel, {});
+        super(fileModel);
     }
 }

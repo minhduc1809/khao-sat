@@ -15,6 +15,7 @@ import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
+import { PopulationDto } from "@common/dto/population.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 
 export type CreateDocument<E extends BaseEntity> = Partial<E>;
@@ -22,6 +23,21 @@ export type UpdateDocument<E extends BaseEntity> = Partial<CreateDocument<E>>;
 
 export type QueryCondition<E extends BaseEntity> = {
     [P in keyof E]?: boolean | number | bigint | string | Date | object;
+};
+
+type BasePopulateKey =
+    | "getById"
+    | "getOne"
+    | "getMany"
+    | "getPage"
+    | "getBatch";
+
+type BasePopulateOption = {
+    [key in BasePopulateKey]?: PopulationDto[];
+};
+
+export type BaseRepositoryOption = {
+    populate?: BasePopulateOption;
 };
 
 export interface BaseRepository<E extends BaseEntity> {

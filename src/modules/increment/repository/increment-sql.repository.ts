@@ -14,7 +14,7 @@ export class IncrementSqlRepository
         @InjectModel(IncrementModel)
         private readonly incrementModel: ModelCtor<IncrementModel>,
     ) {
-        super(incrementModel, {});
+        super(incrementModel);
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars

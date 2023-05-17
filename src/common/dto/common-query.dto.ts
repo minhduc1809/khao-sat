@@ -1,6 +1,7 @@
 import { Type } from "class-transformer";
 import { IsNumber, IsOptional, ValidateNested } from "class-validator";
 import { FilterItemDto } from "./filter-item.dto";
+import { PopulationDto } from "./population.dto";
 
 export class CommonQueryDto {
     @IsOptional()
@@ -25,4 +26,9 @@ export class CommonQueryDto {
     @IsOptional()
     @IsNumber()
     skip?: number;
+
+    @ValidateNested({ each: true })
+    @Type(() => PopulationDto)
+    @IsOptional()
+    population?: PopulationDto[];
 }

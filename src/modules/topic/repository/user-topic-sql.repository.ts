@@ -14,7 +14,7 @@ export class UserTopicSqlRepository
         @InjectModel(UserTopicModel)
         private readonly topicModel: ModelCtor<UserTopicModel>,
     ) {
-        super(topicModel, {});
+        super(topicModel);
     }
     bulkUserSubscribeTopic(
         batch: (Pick<UserTopic, "user"> & TopicSubscription)[],

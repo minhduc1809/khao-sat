@@ -30,7 +30,7 @@ export abstract class SqlRepository<E extends BaseEntity>
 {
     constructor(
         private readonly model: ModelCtor<Model<E>>,
-        private readonly option: BaseRepositoryOption,
+        private readonly option: BaseRepositoryOption = {},
     ) {}
 
     async create(document: CreateDocument<E>): Promise<E> {
