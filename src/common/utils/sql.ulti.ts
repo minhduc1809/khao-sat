@@ -4,22 +4,18 @@ import { ExportDefinitionQueryDto } from "@common/dto/entity-definition/export-d
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { QueryCondition } from "@module/repository/common/base-repository.interface";
-import {
-    FindAttributeOptions,
-    FindOptions,
-    Includeable,
-    Op,
-    Order,
-    WhereOptions,
-} from "sequelize";
+import { FindOptions, Includeable, Op, Order, WhereOptions } from "sequelize";
 import { StringUtil } from "./string.util";
 
 class SqlUtilLoader {
-    getAttributes(select: CommonQueryDto["select"]): FindAttributeOptions {
+    getAttributes(select: CommonQueryDto["select"]): {
+        exclude: string[];
+        include?: string[];
+    } {
         select = select || {};
         const include = Object.entries(select).filter((item) => item[1] === 1);
         const exclude = Object.entries(select).filter((item) => item[1] === 0);
-        const res: FindAttributeOptions = {
+        const res: { exclude: string[]; include?: string[] } = {
             exclude: exclude.map((item) => item[0]),
         };
         if (include.length > 0) {
@@ -45,7 +41,7 @@ class SqlUtilLoader {
             return population.map((p) => {
                 const include = {
                     association: p.path,
-                    attributes: this.getAttributes(p.fields),
+                    attributes: this.getAttributes(p.fields).include,
                     include: this.getIncludeable(p.population),
                 };
                 if (!include.include) {
