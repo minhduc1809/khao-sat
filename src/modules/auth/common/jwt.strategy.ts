@@ -19,17 +19,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         });
     }
 
-<<<<<<< HEAD
     validate(payload: AccessSsoJwtPayload): RequestAuthData {
         // return new RequestAuthData(payload, () => {
         //     return this.userService.getById(null, payload.sub.user);
         // });
         throw new NotImplementedException(payload);
-=======
-    validate(payload: AccessJwtPayload): RequestAuthData {
-        return new RequestAuthData(payload, () => {
-            return this.userService.internalGetById(payload.sub.user);
-        });
->>>>>>> sequelize
     }
 }
