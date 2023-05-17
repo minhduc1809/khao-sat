@@ -27,7 +27,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 {
     constructor(
         private readonly model: Model<E>,
-        private readonly option: BaseRepositoryOption,
+        private readonly option: BaseRepositoryOption = {},
     ) {}
 
     create(document: E): Promise<E> {
