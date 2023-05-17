@@ -56,6 +56,10 @@ export class UserService
         }
     }
 
+    async internalGetById(id: string) {
+        return this.userRepository.getById(id);
+    }
+
     async getMe(payload: AccessJwtPayload) {
         return this.userRepository.getById(payload.sub.user, {
             select: { password: 0 },
