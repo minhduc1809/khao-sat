@@ -13,6 +13,6 @@ export class OneSignalUserSqlRepository
         @InjectModel(OneSignalUserModel)
         private readonly oneSignalUserModel: ModelCtor<OneSignalUserModel>,
     ) {
-        super(oneSignalUserModel, null, null, null, null);
+        super(oneSignalUserModel);
     }
 }

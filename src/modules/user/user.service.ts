@@ -53,6 +53,10 @@ export class UserService
         }
     }
 
+    async internalGetById(id: string) {
+        return this.userRepository.getById(id);
+    }
+
     async getMe(authData: RequestAuthData) {
         const user = await authData.getUser();
         return user;

@@ -13,6 +13,6 @@ export class TopicSqlRepository
         @InjectModel(TopicModel)
         private readonly topicModel: ModelCtor<TopicModel>,
     ) {
-        super(topicModel, null, null, null, null);
+        super(topicModel);
     }
 }

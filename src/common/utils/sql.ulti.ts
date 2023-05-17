@@ -40,6 +40,22 @@ class SqlUtilLoader {
         return res;
     }
 
+    getIncludeable(population: CommonQueryDto["population"]): Includeable[] {
+        if (population) {
+            return population.map((p) => {
+                const include = {
+                    association: p.path,
+                    attributes: this.getAttributes(p.fields),
+                    include: this.getIncludeable(p.population),
+                };
+                if (!include.include) {
+                    delete include.include;
+                }
+                return include;
+            });
+        }
+    }
+
     getCondition<E extends BaseEntity>(
         condition: QueryCondition<E>,
         filters: CommonQueryDto["filters"],
