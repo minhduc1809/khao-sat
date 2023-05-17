@@ -3,14 +3,23 @@ import { CommonQueryDto } from "../dto/common-query.dto";
 export type UpdateManyResult = { n?: number; affected: number };
 export type DeleteManyResult = { n?: number; deleted: number };
 
-export type GetByIdQuery = Pick<CommonQueryDto, "select">;
-export type GetOneQuery = Pick<CommonQueryDto, "select" | "sort">;
-export type GetManyQuery = Pick<CommonQueryDto, "select" | "sort">;
+export type GetByIdQuery = Pick<CommonQueryDto, "select" | "population">;
+export type GetOneQuery = Pick<
+    CommonQueryDto,
+    "select" | "sort" | "population"
+>;
+export type GetManyQuery = Pick<
+    CommonQueryDto,
+    "select" | "sort" | "population"
+>;
 export type GetPageQuery = Pick<
     CommonQueryDto,
-    "select" | "sort" | "page" | "limit" | "skip"
+    "select" | "sort" | "page" | "limit" | "skip" | "population"
 >;
-export type GetBatchQuery = Pick<CommonQueryDto, "select" | "limit">;
+export type GetBatchQuery = Pick<
+    CommonQueryDto,
+    "select" | "limit" | "population"
+>;
 
 type UpdateQuery = { upsert?: boolean; new?: true };
 export type UpdateByIdQuery = UpdateQuery;

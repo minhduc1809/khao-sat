@@ -14,24 +14,20 @@ import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { MongoUtil } from "@common/utils/mongo.util";
 import { ObjectUtil } from "@common/utils/object.util";
-import { BaseRepository } from "@module/repository/common/base-repository.interface";
-import { FilterQuery, Model, PopulateOptions, UpdateQuery } from "mongoose";
+import {
+    BaseRepository,
+    BaseRepositoryOption,
+} from "@module/repository/common/base-repository.interface";
+import { FilterQuery, Model, UpdateQuery } from "mongoose";
 
-type MongoPopulate = PopulateOptions | (PopulateOptions | string)[];
-type MongoPopulateOptions = {
-    getById?: MongoPopulate;
-    getOne?: MongoPopulate;
-    getMany?: MongoPopulate;
-    getPage?: MongoPopulate;
-    getBatch?: MongoPopulate;
-};
 export abstract class MongoRepository<E extends BaseEntity>
     implements BaseRepository<E>
 {
     constructor(
         private readonly model: Model<E>,
-        private readonly populateOption: MongoPopulateOptions = {},
+        private readonly option: BaseRepositoryOption,
     ) {}
 
     create(document: E): Promise<E> {
@@ -50,7 +46,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
             .findById(id)
-            .populate<any>(this.populateOption.getById)
+            .populate<any>(
+                MongoUtil.getPopulate(
+                    query?.population || this.option.populate?.getById,
+                ),
+            )
             .setOptions(mongooseOptions)
             .exec();
     }
@@ -59,7 +59,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
             .findOne(conditions)
-            .populate<any>(this.populateOption.getOne)
+            .populate<any>(
+                MongoUtil.getPopulate(
+                    query?.population || this.option.populate?.getOne,
+                ),
+            )
             .setOptions(mongooseOptions)
             .exec();
     }
@@ -68,7 +72,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
             .find(conditions)
-            .populate<any>(this.populateOption.getMany)
+            .populate<any>(
+                MongoUtil.getPopulate(
+                    query?.population || this.option.populate?.getMany,
+                ),
+            )
             .setOptions(mongooseOptions)
             .exec();
     }
@@ -82,7 +90,11 @@ export abstract class MongoRepository<E extends BaseEntity>
             this.count(conditions),
             this.model
                 .find(conditions)
-                .populate<any>(this.populateOption.getPage)
+                .populate<any>(
+                    MongoUtil.getPopulate(
+                        query?.population || this.option.populate?.getPage,
+                    ),
+                )
                 .setOptions(mongooseOptions),
         ]);
         return PageableDto.create(query, total, result);
@@ -99,7 +111,11 @@ export abstract class MongoRepository<E extends BaseEntity>
             }
             const res = await this.model
                 .find(conditions)
-                .populate(this.populateOption.getBatch)
+                .populate(
+                    MongoUtil.getPopulate(
+                        query?.population || this.option.populate?.getBatch,
+                    ),
+                )
                 .setOptions(query);
             if (res.length > 0) {
                 yield res;
