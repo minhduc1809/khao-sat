@@ -4,7 +4,7 @@ import { OneSignalClient } from "@module/one-signal/provider/one-signal-client.p
 import { OneSignalProcessor } from "@module/one-signal/provider/one-signal.process";
 import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
-import { UserTopicSqlRepository } from "@module/topic/repository/user-topic.repository";
+import { UserTopicSqlRepository } from "@module/topic/repository/user-topic-sql.repository";
 import { BullModule } from "@nestjs/bull";
 import { Module } from "@nestjs/common";
 import { OneSignalController } from "./one-signal.controller";

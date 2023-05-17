@@ -13,6 +13,6 @@ export class NotificationSqlRepository
         @InjectModel(NotificationModel)
         private readonly notificationModel: ModelCtor<NotificationModel>,
     ) {
-        super(notificationModel, null, null, null, null);
+        super(notificationModel, {});
     }
 }

@@ -16,16 +16,11 @@ import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SqlUtil } from "@common/utils/sql.ulti";
-import {
-    BaseError,
-    DatabaseError,
-    Includeable,
-    Op,
-    ValidationError,
-} from "sequelize";
+import { BaseError, DatabaseError, Op, ValidationError } from "sequelize";
 import { Model, ModelCtor } from "sequelize-typescript";
 import {
     BaseRepository,
+    BaseRepositoryOption,
     CreateDocument,
     QueryCondition,
 } from "../common/base-repository.interface";
@@ -35,10 +30,7 @@ export abstract class SqlRepository<E extends BaseEntity>
 {
     constructor(
         private readonly model: ModelCtor<Model<E>>,
-        protected getIdInclude: Includeable | Includeable[],
-        protected getOneInclude: Includeable | Includeable[],
-        protected getManyInclude: Includeable | Includeable[],
-        protected getPageInclude: Includeable | Includeable[],
+        private readonly option: BaseRepositoryOption,
     ) {}
 
     async create(document: CreateDocument<E>): Promise<E> {
@@ -55,7 +47,9 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.findOne({
             where: { _id: id as any },
             attributes: SqlUtil.getAttributes(query?.select),
-            include: this.getIdInclude,
+            include: SqlUtil.getIncludeable(
+                query?.population || this.option?.populate?.getById,
+            ),
         });
         return res as any;
     }
@@ -67,7 +61,9 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.findOne({
             where: conditions as any,
             attributes: SqlUtil.getAttributes(query?.select),
-            include: this.getOneInclude,
+            include: SqlUtil.getIncludeable(
+                query?.population || this.option?.populate?.getOne,
+            ),
         });
         return res as any;
     }
@@ -79,7 +75,9 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.findAll({
             where: SqlUtil.getCondition(conditions, query?.filters),
             attributes: SqlUtil.getAttributes(query?.select),
-            include: this.getManyInclude,
+            include: SqlUtil.getIncludeable(
+                query?.population || this.option?.populate?.getMany,
+            ),
             order: SqlUtil.getOrder(query?.sort),
         });
         return res as any[];
@@ -96,7 +94,9 @@ export abstract class SqlRepository<E extends BaseEntity>
                 offset: query?.skip,
                 limit: query?.limit,
                 order: SqlUtil.getOrder(query?.sort),
-                include: this.getPageInclude,
+                include: SqlUtil.getIncludeable(
+                    query?.population || this.option?.populate?.getPage,
+                ),
             }),
             await this.model.count({
                 where: SqlUtil.getCondition(conditions, query?.filters),
@@ -118,6 +118,9 @@ export abstract class SqlRepository<E extends BaseEntity>
                 where: conditions,
                 attributes: SqlUtil.getAttributes(query?.select),
                 limit: query?.limit,
+                include: SqlUtil.getIncludeable(
+                    query?.population || this.option?.populate?.getBatch,
+                ),
             });
             if (res.length > 0) {
                 yield res as any[];

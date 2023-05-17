@@ -54,11 +54,20 @@ export class SequelizeService implements OnApplicationBootstrap {
             }
             await Promise.all(
                 duplicatedIndexList.map(async (index) => {
-                    await query.removeConstraint(tableName, index);
-                    Logger.verbose(
-                        `Removed duplicated Index: ${tableName} - ${index}`,
-                        SequelizeService.name,
-                    );
+                    await query
+                        .removeConstraint(tableName, index)
+                        .then(() => {
+                            Logger.verbose(
+                                `Removed duplicated Index: ${tableName} - ${index}`,
+                                SequelizeService.name,
+                            );
+                        })
+                        .catch((err) => {
+                            Logger.verbose(
+                                `Error removed duplicated Index ${tableName} - ${index}: ${err.message}`,
+                                SequelizeService.name,
+                            );
+                        });
                 }),
             );
         }

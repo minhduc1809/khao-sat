@@ -13,6 +13,6 @@ export class SettingSqlRepository
         @InjectModel(SettingModel)
         private readonly settingModel: ModelCtor<SettingModel>,
     ) {
-        super(settingModel, null, null, null, null);
+        super(settingModel, {});
     }
 }

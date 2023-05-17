@@ -13,7 +13,7 @@ export class UserSqlRepository
         @InjectModel(UserModel)
         private readonly userModel: ModelCtor<UserModel>,
     ) {
-        super(userModel, null, null, null, null);
+        super(userModel, {});
     }
     async getMe(user: User): Promise<User> {
         const res = await this.userModel.findOne({
