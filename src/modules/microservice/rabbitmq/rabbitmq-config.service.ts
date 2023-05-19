@@ -3,6 +3,7 @@ import { ModuleConfigFactory } from "@golevelup/nestjs-modules";
 import { RabbitMQConfig } from "@golevelup/nestjs-rabbitmq";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { RabbitMQExchange } from "./constant";
 
 @Injectable()
 export class RabbitMQConfigService
@@ -20,7 +21,9 @@ export class RabbitMQConfigService
                     default: true,
                 },
             },
-            exchanges: [{ type: "fanout", name: "default-fanout" }],
+            exchanges: [
+                { type: "fanout", name: RabbitMQExchange.DEFAULT_FANOUT },
+            ],
         };
     }
 }
