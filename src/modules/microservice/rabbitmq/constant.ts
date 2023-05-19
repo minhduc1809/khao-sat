@@ -1,4 +1,4 @@
 export enum RabbitMQQueue {
-    GLOBAL = "Global",
+    GLOBAL = "GLOBAL",
     IAM = "IAM",
 }
