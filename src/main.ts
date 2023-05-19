@@ -2,13 +2,14 @@ import { Configuration } from "@config/configuration";
 import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
-import { MicroserviceOptions, Transport } from "@nestjs/microservices";
+import { GrpcOptions, Transport } from "@nestjs/microservices";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { json, urlencoded } from "body-parser";
-import { AsyncApiDocumentBuilder, AsyncApiModule } from "nestjs-asyncapi";
 import { I18nMiddleware } from "nestjs-i18n";
 import "reflect-metadata";
 import { AppModule } from "./app.module";
+import path from "path";
+import { PROTO_PATH } from "@module/microservice/grpc/common/constant";
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
@@ -18,10 +19,12 @@ async function bootstrap() {
     const {
         port,
         documentPath,
-        microserviceDocumentPath,
         address: serverAddress,
-        microservicePort,
     } = configService.get("server", {
+        infer: true,
+    });
+
+    const { gRPC } = configService.get("microservice", {
         infer: true,
     });
 
@@ -77,20 +80,6 @@ async function bootstrap() {
             ],
         },
     });
-    const asyncApiOptions = new AsyncApiDocumentBuilder()
-        .setVersion("0.0.1")
-        .setDefaultContentType("application/json")
-        .addServer("Local", {
-            url: `ws://localhost:${microservicePort}`,
-            protocol: "socket.io",
-        })
-        .build();
-
-    const asyncapiDocument = AsyncApiModule.createDocument(
-        app,
-        asyncApiOptions,
-    );
-    await AsyncApiModule.setup(microserviceDocumentPath, app, asyncapiDocument);
 
     app.enableCors();
     app.useGlobalPipes(
@@ -102,12 +91,20 @@ async function bootstrap() {
     app.use(json({ limit: "50mb" }));
     app.use(urlencoded({ limit: "50mb", extended: true }));
 
-    app.connectMicroservice<MicroserviceOptions>({
-        transport: Transport.TCP,
+    app.connectMicroservice<GrpcOptions>({
+        transport: Transport.GRPC,
         options: {
-            port: microservicePort,
+            package: gRPC.packages,
+            protoPath: PROTO_PATH,
+            url: gRPC.url,
+            loader: {
+                includeDirs: [
+                    path.join(__dirname, "../node_modules/google-proto-files"),
+                ],
+            },
         },
     });
+
     await app.startAllMicroservices();
     await app.listen(port);
 }
