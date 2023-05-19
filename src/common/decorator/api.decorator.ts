@@ -131,7 +131,10 @@ export const ApiBoolResponse = (status: HttpStatus = HttpStatus.OK) => {
 };
 
 export const ApiCondition = () =>
-    ApiQuery({ name: "condition", type: String, required: false });
+    applyDecorators(
+        ApiQuery({ name: "condition", type: String, required: false }),
+        ApiQuery({ name: "filters[]", type: Array, required: false }),
+    );
 
 export const ApiGet = (
     props: { mode: "default" | "page" | "many" } = { mode: "default" },
