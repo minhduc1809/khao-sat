@@ -122,7 +122,3 @@ export const exportFileHelper = (
     }
     res.end(buffer);
 };
-
-export enum RabbitMQQueue {
-    MICROSERVICE_MESSAGE_BROKER = "MicroserviceMessageBroker",
-}
