@@ -3,8 +3,18 @@ import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ExportDefinitionQueryDto } from "@common/dto/entity-definition/export-definition-query.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { QueryCondition } from "@module/repository/common/base-repository.interface";
-import { FindOptions, Includeable, Op, Order, WhereOptions } from "sequelize";
+import {
+    BaseCommandOption,
+    QueryCondition,
+} from "@module/repository/common/base-repository.interface";
+import {
+    FindOptions,
+    Includeable,
+    Op,
+    Order,
+    Transaction,
+    WhereOptions,
+} from "sequelize";
 import { StringUtil } from "./string.util";
 
 class SqlUtilLoader {
@@ -142,7 +152,7 @@ class SqlUtilLoader {
     getExportQuery<E extends BaseEntity>(
         condition: any,
         query: CommonQueryDto,
-        exportQuery: ExportQueryDto,
+        exportQuery: ExportQueryDto & BaseCommandOption<Transaction>,
     ): FindOptions<E> {
         let finalQuery: FindOptions = {};
         if (exportQuery.ids) {
@@ -167,6 +177,7 @@ class SqlUtilLoader {
         finalQuery.include = exportQuery.definitions
             .map((def) => this.convertInclude(def))
             .filter(Boolean);
+        finalQuery.transaction = exportQuery?.transaction;
         return finalQuery;
     }
 }
