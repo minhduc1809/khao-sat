@@ -1,6 +1,6 @@
 import { Inject, Provider, Type } from "@nestjs/common";
 
-const RepositoryProviderName = (name: string) => `${name}Repository`;
+const RepositoryProviderName = (name: string) => `${name}BaseRepository`;
 export const RepositoryProvider = (
     name: string,
     repository: Type<any>,

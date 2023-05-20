@@ -3,7 +3,9 @@ import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { Configuration } from "@config/configuration";
 import { BaseService } from "@config/service/base.service";
 import { Entity } from "@module/repository";
+import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 import { InjectRepository } from "@module/repository/common/repository";
+import { InjectTransaction } from "@module/repository/common/transaction";
 import { SettingKey } from "@module/setting/common/constant";
 import { SettingService } from "@module/setting/setting.service";
 import { CreateUserDto } from "@module/user/dto/create-user.dto";
@@ -23,6 +25,8 @@ export class UserService
         private readonly userRepository: UserRepository,
         private readonly settingService: SettingService,
         private readonly configService: ConfigService<Configuration>,
+        @InjectTransaction()
+        private readonly transaction: BaseTransaction,
     ) {
         super(userRepository, { notFoundCode: "error-user-not-found" });
     }
@@ -64,7 +68,17 @@ export class UserService
 
     async create(user: User, dto: CreateUserDto): Promise<User> {
         // dto.password = await createUserPassword(dto.password);
-        return this.userRepository.create(dto);
+        const t = await this.transaction.startTransaction();
+        try {
+            const res = await this.userRepository.create(dto, {
+                transaction: t,
+            });
+            await this.transaction.commitTransaction(t);
+            return res;
+        } catch (err) {
+            await this.transaction.abortTransaction(t);
+            throw err;
+        }
     }
 
     // async changePasswordMe(user: User, dto: ChangePasswordDto) {

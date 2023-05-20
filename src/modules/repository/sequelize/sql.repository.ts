@@ -16,9 +16,17 @@ import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SqlUtil } from "@common/utils/sql.ulti";
-import { BaseError, DatabaseError, Op, ValidationError } from "sequelize";
+import {
+    BaseError,
+    DatabaseError,
+    Op,
+    Transaction,
+    ValidationError,
+} from "sequelize";
 import { Model, ModelCtor } from "sequelize-typescript";
 import {
+    BaseCommandOption,
+    BaseQueryOption,
     BaseRepository,
     BaseRepositoryOption,
     CreateDocument,
@@ -26,37 +34,51 @@ import {
 } from "../common/base-repository.interface";
 
 export abstract class SqlRepository<E extends BaseEntity>
-    implements BaseRepository<E>
+    implements BaseRepository<E, Transaction>
 {
     constructor(
         private readonly model: ModelCtor<Model<E>>,
         private readonly option: BaseRepositoryOption = {},
     ) {}
 
-    async create(document: CreateDocument<E>): Promise<E> {
-        const res = await this.model.create(document as any);
+    async create(
+        document: CreateDocument<E>,
+        options?: BaseCommandOption<Transaction>,
+    ): Promise<E> {
+        const res = await this.model.create(document as any, {
+            transaction: options?.transaction,
+        });
         return res as any;
     }
 
-    async insertMany(documents: CreateDocument<E>[]): Promise<E[]> {
-        const res = await this.model.bulkCreate(documents as any[]);
-        return res as any[];
+    async insertMany(
+        documents: Partial<E>[],
+        options?: BaseCommandOption<Transaction>,
+    ): Promise<{ n: number }> {
+        const res = await this.model.bulkCreate(documents as any[], {
+            transaction: options?.transaction,
+        });
+        return { n: res.length };
     }
 
-    async getById(id: string, query?: GetByIdQuery): Promise<E> {
+    async getById(
+        id: string,
+        query?: GetByIdQuery & BaseQueryOption<Transaction>,
+    ): Promise<E> {
         const res = await this.model.findOne({
             where: { _id: id as any },
             attributes: SqlUtil.getAttributes(query?.select),
             include: SqlUtil.getIncludeable(
                 query?.population || this.option?.populate?.getById,
             ),
+            transaction: query?.transaction,
         });
         return res as any;
     }
 
     async getOne(
         conditions: QueryCondition<E>,
-        query?: GetOneQuery,
+        query?: GetOneQuery & BaseQueryOption<Transaction>,
     ): Promise<E> {
         const res = await this.model.findOne({
             where: conditions as any,
@@ -64,13 +86,14 @@ export abstract class SqlRepository<E extends BaseEntity>
             include: SqlUtil.getIncludeable(
                 query?.population || this.option?.populate?.getOne,
             ),
+            transaction: query?.transaction,
         });
         return res as any;
     }
 
     async getMany(
         conditions: QueryCondition<E>,
-        query?: GetManyQuery,
+        query?: GetManyQuery & BaseQueryOption<Transaction>,
     ): Promise<E[]> {
         const res = await this.model.findAll({
             where: SqlUtil.getCondition(conditions, query?.filters),
@@ -79,13 +102,14 @@ export abstract class SqlRepository<E extends BaseEntity>
                 query?.population || this.option?.populate?.getMany,
             ),
             order: SqlUtil.getOrder(query?.sort),
+            transaction: query?.transaction,
         });
         return res as any[];
     }
 
     async getPage(
         conditions: QueryCondition<E>,
-        query?: GetPageQuery,
+        query?: GetPageQuery & BaseQueryOption<Transaction>,
     ): Promise<PageableDto<E>> {
         const [rows, count] = await Promise.all([
             await this.model.findAll({
@@ -107,7 +131,7 @@ export abstract class SqlRepository<E extends BaseEntity>
 
     async *getBatch(
         conditions: any,
-        query?: GetBatchQuery,
+        query?: GetBatchQuery & BaseQueryOption<Transaction>,
     ): AsyncGenerator<E[], E[], string> {
         let previousId: string;
         while (true) {
@@ -121,6 +145,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                 include: SqlUtil.getIncludeable(
                     query?.population || this.option?.populate?.getBatch,
                 ),
+                transaction: query?.transaction,
             });
             if (res.length > 0) {
                 yield res as any[];
@@ -133,11 +158,19 @@ export abstract class SqlRepository<E extends BaseEntity>
     async updateById(
         id: string,
         update: Partial<CreateDocument<E>>,
-        query?: { upsert?: boolean; new?: true },
+        query?: {
+            upsert?: boolean;
+            new?: true;
+        } & BaseCommandOption<Transaction>,
     ): Promise<E> {
-        const doc = await this.model.findOne({ where: { _id: id as any } });
+        const doc = await this.model.findOne({
+            where: { _id: id as any },
+            transaction: query?.transaction,
+        });
         if (doc) {
-            const res = await doc.update(update);
+            const res = await doc.update(update, {
+                transaction: query?.transaction,
+            });
             if (query?.new === true) {
                 return res as any;
             } else {
@@ -146,7 +179,9 @@ export abstract class SqlRepository<E extends BaseEntity>
         } else {
             if (query?.upsert === true) {
                 update._id = id;
-                const res = await this.create(update);
+                const res = await this.create(update, {
+                    transaction: query?.transaction,
+                });
                 if (query?.new === true) {
                     return res;
                 }
@@ -157,14 +192,17 @@ export abstract class SqlRepository<E extends BaseEntity>
     async updateOne(
         conditions: QueryCondition<E>,
         update: Partial<CreateDocument<E>>,
-        query?: UpdateOneQuery,
+        query?: UpdateOneQuery & BaseCommandOption<Transaction>,
     ): Promise<E> {
         const doc = await this.model.findOne({
             where: conditions as any,
             order: SqlUtil.getOrder(query?.sort),
+            transaction: query?.transaction,
         });
         if (doc) {
-            const res = await doc.update(update);
+            const res = await doc.update(update, {
+                transaction: query?.transaction,
+            });
             if (query?.new === true) {
                 return res as any;
             } else {
@@ -173,7 +211,9 @@ export abstract class SqlRepository<E extends BaseEntity>
         } else {
             if (query?.upsert === true) {
                 const createDoc = Object.assign({}, conditions, update);
-                const res = await this.create(createDoc);
+                const res = await this.create(createDoc, {
+                    transaction: query?.transaction,
+                });
                 if (query?.new === true) {
                     return res;
                 }
@@ -186,16 +226,23 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         update: any,
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        query?: UpdateManyQuery,
+        query?: UpdateManyQuery & BaseCommandOption<Transaction>,
     ): Promise<UpdateManyResult> {
         const res = await this.model.update(update, {
             where: conditions as any,
+            transaction: query?.transaction,
         });
         return { n: res.length, affected: res.length };
     }
 
-    async deleteById(id: string): Promise<E> {
-        const res = await this.model.findOne({ where: { _id: id as any } });
+    async deleteById(
+        id: string,
+        options?: BaseCommandOption<Transaction>,
+    ): Promise<E> {
+        const res = await this.model.findOne({
+            where: { _id: id as any },
+            transaction: options?.transaction,
+        });
         if (res) {
             await res.destroy();
             return res as any;
@@ -205,22 +252,27 @@ export abstract class SqlRepository<E extends BaseEntity>
 
     async deleteOne(
         conditions: QueryCondition<E>,
-        query?: DeleteOneQuery,
+        query?: DeleteOneQuery & BaseCommandOption<Transaction>,
     ): Promise<E> {
         const res = await this.model.findOne({
             where: conditions as any,
             order: SqlUtil.getOrder(query?.sort),
+            transaction: query?.transaction,
         });
         if (res) {
-            await res.destroy();
+            await res.destroy({ transaction: query?.transaction });
             return res as any;
         }
         return null;
     }
 
-    async deleteMany(conditions: QueryCondition<E>): Promise<DeleteManyResult> {
+    async deleteMany(
+        conditions: QueryCondition<E>,
+        options?: BaseCommandOption<Transaction>,
+    ): Promise<DeleteManyResult> {
         const res = await this.model.destroy({
             where: conditions as any,
+            transaction: options?.transaction,
         });
         return {
             n: res,
@@ -228,36 +280,47 @@ export abstract class SqlRepository<E extends BaseEntity>
         };
     }
 
-    async exists(conditions?: QueryCondition<E>): Promise<boolean> {
+    async exists(
+        conditions?: QueryCondition<E>,
+        options?: BaseQueryOption<Transaction>,
+    ): Promise<boolean> {
         const res = await this.model.findOne({
             where: conditions as any,
             attributes: { include: ["_id"] },
+            transaction: options?.transaction,
         });
         return !!res;
     }
 
-    count(conditions?: QueryCondition<E>): Promise<number> {
-        return this.model.count({ where: conditions as any });
+    count(
+        conditions?: QueryCondition<E>,
+        options?: BaseQueryOption<Transaction>,
+    ): Promise<number> {
+        return this.model.count({
+            where: conditions as any,
+            transaction: options?.transaction,
+        });
     }
 
     async getExport(
         conditions: QueryCondition<E>,
         query: CommonQueryDto,
-        exportQuery: ExportQueryDto,
+        exportQuery: ExportQueryDto & BaseQueryOption<Transaction>,
     ): Promise<E[]> {
         const finalQuery = SqlUtil.getExportQuery(
             conditions,
             query,
             exportQuery,
         );
-        // console.log("???", JSON.stringify(finalQuery, null, 2));
         const res = await this.model.findAll(finalQuery);
         return res.map((doc) => doc.toJSON());
     }
 
     async insertImport(
         data: E[],
-        options: { dryRun: boolean } = { dryRun: false },
+        options: { dryRun: boolean } & BaseCommandOption<Transaction> = {
+            dryRun: false,
+        },
     ): Promise<{ [index: number]: ImportValidateRowDto["dataError"] }> {
         const transaction = await this.model.sequelize.transaction();
         const res: { [index: number]: ImportValidateRowDto["dataError"] } = {};
