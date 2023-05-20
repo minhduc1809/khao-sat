@@ -17,32 +17,52 @@ import { BaseEntity } from "@common/interface/base-entity.interface";
 import { MongoUtil } from "@common/utils/mongo.util";
 import { ObjectUtil } from "@common/utils/object.util";
 import {
+    BaseCommandOption,
+    BaseQueryOption,
     BaseRepository,
     BaseRepositoryOption,
+    CreateDocument,
 } from "@module/repository/common/base-repository.interface";
+import { ClientSession } from "mongodb";
 import { FilterQuery, Model, UpdateQuery } from "mongoose";
 
 export abstract class MongoRepository<E extends BaseEntity>
-    implements BaseRepository<E>
+    implements BaseRepository<E, ClientSession>
 {
     constructor(
         private readonly model: Model<E>,
         private readonly option: BaseRepositoryOption = {},
     ) {}
-
-    create(document: E): Promise<E> {
-        return this.model.create(document);
+    async create(
+        document: CreateDocument<E>,
+        options?: BaseCommandOption<ClientSession>,
+    ): Promise<E> {
+        if (!options?.transaction) {
+            return this.model.create(document);
+        } else {
+            const res = await this.model.create([document], {
+                session: options.transaction,
+            });
+            return res[0];
+        }
     }
 
-    async insertMany(documents: E[]): Promise<{ n: number }> {
+    async insertMany(
+        documents: E[],
+        options?: BaseCommandOption<ClientSession>,
+    ): Promise<{ n: number }> {
         const res = await this.model.insertMany(documents, {
             rawResult: true,
             ordered: true,
+            session: options?.transaction,
         });
         return { n: res.insertedCount };
     }
 
-    getById(id: string, query?: GetByIdQuery): Promise<E> {
+    getById(
+        id: string,
+        query?: GetByIdQuery & BaseQueryOption<ClientSession>,
+    ): Promise<E> {
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
             .findById(id)
@@ -51,11 +71,14 @@ export abstract class MongoRepository<E extends BaseEntity>
                     query?.population || this.option.populate?.getById,
                 ),
             )
-            .setOptions(mongooseOptions)
+            .setOptions({ ...mongooseOptions, session: query?.transaction })
             .exec();
     }
 
-    getOne(conditions: FilterQuery<E>, query?: GetOneQuery): Promise<E> {
+    getOne(
+        conditions: FilterQuery<E>,
+        query?: GetOneQuery & BaseQueryOption<ClientSession>,
+    ): Promise<E> {
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
             .findOne(conditions)
@@ -64,11 +87,14 @@ export abstract class MongoRepository<E extends BaseEntity>
                     query?.population || this.option.populate?.getOne,
                 ),
             )
-            .setOptions(mongooseOptions)
+            .setOptions({ ...mongooseOptions, session: query?.transaction })
             .exec();
     }
 
-    getMany(conditions: FilterQuery<E>, query?: GetManyQuery): Promise<E[]> {
+    getMany(
+        conditions: FilterQuery<E>,
+        query?: GetManyQuery & BaseQueryOption<ClientSession>,
+    ): Promise<E[]> {
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
             .find(conditions)
@@ -77,13 +103,13 @@ export abstract class MongoRepository<E extends BaseEntity>
                     query?.population || this.option.populate?.getMany,
                 ),
             )
-            .setOptions(mongooseOptions)
+            .setOptions({ ...mongooseOptions, session: query?.transaction })
             .exec();
     }
 
     async getPage(
         conditions: FilterQuery<E>,
-        query?: GetPageQuery,
+        query?: GetPageQuery & BaseQueryOption<ClientSession>,
     ): Promise<PageableDto<any>> {
         const mongooseOptions = this.getMongooseOption(query);
         const [total, result] = await Promise.all([
@@ -95,16 +121,20 @@ export abstract class MongoRepository<E extends BaseEntity>
                         query?.population || this.option.populate?.getPage,
                     ),
                 )
-                .setOptions(mongooseOptions),
+                .setOptions({
+                    ...mongooseOptions,
+                    session: query?.transaction,
+                }),
         ]);
         return PageableDto.create(query, total, result);
     }
 
     async *getBatch(
         conditions: any,
-        query?: GetBatchQuery,
+        query?: GetBatchQuery & BaseQueryOption<ClientSession>,
     ): AsyncGenerator<E[], undefined, undefined> {
         let previousId: string;
+        const mongooseOptions = this.getMongooseOption(query);
         while (true) {
             if (previousId) {
                 Object.assign(conditions, { _id: { $gt: previousId } });
@@ -116,7 +146,10 @@ export abstract class MongoRepository<E extends BaseEntity>
                         query?.population || this.option.populate?.getBatch,
                     ),
                 )
-                .setOptions(query);
+                .setOptions({
+                    ...mongooseOptions,
+                    session: query?.transaction,
+                });
             if (res.length > 0) {
                 yield res;
                 previousId = res[res.length - 1]._id;
@@ -129,53 +162,97 @@ export abstract class MongoRepository<E extends BaseEntity>
     updateById(
         id: string,
         update: UpdateQuery<E>,
-        query?: UpdateByIdQuery,
+        query?: UpdateByIdQuery & BaseCommandOption<ClientSession>,
     ): Promise<E> {
-        return this.model.findByIdAndUpdate(id, update, query).exec();
+        const { transaction, ...options } = query || {};
+        return this.model
+            .findByIdAndUpdate(id, update, { ...options, session: transaction })
+            .exec();
     }
 
     updateOne(
         conditions: FilterQuery<E>,
         update: UpdateQuery<E>,
-        query?: UpdateOneQuery,
+        query?: UpdateOneQuery & BaseCommandOption<ClientSession>,
     ): Promise<E> {
-        return this.model.findOneAndUpdate(conditions, update, query).exec();
+        const { transaction, ...options } = query || {};
+        return this.model
+            .findOneAndUpdate(conditions, update, {
+                ...options,
+                session: transaction,
+            })
+            .exec();
     }
 
     async updateMany(
         conditions: FilterQuery<E>,
         update: UpdateQuery<E>,
-        query?: UpdateManyQuery,
+        query?: UpdateManyQuery & BaseCommandOption<ClientSession>,
     ): Promise<{ n?: number; affected: number }> {
-        const res = await this.model.updateMany(conditions, update, query);
+        const { transaction, ...options } = query || {};
+        const res = await this.model.updateMany(conditions, update, {
+            ...options,
+            session: transaction,
+        });
         const affected = res.modifiedCount + res.upsertedCount;
         return { n: res.matchedCount, affected };
     }
 
-    deleteById(id: string): Promise<E> {
-        return this.model.findByIdAndDelete(id).exec();
+    deleteById(
+        id: string,
+        options?: BaseCommandOption<ClientSession>,
+    ): Promise<E> {
+        const { transaction } = options;
+        return this.model
+            .findByIdAndDelete(id, { session: transaction })
+            .exec();
     }
 
-    deleteOne(conditions: FilterQuery<E>, query?: DeleteOneQuery): Promise<E> {
-        return this.model.findOneAndDelete(conditions, query).exec();
+    deleteOne(
+        conditions: FilterQuery<E>,
+        query?: DeleteOneQuery & BaseCommandOption<ClientSession>,
+    ): Promise<E> {
+        const { transaction, ...options } = query || {};
+        return this.model
+            .findOneAndDelete(conditions, {
+                ...options,
+                session: transaction,
+            })
+            .exec();
     }
 
-    async deleteMany(conditions: FilterQuery<E>): Promise<{
+    async deleteMany(
+        conditions: FilterQuery<E>,
+        options?: BaseCommandOption<ClientSession>,
+    ): Promise<{
         n?: number;
         deleted: number;
     }> {
-        const res = await this.model.deleteMany(conditions);
+        const { transaction } = options;
+        const res = await this.model.deleteMany(conditions, {
+            session: transaction,
+        });
         return { deleted: res.deletedCount };
     }
 
-    async exists(conditions?: FilterQuery<E>): Promise<boolean> {
-        const res = await this.model.exists(conditions as any);
+    async exists(
+        conditions?: FilterQuery<E>,
+        options?: BaseQueryOption<ClientSession>,
+    ): Promise<boolean> {
+        const res = await this.model
+            .exists(conditions as any)
+            .session(options?.transaction);
         return Boolean(res?._id);
     }
 
-    count(conditions?: any): Promise<number> {
+    count(
+        conditions?: any,
+        options?: BaseQueryOption<ClientSession>,
+    ): Promise<number> {
         if (ObjectUtil.isEmptyObject(conditions) && !this.model.baseModelName) {
-            return this.model.estimatedDocumentCount().exec();
+            return this.model
+                .estimatedDocumentCount({ session: options?.transaction })
+                .exec();
         } else {
             return this.model.countDocuments(conditions as any).exec();
         }
@@ -196,7 +273,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     async getExport(
         condition: any,
         query: CommonQueryDto,
-        exportQuery: ExportQueryDto,
+        exportQuery: ExportQueryDto & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
         // TODO: Implement mongo get export
         return null;
@@ -204,7 +281,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     insertImport(
         data: E[],
-        options?: { dryRun: boolean },
+        options?: { dryRun: boolean } & BaseQueryOption<ClientSession>,
     ): Promise<{ [index: number]: string[] }> {
         // TODO: Implement mongo insert import
         return null;
