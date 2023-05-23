@@ -3,6 +3,7 @@ import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
+import { Type } from "@nestjs/common";
 
 export interface BaseController<E extends BaseEntity> {
     create(user: User, dto: unknown): Promise<E>;
@@ -28,6 +29,10 @@ export interface BaseControllerConfig {
     routes?: {
         [key in BaseRoute]?: BaseRouteConfig;
     };
+    import?: {
+        enable: boolean;
+        dto?: Type<any>;
+    };
 }
 
 export interface BaseRouteConfig {
@@ -41,4 +46,10 @@ export type BaseRoute =
     | "getPage"
     | "getById"
     | "updateById"
-    | "deleteById";
+    | "deleteById"
+    | "importDefinition"
+    | "importXlsxTemplate"
+    | "importValidate"
+    | "importInsert"
+    | "exportDefinition"
+    | "exportXlsx";

@@ -7,7 +7,7 @@ import {
     BaseRoute,
 } from "@config/controller/base-controller.interface";
 import { SystemRole } from "@module/user/common/constant";
-import { applyDecorators, Delete, Get, Patch, Post, Put } from "@nestjs/common";
+import { Delete, Get, Patch, Post, Put, applyDecorators } from "@nestjs/common";
 
 export const BaseControllerSetup = (config: BaseControllerConfig) => {
     const decorators: ClassDecorator[] = [];
@@ -24,74 +24,79 @@ export const BaseControllerSetup = (config: BaseControllerConfig) => {
     return applyDecorators(...decorators);
 };
 
+const BaseRoutePath: { [key in BaseRoute]: string } = {
+    create: "",
+    getById: ":id",
+    getMany: "many",
+    getPage: "page",
+    updateById: ":id",
+    deleteById: ":id",
+    importDefinition: "import/definition",
+    importXlsxTemplate: "import/template/xlsx",
+    importValidate: "import/validate",
+    importInsert: "import/insert",
+    exportDefinition: "export/definition",
+    exportXlsx: "export/xlsx",
+};
+
 export const BaseRouteSetup = (
     route: BaseRoute,
     config: BaseControllerConfig,
     method: "get" | "post" | "put" | "patch" | "delete",
 ) => {
-    const decorators: MethodDecorator[] = [];
     const routeConfig = config?.routes?.[route] || {};
+
     const enable = routeConfig.enable ?? true;
-    if (enable) {
-        const authorization = config?.authorize ?? true;
-        if (authorization) {
-            const routeRoles = routeConfig.roles ||
-                config?.roles || [SystemRole.ADMIN];
-            if (routeRoles) {
-                decorators.push(AllowSystemRoles(...routeRoles));
-            }
-        }
+    if (!enable) {
+        return applyDecorators();
+    }
+    const importRoute: BaseRoute[] = [
+        "importDefinition",
+        "importXlsxTemplate",
+        "importValidate",
+        "importInsert",
+    ];
 
-        let path: string;
-        switch (route) {
-            case "create": {
-                path = "";
-                break;
-            }
-            case "getById":
-            case "updateById":
-            case "deleteById": {
-                path = ":id";
-                break;
-            }
-            case "getMany": {
-                path = "many";
-                break;
-            }
-            case "getPage": {
-                path = "page";
-                break;
-            }
-            default: {
-                path = "";
-                break;
-            }
-        }
+    const useImport = config.import?.enable || true;
+    if (importRoute.includes(route) && useImport !== true) {
+        return applyDecorators();
+    }
 
-        switch (method) {
-            case "get": {
-                decorators.push(Get(path));
-                break;
-            }
-            case "post": {
-                decorators.push(Post(path));
-                break;
-            }
-            case "put": {
-                decorators.push(Put(path));
-                break;
-            }
-            case "patch": {
-                decorators.push(Patch(path));
-                break;
-            }
-            case "delete": {
-                decorators.push(Delete(path));
-                break;
-            }
-            default: {
-                break;
-            }
+    const decorators: MethodDecorator[] = [];
+    const authorization = config?.authorize ?? true;
+    if (authorization) {
+        const routeRoles = routeConfig.roles ||
+            config?.roles || [SystemRole.ADMIN];
+        if (routeRoles) {
+            decorators.push(AllowSystemRoles(...routeRoles));
+        }
+    }
+
+    const path = BaseRoutePath[route] ?? "undefined";
+
+    switch (method) {
+        case "get": {
+            decorators.push(Get(path));
+            break;
+        }
+        case "post": {
+            decorators.push(Post(path));
+            break;
+        }
+        case "put": {
+            decorators.push(Put(path));
+            break;
+        }
+        case "patch": {
+            decorators.push(Patch(path));
+            break;
+        }
+        case "delete": {
+            decorators.push(Delete(path));
+            break;
+        }
+        default: {
+            break;
         }
     }
     return applyDecorators(...decorators);

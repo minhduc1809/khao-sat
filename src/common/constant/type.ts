@@ -1,26 +1,29 @@
+import { CommonQueryDto } from "../dto/common-query.dto";
+
 export type UpdateManyResult = { n?: number; affected: number };
 export type DeleteManyResult = { n?: number; deleted: number };
 
-export type CommonQuery = {
-    select?: { [field: string]: 0 | 1 };
-    sort?: { [field: string]: -1 | 1 };
-    page?: number;
-    limit?: number;
-    skip?: number;
-};
-
-export type GetByIdQuery = Pick<CommonQuery, "select">;
-export type GetOneQuery = Pick<CommonQuery, "select" | "sort">;
-export type GetManyQuery = Pick<CommonQuery, "select" | "sort">;
-export type GetPageQuery = Pick<
-    CommonQuery,
-    "select" | "sort" | "page" | "limit" | "skip"
+export type GetByIdQuery = Pick<CommonQueryDto, "select" | "population">;
+export type GetOneQuery = Pick<
+    CommonQueryDto,
+    "select" | "sort" | "population"
 >;
-export type GetBatchQuery = Pick<CommonQuery, "select" | "limit">;
+export type GetManyQuery = Pick<
+    CommonQueryDto,
+    "select" | "sort" | "population"
+>;
+export type GetPageQuery = Pick<
+    CommonQueryDto,
+    "select" | "sort" | "page" | "limit" | "skip" | "population"
+>;
+export type GetBatchQuery = Pick<
+    CommonQueryDto,
+    "select" | "limit" | "population"
+>;
 
 type UpdateQuery = { upsert?: boolean; new?: true };
 export type UpdateByIdQuery = UpdateQuery;
-export type UpdateOneQuery = Pick<CommonQuery, "sort"> & UpdateQuery;
-export type UpdateManyQuery = Pick<CommonQuery, "sort"> & UpdateQuery;
+export type UpdateOneQuery = Pick<CommonQueryDto, "sort"> & UpdateQuery;
+export type UpdateManyQuery = Pick<CommonQueryDto, "sort"> & UpdateQuery;
 
-export type DeleteOneQuery = Pick<CommonQuery, "sort">;
+export type DeleteOneQuery = Pick<CommonQueryDto, "sort">;

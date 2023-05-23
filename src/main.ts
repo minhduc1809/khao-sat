@@ -2,9 +2,12 @@ import { Configuration } from "@config/configuration";
 import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
+import { MicroserviceOptions, Transport } from "@nestjs/microservices";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { json, urlencoded } from "body-parser";
+import { AsyncApiDocumentBuilder, AsyncApiModule } from "nestjs-asyncapi";
 import { I18nMiddleware } from "nestjs-i18n";
+import "reflect-metadata";
 import { AppModule } from "./app.module";
 
 async function bootstrap() {
@@ -15,7 +18,9 @@ async function bootstrap() {
     const {
         port,
         documentPath,
+        microserviceDocumentPath,
         address: serverAddress,
+        microservicePort,
     } = configService.get("server", {
         infer: true,
     });
@@ -49,7 +54,7 @@ async function bootstrap() {
                     b._root.entries[1][1],
                 ];
                 return (
-                    pathA.localeCompare(pathB) ||
+                    `${pathA}/`.localeCompare(`${pathB}/`) ||
                     order[methodA].localeCompare(order[methodB])
                 );
             },
@@ -72,6 +77,20 @@ async function bootstrap() {
             ],
         },
     });
+    const asyncApiOptions = new AsyncApiDocumentBuilder()
+        .setVersion("0.0.1")
+        .setDefaultContentType("application/json")
+        .addServer("Local", {
+            url: `ws://localhost:${microservicePort}`,
+            protocol: "socket.io",
+        })
+        .build();
+
+    const asyncapiDocument = AsyncApiModule.createDocument(
+        app,
+        asyncApiOptions,
+    );
+    await AsyncApiModule.setup(microserviceDocumentPath, app, asyncapiDocument);
 
     app.enableCors();
     app.useGlobalPipes(
@@ -83,6 +102,13 @@ async function bootstrap() {
     app.use(json({ limit: "50mb" }));
     app.use(urlencoded({ limit: "50mb", extended: true }));
 
+    app.connectMicroservice<MicroserviceOptions>({
+        transport: Transport.TCP,
+        options: {
+            port: microservicePort,
+        },
+    });
+    await app.startAllMicroservices();
     await app.listen(port);
 }
 bootstrap();

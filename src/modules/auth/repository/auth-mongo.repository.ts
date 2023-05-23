@@ -12,6 +12,6 @@ export class AuthMongoRepository
     constructor(
         @InjectModel(Table.AUTH) private readonly authModel: Model<Auth>,
     ) {
-        super(authModel);
+        super(authModel, { populate: { getById: [{ path: "user" }] } });
     }
 }

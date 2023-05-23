@@ -1,4 +1,5 @@
 import { GetManyQuery, GetPageQuery } from "@common/constant";
+import { getImportDefinition } from "@common/constant/class/entity-definition";
 import {
     ApiCondition,
     ApiGet,
@@ -11,7 +12,11 @@ import {
     RequestCondition,
     RequestQuery,
 } from "@common/decorator/query.decorator";
+import { EntityDefinitionDto } from "@common/dto/entity-definition/entity-definition.dto";
+import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
+import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { BaseImportDto } from "@common/interface/base-import.dto";
 import { AbstractValidationPipe } from "@common/pipe/abstract-validation.pipe";
 import {
     BaseControllerSetup,
@@ -30,8 +35,9 @@ import {
 } from "@module/repository/common/base-repository.interface";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
-import { Body, Param, Type, UsePipes } from "@nestjs/common";
-import { ApiBody } from "@nestjs/swagger";
+import { Body, Next, Param, Res, Type, UsePipes } from "@nestjs/common";
+import { ApiBody, PickType } from "@nestjs/swagger";
+import { NextFunction, Response } from "express";
 
 export function BaseControllerFactory<E extends BaseEntity>(
     entity: Type<E>,
@@ -59,6 +65,27 @@ export function BaseControllerFactory<E extends BaseEntity>(
             deleteById: {
                 roles: [SystemRole.ADMIN],
             },
+            importDefinition: {
+                roles: [SystemRole.ADMIN],
+            },
+            importXlsxTemplate: {
+                roles: [SystemRole.ADMIN],
+            },
+            importInsert: {
+                roles: [SystemRole.ADMIN],
+            },
+            importValidate: {
+                roles: [SystemRole.ADMIN],
+            },
+            exportDefinition: {
+                roles: [SystemRole.ADMIN],
+            },
+            exportXlsx: {
+                roles: [SystemRole.ADMIN],
+            },
+        },
+        import: {
+            enable: true,
         },
     },
 ): Type<BaseController<E>> {
@@ -74,7 +101,10 @@ export function BaseControllerFactory<E extends BaseEntity>(
     @BaseControllerSetup(config)
     class Controller implements BaseController<E> {
         constructor(
-            private readonly service: BaseService<E, BaseRepository<E>>,
+            private readonly service: BaseService<
+                E,
+                BaseRepository<E, unknown>
+            >,
         ) {
             this.service = service;
         }
@@ -90,6 +120,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @BaseRouteSetup("getMany", config, "get")
         @ApiListResponse(entity)
         @ApiCondition()
+        @ApiGet({ mode: "many" })
         async getMany(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
@@ -132,6 +163,75 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @ApiRecordResponse(entity)
         async deleteById(@ReqUser() user: User, @Param("id") id: string) {
             return this.service.deleteById(user, id);
+        }
+
+        @BaseRouteSetup("importDefinition", config, "get")
+        @ApiListResponse(EntityDefinitionDto)
+        async getImportDefinition(@ReqUser() user: User) {
+            return this.service.getImportDefinition(user, entity);
+        }
+
+        @BaseRouteSetup("importXlsxTemplate", config, "get")
+        async getImportXlsxTemplate(
+            @ReqUser() user: User,
+            @Res() res: Response,
+            @Next() next: NextFunction,
+        ) {
+            return this.service.getImportTemplate(user, entity, res, next);
+        }
+
+        @BaseRouteSetup("importValidate", config, "post")
+        @ApiListResponse(ImportResultDto)
+        async importValidate(
+            @ReqUser() user: User,
+            @Body() dto: BaseImportDto,
+        ) {
+            const importFields = getImportDefinition(entity).map(
+                (def) => def.field,
+            );
+            const RowClass =
+                config.import?.dto || PickType(entity, importFields as any);
+            return this.service.insertImport(user, dto, RowClass, "validate");
+        }
+
+        @BaseRouteSetup("importInsert", config, "post")
+        @ApiListResponse(ImportResultDto)
+        async importInsert(@ReqUser() user: User, @Body() dto: BaseImportDto) {
+            const importFields = getImportDefinition(entity).map(
+                (def) => def.field,
+            );
+            const RowClass =
+                config.import?.dto || PickType(entity, importFields as any);
+            return this.service.insertImport(user, dto, RowClass, "insert");
+        }
+
+        @BaseRouteSetup("exportDefinition", config, "get")
+        @ApiListResponse(EntityDefinitionDto)
+        async getExportDefinition(@ReqUser() user: User) {
+            return this.service.getExportDefinition(user, entity);
+        }
+
+        @BaseRouteSetup("exportXlsx", config, "post")
+        @ApiListResponse(EntityDefinitionDto)
+        @ApiCondition()
+        @ApiGet({ mode: "many" })
+        async getExport(
+            @ReqUser() user: User,
+            @RequestCondition(conditionDto) conditions: QueryCondition<E>,
+            @RequestQuery() query: GetPageQuery,
+            @Body() exportQuery: ExportQueryDto,
+            @Res() res: Response,
+            @Next() next: NextFunction,
+        ) {
+            return this.service.getExport(
+                user,
+                entity,
+                conditions,
+                query,
+                exportQuery,
+                res,
+                next,
+            );
         }
     }
     return Controller;

@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
     DeleteOneQuery,
+    ExportType,
     GetByIdQuery,
     GetManyQuery,
     GetOneQuery,
@@ -7,8 +9,18 @@ import {
     UpdateByIdQuery,
     UpdateManyQuery,
     UpdateOneQuery,
+    exportFileHelper,
 } from "@common/constant";
+import {
+    getExportDefinition,
+    getImportDefinition,
+} from "@common/constant/class/entity-definition";
+import { CommonQueryDto } from "@common/dto/common-query.dto";
+import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
+import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
+import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { BaseImportDto } from "@common/interface/base-import.dto";
 import { ApiError } from "@config/exception/api-error";
 import { ErrorCode } from "@config/exception/error-code";
 import {
@@ -17,6 +29,18 @@ import {
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
 import { User } from "@module/user/entities/user.entity";
+import { Type } from "@nestjs/common";
+import { PickType } from "@nestjs/swagger";
+import { plainToClass } from "class-transformer";
+import { validateSync } from "class-validator";
+import { NextFunction, Response } from "express";
+import _ from "lodash";
+import xlsx from "xlsx";
+
+type ExportTransformedData = {
+    fields: string[];
+    value: unknown;
+};
 
 export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     constructor(
@@ -115,5 +139,128 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
 
     deleteMany(user: User, conditions: QueryCondition<E>) {
         return this.repository.deleteMany(conditions);
+    }
+
+    getImportDefinition(user: User, entity: Type<E>) {
+        return getImportDefinition(entity);
+    }
+
+    getImportTemplate(
+        user: User,
+        entity: Type<E>,
+        res: Response,
+        next: NextFunction,
+    ) {
+        try {
+            const definition = getImportDefinition(entity);
+            const header = definition.map((d) => d.label);
+            const wb = xlsx.utils.book_new();
+            wb.SheetNames.push("Data");
+            const ws = xlsx.utils.aoa_to_sheet([header]);
+            wb.Sheets[wb.SheetNames[0]] = ws;
+            const buffer = xlsx.write(wb, {
+                type: "buffer",
+                compression: true,
+            });
+            exportFileHelper(buffer, "import-template", ExportType.XLSX, res);
+        } catch (err) {
+            next(err);
+        }
+    }
+
+    async insertImport(
+        user: User,
+        dto: BaseImportDto,
+        RowClass: Type<any>,
+        mode: "validate" | "insert",
+    ): Promise<ImportResultDto> {
+        const mapTypeErrors: {
+            [index: number]: ImportValidateRowDto["typeError"];
+        } = {};
+        dto.rows.forEach((item, index) => {
+            const row = plainToClass(RowClass, item);
+            const errorData = validateSync(row);
+            const typeErrorStrings = errorData.reduce(
+                (list, e) => list.concat(Object.values(e.constraints)),
+                [],
+            );
+            mapTypeErrors[index] = typeErrorStrings;
+        });
+
+        const mapDataErrors: {
+            [index: number]: ImportValidateRowDto["dataError"];
+        } = await this.repository.insertImport(dto.rows, {
+            dryRun: mode === "validate",
+        });
+
+        const validate: ImportValidateRowDto[] = dto.rows.map((row, index) => {
+            return {
+                index,
+                typeError: mapTypeErrors[index],
+                dataError: mapDataErrors[index],
+            };
+        });
+        const error =
+            Object.values(mapTypeErrors).some((e) => e.length > 0) ||
+            Object.values(mapDataErrors).some((e) => e.length > 0);
+        return {
+            error,
+            validate,
+        };
+    }
+
+    getExportDefinition(user: User, entity: Type<E>) {
+        return getExportDefinition(entity);
+    }
+
+    private transformExportData(
+        object: unknown,
+        parendFields: string[],
+    ): ExportTransformedData[] {
+        const type = typeof object;
+        let result: ExportTransformedData[] = [];
+        if (type === "object") {
+            _.forOwn(document, (value, key) => {
+                const fields = parendFields.concat(key);
+                const childResult = this.transformExportData(value, fields);
+                result = result.concat(...childResult);
+            });
+        } else {
+            return [{ fields: parendFields, value: object }];
+        }
+        return result;
+    }
+
+    async getExport(
+        user: User,
+        entity: Type<E>,
+        conditions: QueryCondition<E>,
+        query: CommonQueryDto,
+        exportQuery: ExportQueryDto,
+        res: Response,
+        next: NextFunction,
+    ) {
+        const data = await this.repository.getExport(
+            conditions,
+            query,
+            exportQuery,
+        );
+        const exportData = data.map((document) =>
+            this.transformExportData(document, []),
+        );
+        const wb = xlsx.utils.book_new();
+        wb.SheetNames.push("Data");
+        const ws = xlsx.utils.json_to_sheet(exportData);
+        wb.Sheets[wb.SheetNames[0]] = ws;
+        const buffer = xlsx.write(wb, {
+            type: "buffer",
+            compression: true,
+        });
+        exportFileHelper(
+            buffer,
+            `export-${entity.name}.xlsx`,
+            ExportType.XLSX,
+            res,
+        );
     }
 }
