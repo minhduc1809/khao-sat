@@ -7,3 +7,4 @@ export const USER_TOPIC = "UserTopic";
 export const FILE = "File";
 export const SETTING = "Setting";
 export const INCREMENT = "Increment";
+export const IMPORT_SESSION = "ImportSession";
