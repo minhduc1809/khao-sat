@@ -284,10 +284,6 @@ export abstract class MongoRepository<E extends BaseEntity>
         throw new Error("Method not implemented.");
     }
 
-    customHandleImportError(err: Error): string[] {
-        throw new Error("Method not implemented.");
-    }
-
     insertImport(
         data: E[],
         options?: { dryRun: boolean } & Required<
