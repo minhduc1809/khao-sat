@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
     DeleteManyResult,
     DeleteOneQuery,
@@ -322,7 +323,12 @@ export abstract class SqlRepository<E extends BaseEntity>
      * @param transaction Transaction
      * @returns Dữ liệu sau khi tạo
      */
-    async createImport(row: any, transaction: Transaction) {
+    async beforeCreateImport(row: any, transaction: Transaction): Promise<E> {
+        return row;
+    }
+
+    private async createImport(row: any, transaction: Transaction) {
+        row = await this.beforeCreateImport(row, transaction);
         return this.model.create(row, { transaction }) as any;
     }
 
@@ -331,18 +337,22 @@ export abstract class SqlRepository<E extends BaseEntity>
      * @param err Object lỗi cần xử lý
      * @returns Mảng các lỗi
      */
-    handleImportError(err: Error): string[] {
-        let messages: string[];
+    customHandleImportError(err: Error): string[] {
+        return this.defaultHandleImportError(err);
+    }
+
+    private defaultHandleImportError(err: Error): string[] {
+        let defaultErrors: string[];
         if (err instanceof ValidationError) {
-            messages = err.errors.map((e) => e.message);
+            defaultErrors = err.errors.map((e) => e.message);
         } else if (err instanceof DatabaseError) {
-            messages = [err.original.message];
+            defaultErrors = [err.original.message];
         } else if (err instanceof BaseError) {
-            messages = [err.name];
+            defaultErrors = [err.name];
         } else {
-            messages = [String(err)];
+            defaultErrors = [String(err)];
         }
-        return messages;
+        return defaultErrors;
     }
 
     async insertImport(
@@ -357,7 +367,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             try {
                 await this.createImport(row, options?.transaction);
             } catch (err) {
-                const messages = this.handleImportError(err);
+                const messages = this.customHandleImportError(err);
                 res[index] = messages;
             }
         }
