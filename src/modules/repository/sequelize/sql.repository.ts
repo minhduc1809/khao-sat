@@ -323,10 +323,7 @@ export abstract class SqlRepository<E extends BaseEntity>
      * @param transaction Transaction
      * @returns Dữ liệu sau khi tạo
      */
-    async beforeCreateImport<Row = any>(
-        row: Row,
-        transaction: Transaction,
-    ): Promise<Row> {
+    async beforeCreateImport(row: any, transaction: Transaction): Promise<any> {
         return row;
     }
 
