@@ -45,9 +45,9 @@ type ExportTransformedData = {
 export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     constructor(
         private readonly repository: R,
-        private readonly transaction: BaseTransaction,
         private readonly property: {
             notFoundCode?: ErrorCode;
+            transaction?: BaseTransaction;
         } = {},
     ) {}
 
@@ -208,12 +208,12 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
                 (err) => err.length > 0,
             );
             if (!error) {
-                await this.transaction.commitTransaction(transaction);
+                await this.property.transaction.commitTransaction(transaction);
             } else {
-                await this.transaction.abortTransaction(transaction);
+                await this.property.transaction.abortTransaction(transaction);
             }
         } else {
-            await this.transaction.abortTransaction(transaction);
+            await this.property.transaction.abortTransaction(transaction);
         }
     }
 
@@ -223,9 +223,12 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         RowClass: Type<any>,
         mode: "validate" | "insert",
     ): Promise<ImportResultDto> {
+        if (!this.property.transaction) {
+            throw ApiError.BadRequest("error-import-transaction-empty");
+        }
         const mapTypeErrors = this.validateImport(user, dto, RowClass);
 
-        const t = await this.transaction.startTransaction();
+        const t = await this.property.transaction.startTransaction();
 
         const mapDataErrors: {
             [index: number]: ImportValidateRowDto["dataError"];
