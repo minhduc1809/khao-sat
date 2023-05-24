@@ -43,7 +43,7 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
         private readonly configService: ConfigService<Configuration>,
         private readonly jwtService: JwtService,
     ) {
-        super(authRepository, authTransaction);
+        super(authRepository, { transaction: authTransaction });
     }
 
     async login(req: Request, dto: LoginRequestDto): Promise<LoginResponseDto> {

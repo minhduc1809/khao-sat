@@ -15,4 +15,5 @@ export type ErrorCode =
     | "error-setting-value-invalid"
     | "error-setting-incomplete"
     | "error-file-invalid-mimetype"
-    | "error-file-not-found";
+    | "error-file-not-found"
+    | "error-import-transaction-empty";

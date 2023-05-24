@@ -31,8 +31,9 @@ export class UserService
         @InjectTransaction()
         private readonly userTransaction: BaseTransaction,
     ) {
-        super(userRepository, userTransaction, {
+        super(userRepository, {
             notFoundCode: "error-user-not-found",
+            transaction: userTransaction,
         });
     }
 
