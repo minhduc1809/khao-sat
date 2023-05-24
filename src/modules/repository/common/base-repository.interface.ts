@@ -135,5 +135,4 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
     ): Promise<{ [index: number]: ImportValidateRowDto["dataError"] }>;
 
     beforeCreateImport(row: any, transaction: T): Promise<any>;
-    customHandleImportError(err: Error): string[];
 }
