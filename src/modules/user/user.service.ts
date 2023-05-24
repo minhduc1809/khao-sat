@@ -4,7 +4,9 @@ import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
 import { AccessJwtPayload } from "@module/auth/auth.interface";
 import { Table } from "@module/repository";
+import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 import { InjectRepository } from "@module/repository/common/repository";
+import { InjectTransaction } from "@module/repository/common/transaction";
 import { SettingKey } from "@module/setting/common/constant";
 import { SettingService } from "@module/setting/setting.service";
 import { ChangePasswordDto } from "@module/user/dto/change-password.dto";
@@ -26,8 +28,13 @@ export class UserService
         private readonly userRepository: UserRepository,
         private readonly settingService: SettingService,
         private readonly configService: ConfigService<Configuration>,
+        @InjectTransaction()
+        private readonly userTransaction: BaseTransaction,
     ) {
-        super(userRepository, { notFoundCode: "error-user-not-found" });
+        super(userRepository, {
+            notFoundCode: "error-user-not-found",
+            transaction: userTransaction,
+        });
     }
 
     async onApplicationBootstrap() {
@@ -66,9 +73,19 @@ export class UserService
         });
     }
 
-    async create(dto: CreateUserDto): Promise<User> {
+    async create(user: User, dto: CreateUserDto): Promise<User> {
         dto.password = await createUserPassword(dto.password);
-        return this.userRepository.create(dto);
+        const t = await this.userTransaction.startTransaction();
+        try {
+            const res = await this.userRepository.create(dto, {
+                transaction: t,
+            });
+            await this.userTransaction.commitTransaction(t);
+            return res;
+        } catch (err) {
+            await this.userTransaction.abortTransaction(t);
+            throw err;
+        }
     }
 
     async changePasswordMe(user: User, dto: ChangePasswordDto) {

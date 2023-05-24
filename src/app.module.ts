@@ -8,6 +8,7 @@ import { OneSignalModule } from "./modules/one-signal/one-signal.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
+import { ImportSessionModule } from "./modules/import-session/import-session.module";
 
 @Module({
     imports: [
@@ -20,6 +21,7 @@ import { UserModule } from "./modules/user/user.module";
         FileModule,
         SettingModule,
         IncrementModule,
+        ImportSessionModule,
     ],
     providers: [...DefaultProviders],
 })

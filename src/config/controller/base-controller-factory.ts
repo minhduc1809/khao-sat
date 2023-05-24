@@ -101,7 +101,10 @@ export function BaseControllerFactory<E extends BaseEntity>(
     @BaseControllerSetup(config)
     class Controller implements BaseController<E> {
         constructor(
-            private readonly service: BaseService<E, BaseRepository<E>>,
+            private readonly service: BaseService<
+                E,
+                BaseRepository<E, unknown>
+            >,
         ) {
             this.service = service;
         }

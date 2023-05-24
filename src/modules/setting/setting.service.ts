@@ -1,7 +1,9 @@
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
 import { Table } from "@module/repository";
+import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 import { InjectRepository } from "@module/repository/common/repository";
+import { InjectTransaction } from "@module/repository/common/transaction";
 import { Injectable } from "@nestjs/common";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
@@ -18,8 +20,10 @@ export class SettingService extends BaseService<Setting, SettingRepository> {
     constructor(
         @InjectRepository(Table.SETTING)
         private readonly settingRepository: SettingRepository,
+        @InjectTransaction()
+        private readonly settingTransaction: BaseTransaction,
     ) {
-        super(settingRepository);
+        super(settingRepository, { transaction: settingTransaction });
     }
 
     async setSettingValue<T extends SettingKey>(

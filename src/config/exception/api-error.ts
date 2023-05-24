@@ -50,7 +50,7 @@ export class ApiError extends Error {
         return new ApiError(code, HttpStatus.CONFLICT, args);
     }
 
-    static unsupportedMediaType(
+    static UnsupportedMediaType(
         code: ErrorCode,
         args?: { [field: string]: unknown },
     ) {

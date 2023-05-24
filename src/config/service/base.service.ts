@@ -28,9 +28,9 @@ import {
     QueryCondition,
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
+import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 import { User } from "@module/user/entities/user.entity";
 import { Type } from "@nestjs/common";
-import { PickType } from "@nestjs/swagger";
 import { plainToClass } from "class-transformer";
 import { validateSync } from "class-validator";
 import { NextFunction, Response } from "express";
@@ -47,6 +47,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         private readonly repository: R,
         private readonly property: {
             notFoundCode?: ErrorCode;
+            transaction?: BaseTransaction;
         } = {},
     ) {}
 
@@ -168,14 +169,15 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         }
     }
 
-    async insertImport(
+    private validateImport(
         user: User,
         dto: BaseImportDto,
         RowClass: Type<any>,
-        mode: "validate" | "insert",
-    ): Promise<ImportResultDto> {
-        const mapTypeErrors: {
-            [index: number]: ImportValidateRowDto["typeError"];
+    ): {
+        [index: number]: string[];
+    } {
+        const result: {
+            [index: number]: string[];
         } = {};
         dto.rows.forEach((item, index) => {
             const row = plainToClass(RowClass, item);
@@ -184,25 +186,79 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
                 (list, e) => list.concat(Object.values(e.constraints)),
                 [],
             );
-            mapTypeErrors[index] = typeErrorStrings;
+            const customErrorStrings = this.customValidateImportRow(row);
+            result[index] = typeErrorStrings.concat(customErrorStrings);
         });
+        return result;
+    }
+
+    /**
+     * @override
+     * @param row Dòng dữ liệu validate
+     * @returns
+     */
+    customValidateImportRow(row: any): string[] {
+        return [];
+    }
+
+    private async beforeInsertImport(
+        options: { dryRun: boolean },
+        transaction: unknown,
+        insertError: { [index: number]: ImportValidateRowDto["dataError"] },
+    ) {
+        if (options.dryRun !== true) {
+            const error = Object.values(insertError).some(
+                (err) => err.length > 0,
+            );
+            if (!error) {
+                await this.property.transaction.commitTransaction(transaction);
+            } else {
+                await this.property.transaction.abortTransaction(transaction);
+            }
+        } else {
+            await this.property.transaction.abortTransaction(transaction);
+        }
+    }
+
+    async insertImport(
+        user: User,
+        dto: BaseImportDto,
+        RowClass: Type<any>,
+        mode: "validate" | "insert",
+    ): Promise<ImportResultDto> {
+        if (!this.property.transaction) {
+            throw ApiError.BadRequest("error-import-transaction-empty");
+        }
+        const mapTypeErrors = this.validateImport(user, dto, RowClass);
+
+        const t = await this.property.transaction.startTransaction();
 
         const mapDataErrors: {
             [index: number]: ImportValidateRowDto["dataError"];
         } = await this.repository.insertImport(dto.rows, {
             dryRun: mode === "validate",
+            transaction: t,
         });
+
+        await this.beforeInsertImport(
+            { dryRun: mode === "validate" },
+            t,
+            mapDataErrors,
+        );
+
+        const error =
+            Object.values(mapTypeErrors).some((e) => e.length > 0) ||
+            Object.values(mapDataErrors).some((e) => e.length > 0);
 
         const validate: ImportValidateRowDto[] = dto.rows.map((row, index) => {
             return {
+                row,
                 index,
                 typeError: mapTypeErrors[index],
                 dataError: mapDataErrors[index],
             };
         });
-        const error =
-            Object.values(mapTypeErrors).some((e) => e.length > 0) ||
-            Object.values(mapDataErrors).some((e) => e.length > 0);
+
         return {
             error,
             validate,

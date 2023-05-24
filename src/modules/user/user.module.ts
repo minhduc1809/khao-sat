@@ -4,12 +4,15 @@ import { UserMongoRepository } from "@module/user/repository/user-mongo.reposito
 import { Module } from "@nestjs/common";
 import { UserController } from "./user.controller";
 import { UserService } from "./user.service";
+import { TransactionProvider } from "@module/repository/common/transaction";
+import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
 
 @Module({
     controllers: [UserController],
     providers: [
         UserService,
         RepositoryProvider(Table.USER, UserMongoRepository),
+        TransactionProvider(MongoTransaction),
     ],
     exports: [UserService],
 })
