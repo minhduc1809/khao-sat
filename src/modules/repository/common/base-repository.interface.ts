@@ -136,6 +136,6 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
         } & Required<BaseQueryOption<T>>,
     ): Promise<{ [index: number]: ImportValidateRowDto["dataError"] }>;
 
-    beforeCreateImport(row: any, transaction: T): Promise<E>;
+    beforeCreateImport<Row = any>(row: Row, transaction: T): Promise<Row>;
     customHandleImportError(err: Error): string[];
 }

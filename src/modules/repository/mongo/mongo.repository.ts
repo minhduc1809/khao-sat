@@ -280,9 +280,13 @@ export abstract class MongoRepository<E extends BaseEntity>
         return null;
     }
 
-    beforeCreateImport(row: any, transaction: ClientSession): Promise<E> {
+    beforeCreateImport<Row = any>(
+        row: Row,
+        transaction: ClientSession,
+    ): Promise<Row> {
         throw new Error("Method not implemented.");
     }
+
     customHandleImportError(err: Error): string[] {
         throw new Error("Method not implemented.");
     }
