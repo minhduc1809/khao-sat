@@ -11,6 +11,7 @@ import {
     UpdateManyResult,
     UpdateOneQuery,
 } from "@common/constant";
+import { ImportError } from "@common/constant/class/import-error";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
@@ -317,44 +318,6 @@ export abstract class SqlRepository<E extends BaseEntity>
         return res.map((doc) => doc.toJSON());
     }
 
-    /**
-     * @override
-     * @param row Dòng dữ liệu cần nhập
-     * @param transaction Transaction
-     * @returns Dữ liệu sau khi tạo
-     */
-    async beforeCreateImport(row: any, transaction: Transaction): Promise<any> {
-        return row;
-    }
-
-    private async createImport(row: any, transaction: Transaction) {
-        row = await this.beforeCreateImport(row, transaction);
-        return this.model.create(row, { transaction }) as any;
-    }
-
-    /**
-     * @override
-     * @param err Object lỗi cần xử lý
-     * @returns Mảng các lỗi
-     */
-    customHandleImportError(err: Error): string[] {
-        return this.defaultHandleImportError(err);
-    }
-
-    private defaultHandleImportError(err: Error): string[] {
-        let defaultErrors: string[];
-        if (err instanceof ValidationError) {
-            defaultErrors = err.errors.map((e) => e.message);
-        } else if (err instanceof DatabaseError) {
-            defaultErrors = [err.original.message];
-        } else if (err instanceof BaseError) {
-            defaultErrors = [err.name];
-        } else {
-            defaultErrors = [String(err)];
-        }
-        return defaultErrors;
-    }
-
     async insertImport(
         data: E[],
         options: { dryRun: boolean } & Required<BaseCommandOption<Transaction>>,
@@ -367,10 +330,41 @@ export abstract class SqlRepository<E extends BaseEntity>
             try {
                 await this.createImport(row, options?.transaction);
             } catch (err) {
-                const messages = this.customHandleImportError(err);
+                const messages = this.defaultHandleImportError(err);
                 res[index] = messages;
             }
         }
         return res;
+    }
+
+    private async createImport(row: any, transaction: Transaction) {
+        row = await this.beforeCreateImport(row, transaction);
+        return this.model.create(row, { transaction }) as any;
+    }
+
+    /**
+     * @override
+     * @param row Dòng dữ liệu cần nhập
+     * @param transaction Transaction
+     * @returns Dữ liệu sau khi tạo
+     */
+    async beforeCreateImport(row: any, transaction: Transaction): Promise<any> {
+        return row;
+    }
+
+    private defaultHandleImportError(err: Error): string[] {
+        let defaultErrors: string[];
+        if (err instanceof ImportError) {
+            defaultErrors = err.getMessages();
+        } else if (err instanceof ValidationError) {
+            defaultErrors = err.errors.map((e) => e.message);
+        } else if (err instanceof DatabaseError) {
+            defaultErrors = [err.original.message];
+        } else if (err instanceof BaseError) {
+            defaultErrors = [err.name];
+        } else {
+            defaultErrors = [err.message];
+        }
+        return defaultErrors;
     }
 }
