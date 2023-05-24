@@ -30,7 +30,7 @@ export interface BaseControllerConfig {
         [key in BaseRoute]?: BaseRouteConfig;
     };
     import?: {
-        enable: boolean;
+        enable?: boolean;
         dto?: Type<any>;
     };
 }
