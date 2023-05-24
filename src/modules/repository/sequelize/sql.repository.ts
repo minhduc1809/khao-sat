@@ -316,46 +316,51 @@ export abstract class SqlRepository<E extends BaseEntity>
         return res.map((doc) => doc.toJSON());
     }
 
+    /**
+     * @override
+     * @param row Dòng dữ liệu cần nhập
+     * @param transaction Transaction
+     * @returns Dữ liệu sau khi tạo
+     */
+    async createImport(row: any, transaction: Transaction) {
+        return this.model.create(row, { transaction }) as any;
+    }
+
+    /**
+     * @override
+     * @param err Object lỗi cần xử lý
+     * @returns Mảng các lỗi
+     */
+    handleImportError(err: Error): string[] {
+        let messages: string[];
+        if (err instanceof ValidationError) {
+            messages = err.errors.map((e) => e.message);
+        } else if (err instanceof DatabaseError) {
+            messages = [err.original.message];
+        } else if (err instanceof BaseError) {
+            messages = [err.name];
+        } else {
+            messages = [String(err)];
+        }
+        return messages;
+    }
+
     async insertImport(
         data: E[],
-        options: { dryRun: boolean } & BaseCommandOption<Transaction> = {
-            dryRun: false,
-        },
+        options: { dryRun: boolean } & Required<BaseCommandOption<Transaction>>,
     ): Promise<{ [index: number]: ImportValidateRowDto["dataError"] }> {
-        const transaction = await this.model.sequelize.transaction();
         const res: { [index: number]: ImportValidateRowDto["dataError"] } = {};
 
         for (let index = 0; index < data.length; ++index) {
             const row = data[index];
-            let dataError: string[] = [];
+            res[index] = [];
             try {
-                await this.model.create(row as any, { transaction });
+                await this.createImport(row, options?.transaction);
             } catch (err) {
-                let messages: string[];
-                if (err instanceof ValidationError) {
-                    messages = err.errors.map((e) => e.message);
-                } else if (err instanceof DatabaseError) {
-                    messages = [err.original.message];
-                } else if (err instanceof BaseError) {
-                    messages = [err.name];
-                } else {
-                    messages = [err.message];
-                }
-                dataError = messages;
+                const messages = this.handleImportError(err);
+                res[index] = messages;
             }
-            res[index] = dataError;
         }
-        if (options.dryRun !== true) {
-            const error = Object.values(res).some((err) => err.length > 0);
-            if (!error) {
-                await transaction.commit();
-            } else {
-                await transaction.rollback();
-            }
-        } else {
-            await transaction.rollback();
-        }
-
         return res;
     }
 }

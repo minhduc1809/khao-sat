@@ -26,9 +26,11 @@ export class UserService
         private readonly settingService: SettingService,
         private readonly configService: ConfigService<Configuration>,
         @InjectTransaction()
-        private readonly transaction: BaseTransaction,
+        private readonly userTransaction: BaseTransaction,
     ) {
-        super(userRepository, { notFoundCode: "error-user-not-found" });
+        super(userRepository, userTransaction, {
+            notFoundCode: "error-user-not-found",
+        });
     }
 
     async onApplicationBootstrap() {
@@ -68,15 +70,15 @@ export class UserService
 
     async create(user: User, dto: CreateUserDto): Promise<User> {
         // dto.password = await createUserPassword(dto.password);
-        const t = await this.transaction.startTransaction();
+        const t = await this.userTransaction.startTransaction();
         try {
             const res = await this.userRepository.create(dto, {
                 transaction: t,
             });
-            await this.transaction.commitTransaction(t);
+            await this.userTransaction.commitTransaction(t);
             return res;
         } catch (err) {
-            await this.transaction.abortTransaction(t);
+            await this.userTransaction.abortTransaction(t);
             throw err;
         }
     }

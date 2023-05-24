@@ -10,6 +10,7 @@ import { SsoModule } from "./modules/sso/sso.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
 import { RedisModule } from "@module/redis/redis.module";
+import { ImportSessionModule } from "./modules/import-session/import-session.module";
 
 @Module({
     imports: [
@@ -24,6 +25,7 @@ import { RedisModule } from "@module/redis/redis.module";
         RedisModule,
         SsoModule,
         IncrementModule,
+        ImportSessionModule,
     ],
     providers: [...DefaultProviders],
 })

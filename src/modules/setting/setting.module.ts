@@ -1,5 +1,7 @@
 import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
+import { TransactionProvider } from "@module/repository/common/transaction";
+import { SqlTransaction } from "@module/repository/sequelize/sql.transaction";
 import { Global, Module } from "@nestjs/common";
 import { SettingSqlRepository } from "./repository/setting-sql.repository";
 import { SettingController } from "./setting.controller";
@@ -10,6 +12,7 @@ import { SettingService } from "./setting.service";
     providers: [
         SettingService,
         RepositoryProvider(Entity.SETTING, SettingSqlRepository),
+        TransactionProvider(SqlTransaction),
     ],
     controllers: [SettingController],
     exports: [SettingService],
