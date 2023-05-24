@@ -4,7 +4,7 @@ package main;
 
 import "google/protobuf/empty.proto";
 
-service MainService {
+service MicroserviceService {
   rpc HelloWorld (google.protobuf.Empty) returns (Output) {}
 }
 
