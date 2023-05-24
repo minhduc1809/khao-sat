@@ -7,6 +7,10 @@
       {
         "include": "common/i18n/**/*",
         "watchAssets": true
+      },
+      {
+        "include": "modules/microservice/grpc/proto/*.proto",
+        "watchAssets": true
       }
     ],
     "plugins": [
