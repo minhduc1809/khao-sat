@@ -1,4 +1,5 @@
 import { Configuration } from "@config/configuration";
+import { PROTO_PATH } from "@module/microservice/grpc/common/constant";
 import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
@@ -8,8 +9,6 @@ import { json, urlencoded } from "body-parser";
 import { I18nMiddleware } from "nestjs-i18n";
 import "reflect-metadata";
 import { AppModule } from "./app.module";
-import path from "path";
-import { PROTO_PATH } from "@module/microservice/grpc/common/constant";
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
