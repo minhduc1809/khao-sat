@@ -23,7 +23,7 @@ export class SettingService extends BaseService<Setting, SettingRepository> {
         @InjectTransaction()
         private readonly settingTransaction: BaseTransaction,
     ) {
-        super(settingRepository, settingTransaction);
+        super(settingRepository, { transaction: settingTransaction });
     }
 
     async setSettingValue<T extends SettingKey>(
