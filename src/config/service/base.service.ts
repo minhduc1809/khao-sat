@@ -197,7 +197,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
      * @param row Dòng dữ liệu validate
      * @returns
      */
-    customValidateImportRow<T = any>(row: T): string[] {
+    customValidateImportRow(row: any): string[] {
         return [];
     }
 
