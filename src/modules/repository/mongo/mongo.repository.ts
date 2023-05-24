@@ -33,12 +33,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         private readonly model: Model<E>,
         private readonly option: BaseRepositoryOption = {},
     ) {}
-    createImport(row: any, transaction: ClientSession): Promise<E> {
-        throw new Error("Method not implemented.");
-    }
-    handleImportError(err: Error): string[] {
-        throw new Error("Method not implemented.");
-    }
+
     async create(
         document: CreateDocument<E>,
         options?: BaseCommandOption<ClientSession>,
@@ -283,6 +278,13 @@ export abstract class MongoRepository<E extends BaseEntity>
     ): Promise<E[]> {
         // TODO: Implement mongo get export
         return null;
+    }
+
+    beforeCreateImport(row: any, transaction: ClientSession): Promise<E> {
+        throw new Error("Method not implemented.");
+    }
+    customHandleImportError(err: Error): string[] {
+        throw new Error("Method not implemented.");
     }
 
     insertImport(
