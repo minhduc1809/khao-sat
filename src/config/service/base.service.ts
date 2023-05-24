@@ -169,14 +169,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         }
     }
 
-    /**
-     * @override
-     * @param user User thực hiện
-     * @param dto DTO import
-     * @param RowClass Class validate
-     * @returns Map lỗi validate theo dòng
-     */
-    validateImport(
+    private validateImport(
         user: User,
         dto: BaseImportDto,
         RowClass: Type<any>,
@@ -193,9 +186,19 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
                 (list, e) => list.concat(Object.values(e.constraints)),
                 [],
             );
-            result[index] = typeErrorStrings;
+            const customErrorStrings = this.customValidateImportRow(row);
+            result[index] = typeErrorStrings.concat(customErrorStrings);
         });
         return result;
+    }
+
+    /**
+     * @override
+     * @param row Dòng dữ liệu validate
+     * @returns
+     */
+    customValidateImportRow<T = any>(row: T): string[] {
+        return [];
     }
 
     private async beforeInsertImport(
