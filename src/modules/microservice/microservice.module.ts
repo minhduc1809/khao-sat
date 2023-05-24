@@ -1,5 +1,6 @@
 import { RabbitMQModule } from "@golevelup/nestjs-rabbitmq";
 import { Module } from "@nestjs/common";
+import { MainService } from "./main.service";
 import { RabbitMQConfigService } from "./rabbitmq/rabbitmq-config.service";
 
 @Module({
@@ -8,5 +9,7 @@ import { RabbitMQConfigService } from "./rabbitmq/rabbitmq-config.service";
             useClass: RabbitMQConfigService,
         }),
     ],
+    providers: [],
+    controllers: [MainService],
 })
 export class MicroserviceModule {}

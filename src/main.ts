@@ -97,11 +97,6 @@ async function bootstrap() {
             package: gRPC.packages,
             protoPath: PROTO_PATH,
             url: gRPC.url,
-            loader: {
-                includeDirs: [
-                    path.join(__dirname, "../node_modules/google-proto-files"),
-                ],
-            },
         },
     });
 
