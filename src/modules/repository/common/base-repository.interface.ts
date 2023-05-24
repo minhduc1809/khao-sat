@@ -133,6 +133,9 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
         data: E[],
         options?: {
             dryRun: boolean;
-        } & BaseQueryOption<T>,
+        } & Required<BaseQueryOption<T>>,
     ): Promise<{ [index: number]: ImportValidateRowDto["dataError"] }>;
+
+    createImport(row: any, transaction: T): Promise<E>;
+    handleImportError(err: Error): string[];
 }

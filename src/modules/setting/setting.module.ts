@@ -1,5 +1,7 @@
 import { Table } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
+import { TransactionProvider } from "@module/repository/common/transaction";
+import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
 import { Global, Module } from "@nestjs/common";
 import { SettingMongoRepository } from "./repository/setting-mongo.repository";
 import { SettingController } from "./setting.controller";
@@ -10,6 +12,7 @@ import { SettingService } from "./setting.service";
     providers: [
         SettingService,
         RepositoryProvider(Table.SETTING, SettingMongoRepository),
+        TransactionProvider(MongoTransaction),
     ],
     controllers: [SettingController],
     exports: [SettingService],
