@@ -258,7 +258,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         }
     }
 
-    private getMongooseOption(query: CommonQueryDto) {
+    getMongooseOption(query: CommonQueryDto) {
         const option: any = {};
         if (query) {
             Object.entries(query).forEach(([key, value]) => {
