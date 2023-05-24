@@ -28,6 +28,8 @@ import moment from "moment";
 import { LogoutDto } from "@module/auth/dto/logout.dto";
 import { User } from "@module/user/entities/user.entity";
 import { UAParser } from "ua-parser-js";
+import { InjectTransaction } from "@module/repository/common/transaction";
+import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 
 @Injectable()
 export class AuthService extends BaseService<Auth, AuthRepository> {
@@ -36,10 +38,12 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
         private readonly authRepository: AuthRepository,
         @InjectRepository(Entity.USER)
         private readonly userRepository: UserRepository,
+        @InjectTransaction()
+        private readonly authTransaction: BaseTransaction,
         private readonly configService: ConfigService<Configuration>,
         private readonly jwtService: JwtService,
     ) {
-        super(authRepository);
+        super(authRepository, authTransaction);
     }
 
     async login(req: Request, dto: LoginRequestDto): Promise<LoginResponseDto> {
