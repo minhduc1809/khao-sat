@@ -25,12 +25,20 @@ export interface Configuration {
     server: {
         env: Environment;
         port: number;
-        microservicePort: number;
         address: string;
         documentPath: string;
         defaultAdminUsername: string;
         microserviceDocumentPath: string;
         defaultAdminPassword: string;
+    };
+    microservice: {
+        gRPC: {
+            url: string;
+            packages: string[];
+        };
+        rabbitMQ: {
+            url: string;
+        };
     };
     jwt: {
         secret: string;
@@ -68,13 +76,10 @@ export interface Configuration {
 
 export default (): Configuration => {
     const serverPort = Number(getEnv("SERVER_PORT")) || 3000;
-    const serverMicroservicePort =
-        Number(getEnv("SERVER_MICROSERVICE_PORT")) || 3001;
     const server: Configuration["server"] = {
         env: getEnv("SERVER_ENV", Environment.DEVELOPMENT) as Environment,
         address: getEnv("SERVER_ADDRESS", `http://localhost:${serverPort}`),
         port: serverPort,
-        microservicePort: serverMicroservicePort,
         documentPath: getEnv("SERVER_DOCUMENT_PATH", "api"),
         defaultAdminUsername: getEnv("SERVER_DEFAULT_ADMIN_PASSWORD", "admin"),
         microserviceDocumentPath: getEnv(
@@ -86,6 +91,15 @@ export default (): Configuration => {
 
     const mongodb: Configuration["mongodb"] = {
         uri: getEnv("MONGODB_URI"),
+    };
+    const microservice: Configuration["microservice"] = {
+        gRPC: {
+            url: getEnv("MICROSERVICE_GRPC_URL"),
+            packages: getEnv("MICROSERVICE_GRPC_PACKAGES")?.split(","),
+        },
+        rabbitMQ: {
+            url: getEnv("MICROSERVICE_RABBITMQ_URL"),
+        },
     };
 
     const jwt: Configuration["jwt"] = {
@@ -126,6 +140,7 @@ export default (): Configuration => {
 
     return {
         server,
+        microservice,
         jwt,
         mongodb,
         sql,
