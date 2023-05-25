@@ -166,7 +166,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         }
     }
 
-    private validateImport(
+    validateImport(
         user: User,
         dto: BaseImportDto,
         RowClass: Type<any>,
