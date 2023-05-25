@@ -1,5 +1,5 @@
 import { GetManyQuery, GetPageQuery } from "@common/constant";
-import { getImportDefinition } from "@common/constant/class/entity-definition";
+import { EntityDefinition } from "@common/constant/class/entity-definition";
 import {
     ApiCondition,
     ApiGet,
@@ -186,9 +186,9 @@ export function BaseControllerFactory<E extends BaseEntity>(
             @ReqUser() user: User,
             @Body() dto: BaseImportDto,
         ) {
-            const importFields = getImportDefinition(entity).map(
-                (def) => def.field,
-            );
+            const importFields = EntityDefinition.getImportDefinition(
+                entity,
+            ).map((def) => def.field);
             const RowClass =
                 config.import?.dto || PickType(entity, importFields as any);
             return this.service.insertImport(user, dto, RowClass, "validate");
@@ -197,9 +197,9 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @BaseRouteSetup("importInsert", config, "post")
         @ApiListResponse(ImportResultDto)
         async importInsert(@ReqUser() user: User, @Body() dto: BaseImportDto) {
-            const importFields = getImportDefinition(entity).map(
-                (def) => def.field,
-            );
+            const importFields = EntityDefinition.getImportDefinition(
+                entity,
+            ).map((def) => def.field);
             const RowClass =
                 config.import?.dto || PickType(entity, importFields as any);
             return this.service.insertImport(user, dto, RowClass, "insert");
