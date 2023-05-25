@@ -11,10 +11,7 @@ import {
     UpdateOneQuery,
     exportFileHelper,
 } from "@common/constant";
-import {
-    getExportDefinition,
-    getImportDefinition,
-} from "@common/constant/class/entity-definition";
+import { EntityDefinition } from "@common/constant/class/entity-definition";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
 import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
@@ -143,7 +140,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     }
 
     getImportDefinition(user: User, entity: Type<E>) {
-        return getImportDefinition(entity);
+        return EntityDefinition.getImportDefinition(entity);
     }
 
     getImportTemplate(
@@ -153,7 +150,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         next: NextFunction,
     ) {
         try {
-            const definition = getImportDefinition(entity);
+            const definition = EntityDefinition.getImportDefinition(entity);
             const header = definition.map((d) => d.label);
             const wb = xlsx.utils.book_new();
             wb.SheetNames.push("Data");
@@ -266,7 +263,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     }
 
     getExportDefinition(user: User, entity: Type<E>) {
-        return getExportDefinition(entity);
+        return EntityDefinition.getExportDefinition(entity);
     }
 
     private transformExportData(
