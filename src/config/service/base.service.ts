@@ -166,26 +166,38 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         }
     }
 
+    /**
+     * @override
+     * @param rows Rows
+     * @param transaction Transaction
+     * @returns Rows, ValidateContext (Context dùng trong validate) and InsertContext (Context dùng trong insert)
+     */
     async preprocessImport(
         rows: any[],
         transaction: unknown,
-    ): Promise<{ rows: any[]; validateContext?: any; insertContext?: any }> {
+    ): Promise<{ rows: any[]; validateContext?: any }> {
         return { rows };
     }
 
-    async validateRowType(
+    /**
+     * Logic xác thực dữ liệu
+     * @override
+     * @param row Rows
+     * @param transaction Transaction
+     * @param context ValidateContext lấy từ hàm preprocessImport(), có thể bổ sung trong quá trình xử lý
+     * @returns Error strings
+     */
+    async validateAndTransformRowData(
         row: string,
         transaction: unknown,
         context?: any,
-    ): Promise<string[]> {
-        return [];
+    ): Promise<{ doc: any; errors: string[] }> {
+        return { doc: row, errors: [] };
     }
 
     private async defaultValidateRowType(
         row: string,
         RowClass: Type,
-        transaction: unknown,
-        context: any,
     ): Promise<string[]> {
         const rowClass = plainToClass(RowClass, row);
         const errorData = validateSync(rowClass);
@@ -193,16 +205,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
             (list, e) => list.concat(Object.values(e.constraints)),
             [],
         );
-        const errors = await this.validateRowType(row, transaction, context);
-        return defaultErrors.concat(errors);
-    }
-
-    async beforeInsertRow(
-        row: any,
-        transaction: unknown,
-        context?: any,
-    ): Promise<any> {
-        return row;
+        return defaultErrors;
     }
 
     async insertImport(
@@ -219,23 +222,24 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         const transaction = await this.property.transaction.startTransaction();
         const limit = pLimit(256);
         let error = false;
-        const { rows, validateContext, insertContext } =
-            await this.preprocessImport(dto.rows, transaction);
+        const { rows, validateContext } = await this.preprocessImport(
+            dto.rows,
+            transaction,
+        );
         const validate: ImportResultDto["validate"] = await Promise.all(
             rows.map((row, index) =>
                 limit(async () => {
-                    const rowErrors = await this.defaultValidateRowType(
-                        row,
-                        RowClass,
-                        transaction,
-                        validateContext,
-                    );
+                    const [defaultErrors, { doc, errors }] = await Promise.all([
+                        this.defaultValidateRowType(row, RowClass),
+                        this.validateAndTransformRowData(
+                            row,
+                            transaction,
+                            validateContext,
+                        ),
+                    ]);
+                    const rowErrors = [...defaultErrors, ...errors];
                     if (rowErrors.length > 0) {
                         try {
-                            const doc = await this.beforeInsertRow(
-                                row,
-                                insertContext,
-                            );
                             await this.repository.create(doc, {
                                 transaction,
                             });
