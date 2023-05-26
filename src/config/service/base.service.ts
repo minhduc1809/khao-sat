@@ -14,7 +14,6 @@ import {
 import { EntityDefinition } from "@common/constant/class/entity-definition";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
-import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { BaseImportDto } from "@common/interface/base-import.dto";
@@ -32,6 +31,7 @@ import { plainToClass } from "class-transformer";
 import { validateSync } from "class-validator";
 import { NextFunction, Response } from "express";
 import _ from "lodash";
+import pLimit from "p-limit";
 import xlsx from "xlsx";
 
 type ExportTransformedData = {
@@ -166,96 +166,99 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         }
     }
 
-    validateImport(
-        user: User,
-        dto: BaseImportDto,
-        RowClass: Type<any>,
-    ): {
-        [index: number]: string[];
-    } {
-        const result: {
-            [index: number]: string[];
-        } = {};
-        dto.rows.forEach((item, index) => {
-            const row = plainToClass(RowClass, item);
-            const errorData = validateSync(row);
-            const typeErrorStrings = errorData.reduce(
-                (list, e) => list.concat(Object.values(e.constraints)),
-                [],
-            );
-            const customErrorStrings = this.customValidateImportRow(row);
-            result[index] = typeErrorStrings.concat(customErrorStrings);
-        });
-        return result;
+    async preprocessImport(
+        rows: any[],
+        transaction: unknown,
+    ): Promise<{ rows: any[]; validateContext?: any; insertContext?: any }> {
+        return { rows };
     }
 
-    /**
-     * @override
-     * @param row Dòng dữ liệu validate
-     * @returns
-     */
-    customValidateImportRow(row: any): string[] {
+    async validateRowType(
+        row: string,
+        transaction: unknown,
+        context?: any,
+    ): Promise<string[]> {
         return [];
     }
 
-    private async beforeInsertImport(
-        options: { dryRun: boolean },
+    private async defaultValidateRowType(
+        row: string,
+        RowClass: Type,
         transaction: unknown,
-        insertError: { [index: number]: ImportValidateRowDto["dataError"] },
-    ) {
-        if (options.dryRun !== true) {
-            const error = Object.values(insertError).some(
-                (err) => err.length > 0,
-            );
-            if (!error) {
-                await this.property.transaction.commitTransaction(transaction);
-            } else {
-                await this.property.transaction.abortTransaction(transaction);
-            }
-        } else {
-            await this.property.transaction.abortTransaction(transaction);
-        }
+        context: any,
+    ): Promise<string[]> {
+        const rowClass = plainToClass(RowClass, row);
+        const errorData = validateSync(rowClass);
+        const defaultErrors = errorData.reduce(
+            (list, e) => list.concat(Object.values(e.constraints)),
+            [],
+        );
+        const errors = await this.validateRowType(row, transaction, context);
+        return defaultErrors.concat(errors);
+    }
+
+    async beforeInsertRow(
+        row: any,
+        transaction: unknown,
+        context?: any,
+    ): Promise<any> {
+        return row;
     }
 
     async insertImport(
         user: User,
         dto: BaseImportDto,
         RowClass: Type<any>,
-        mode: "validate" | "insert",
+        options?: {
+            dryRun: boolean;
+        },
     ): Promise<ImportResultDto> {
         if (!this.property.transaction) {
             throw ApiError.BadRequest("error-import-transaction-empty");
         }
-        const mapTypeErrors = this.validateImport(user, dto, RowClass);
-
-        const t = await this.property.transaction.startTransaction();
-
-        const mapDataErrors: {
-            [index: number]: ImportValidateRowDto["dataError"];
-        } = await this.repository.insertImport(dto.rows, {
-            dryRun: mode === "validate",
-            transaction: t,
-        });
-
-        await this.beforeInsertImport(
-            { dryRun: mode === "validate" },
-            t,
-            mapDataErrors,
+        const transaction = await this.property.transaction.startTransaction();
+        const limit = pLimit(256);
+        let error = false;
+        const { rows, validateContext, insertContext } =
+            await this.preprocessImport(dto.rows, transaction);
+        const validate: ImportResultDto["validate"] = await Promise.all(
+            rows.map((row, index) =>
+                limit(async () => {
+                    const rowErrors = await this.defaultValidateRowType(
+                        row,
+                        RowClass,
+                        transaction,
+                        validateContext,
+                    );
+                    if (rowErrors.length > 0) {
+                        try {
+                            const doc = await this.beforeInsertRow(
+                                row,
+                                insertContext,
+                            );
+                            await this.repository.create(doc, {
+                                transaction,
+                            });
+                        } catch (err) {
+                            const dataErrors =
+                                this.repository.getRepositoryErrors(err);
+                            rowErrors.push(...dataErrors);
+                        }
+                    }
+                    error = error || rowErrors.length > 0;
+                    return {
+                        row,
+                        index,
+                        rowErrors,
+                    };
+                }),
+            ),
         );
-
-        const error =
-            Object.values(mapTypeErrors).some((e) => e.length > 0) ||
-            Object.values(mapDataErrors).some((e) => e.length > 0);
-
-        const validate: ImportValidateRowDto[] = dto.rows.map((row, index) => {
-            return {
-                row,
-                index,
-                typeError: mapTypeErrors[index],
-                dataError: mapDataErrors[index],
-            };
-        });
-
+        if (options?.dryRun !== true) {
+            await this.property.transaction.commitTransaction(transaction);
+        } else {
+            await this.property.transaction.abortTransaction(transaction);
+        }
         return {
             error,
             validate,
