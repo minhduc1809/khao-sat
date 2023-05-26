@@ -1,6 +1,6 @@
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { AccessJwtPayload } from "@module/auth/auth.interface";
-import { UserService } from "@module/user/user.service";
+import { UserService } from "@module/user/service/user.service";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
