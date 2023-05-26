@@ -197,8 +197,8 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
 
     /**
      * @override
-     * Logic sau khi insert row vào CSDL
-     * @param doc Bản ghi sau khi insert row vào CSDL
+     * Logic insert data vào CSDL
+     * @param doc Bản ghi chứa data insert
      * @param context ValidateContext
      * @returns
      */
