@@ -191,7 +191,9 @@ export function BaseControllerFactory<E extends BaseEntity>(
             ).map((def) => def.field);
             const RowClass =
                 config.import?.dto || PickType(entity, importFields as any);
-            return this.service.insertImport(user, dto, RowClass, "validate");
+            return this.service.insertImport(user, dto, RowClass, {
+                dryRun: true,
+            });
         }
 
         @BaseRouteSetup("importInsert", config, "post")
@@ -202,7 +204,9 @@ export function BaseControllerFactory<E extends BaseEntity>(
             ).map((def) => def.field);
             const RowClass =
                 config.import?.dto || PickType(entity, importFields as any);
-            return this.service.insertImport(user, dto, RowClass, "insert");
+            return this.service.insertImport(user, dto, RowClass, {
+                dryRun: true,
+            });
         }
 
         @BaseRouteSetup("exportDefinition", config, "get")

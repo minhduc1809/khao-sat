@@ -8,8 +8,5 @@ export class ImportValidateRowDto {
     index: number;
 
     @IsString({ each: true })
-    typeError: string[];
-
-    @IsString({ each: true })
-    dataError: string[];
+    rowErrors: string[];
 }
