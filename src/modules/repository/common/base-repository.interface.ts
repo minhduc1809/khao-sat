@@ -67,7 +67,7 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
 
     getOne(
         conditions: QueryCondition<E>,
-        query?: GetOneQuery,
+        query?: GetOneQuery & BaseQueryOption<T>,
     ): Promise<E | null>;
 
     getMany(
