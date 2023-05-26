@@ -43,6 +43,7 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
     service: BaseImportService<E, BaseRepository<E, unknown>>,
 ) => BaseImportController<E> {
     config.roles = config.roles || [SystemRole.ADMIN];
+
     @BaseControllerSetup(config)
     class Controller implements BaseImportController<E> {
         constructor(
