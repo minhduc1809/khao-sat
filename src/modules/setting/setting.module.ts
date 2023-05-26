@@ -4,6 +4,7 @@ import { TransactionProvider } from "@module/repository/common/transaction";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
 import { Global, Module } from "@nestjs/common";
 import { SettingMongoRepository } from "./repository/setting-mongo.repository";
+import { SettingImportService } from "./setting-import.service";
 import { SettingController } from "./setting.controller";
 import { SettingService } from "./setting.service";
 
@@ -11,6 +12,7 @@ import { SettingService } from "./setting.service";
 @Module({
     providers: [
         SettingService,
+        SettingImportService,
         RepositoryProvider(Entity.SETTING, SettingMongoRepository),
         TransactionProvider(MongoTransaction),
     ],
