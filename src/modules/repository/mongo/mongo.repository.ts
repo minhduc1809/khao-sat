@@ -280,17 +280,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         return null;
     }
 
-    beforeCreateImport(transaction: ClientSession): Promise<any> {
+    getRepositoryErrors(err: Error): string[] {
         throw new Error("Method not implemented.");
-    }
-
-    insertImport(
-        data: E[],
-        options?: { dryRun: boolean } & Required<
-            BaseQueryOption<ClientSession>
-        >,
-    ): Promise<{ [index: number]: string[] }> {
-        // TODO: Implement mongo insert import
-        return null;
     }
 }
