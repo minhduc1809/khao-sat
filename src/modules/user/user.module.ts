@@ -1,4 +1,4 @@
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
 import { TransactionProvider } from "@module/repository/common/transaction";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
@@ -14,7 +14,7 @@ import { UserImportService } from "./service/user-import.service";
     providers: [
         UserService,
         UserImportService,
-        RepositoryProvider(Table.USER, UserMongoRepository),
+        RepositoryProvider(Entity.USER, UserMongoRepository),
         TransactionProvider(MongoTransaction),
     ],
     exports: [UserService],

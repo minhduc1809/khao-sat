@@ -1,4 +1,4 @@
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { InjectRepository } from "@module/repository/common/repository";
 import { Injectable } from "@nestjs/common";
 import { IncrementName } from "./common/constant";
@@ -7,7 +7,7 @@ import { IncrementRepository } from "./repository/increment-repository.interface
 @Injectable()
 export class IncrementService {
     constructor(
-        @InjectRepository(Table.INCREMENT)
+        @InjectRepository(Entity.INCREMENT)
         private readonly incrementRepository: IncrementRepository,
     ) {}
 

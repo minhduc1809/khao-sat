@@ -215,7 +215,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
             return this.service
                 .getImportService()
                 .insertImport(user, dto, RowClass, {
-                    dryRun: true,
+                    dryRun: false,
                 });
         }
 

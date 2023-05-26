@@ -3,7 +3,7 @@ import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
 import { AccessJwtPayload } from "@module/auth/auth.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 import { InjectRepository } from "@module/repository/common/repository";
 import { InjectTransaction } from "@module/repository/common/transaction";
@@ -24,7 +24,7 @@ export class UserService
     implements OnApplicationBootstrap
 {
     constructor(
-        @InjectRepository(Table.USER)
+        @InjectRepository(Entity.USER)
         private readonly userRepository: UserRepository,
         private readonly settingService: SettingService,
         private readonly configService: ConfigService<Configuration>,

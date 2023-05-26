@@ -1,6 +1,6 @@
 import { Auth } from "@module/auth/entities/auth.entity";
 import { Configuration } from "@config/configuration";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { Provider } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
@@ -11,7 +11,7 @@ import {
 import mongoose from "mongoose";
 
 export const AuthModelProvider: Provider = {
-    provide: getModelToken(Table.AUTH),
+    provide: getModelToken(Entity.AUTH),
     useFactory: (
         configService: ConfigService<Configuration>,
         connection: mongoose.Connection,
@@ -19,7 +19,7 @@ export const AuthModelProvider: Provider = {
         const schema = SchemaFactory.createForClass(Auth);
         const refreshExp = configService.get("jwt.refreshExp", { infer: true });
         schema.index({ createdAt: 1 }, { expireAfterSeconds: refreshExp });
-        const model = connection.model(Table.AUTH, schema);
+        const model = connection.model(Entity.AUTH, schema);
         return model;
     },
     inject: [ConfigService, getConnectionToken()],

@@ -1,11 +1,11 @@
 import { StrObjectId } from "@common/constant";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsString } from "class-validator";
 import mongoose from "mongoose";
 
-@Schema({ collection: Table.SETTING, timestamps: true })
+@Schema({ collection: Entity.SETTING, timestamps: true })
 export class Setting implements BaseEntity {
     @StrObjectId()
     _id: string;

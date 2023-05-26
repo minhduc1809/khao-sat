@@ -42,7 +42,7 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
 ): new (
     service: BaseImportService<E, BaseRepository<E, unknown>>,
 ) => BaseImportController<E> {
-    config.roles = config.roles || [];
+    config.roles = config.roles || [SystemRole.ADMIN];
 
     @BaseControllerSetup(config)
     class Controller implements BaseImportController<E> {
@@ -99,7 +99,7 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             const RowClass =
                 config.import?.dto || PickType(entity, importFields as any);
             return this.service.insertImport(user, dto, RowClass, {
-                dryRun: true,
+                dryRun: false,
             });
         }
 

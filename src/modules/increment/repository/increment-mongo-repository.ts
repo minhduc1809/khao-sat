@@ -1,4 +1,4 @@
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { MongoRepository } from "@module/repository/mongo/mongo.repository";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
@@ -11,7 +11,7 @@ export class IncrementMongoRepository
     implements IncrementRepository
 {
     constructor(
-        @InjectModel(Table.INCREMENT)
+        @InjectModel(Entity.INCREMENT)
         private readonly incrementModel: Model<Increment>,
     ) {
         super(incrementModel);

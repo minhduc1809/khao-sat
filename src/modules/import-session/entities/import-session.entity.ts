@@ -1,9 +1,9 @@
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsOptional, IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
 
-@Schema({ collection: Table.IMPORT_SESSION })
+@Schema({ collection: Entity.IMPORT_SESSION })
 export class ImportSession {
     @IsString()
     entity: string;

@@ -9,7 +9,7 @@ import {
     OneSignalClient,
 } from "@module/one-signal/provider/one-signal-client.provider";
 import { OneSignalUserRepository } from "@module/one-signal/repository/one-signal-user-repository.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
 import { InjectRepository } from "@module/repository/common/repository";
 import { UserTopicRepository } from "@module/topic/repository/user-topic-repository.interface";
@@ -22,11 +22,11 @@ import moment from "moment";
 @Injectable()
 export class OneSignalService {
     constructor(
-        @InjectRepository(Table.ONE_SIGNAL_USER)
+        @InjectRepository(Entity.ONE_SIGNAL_USER)
         private readonly oneSignalUserRepository: OneSignalUserRepository,
-        @InjectRepository(Table.AUTH)
+        @InjectRepository(Entity.AUTH)
         private readonly authRepository: AuthRepository,
-        @InjectRepository(Table.USER_TOPIC)
+        @InjectRepository(Entity.USER_TOPIC)
         private readonly userTopicRepository: UserTopicRepository,
 
         @InjectOneSignalClient()

@@ -2,7 +2,7 @@ import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { AccessJwtPayload } from "@module/auth/auth.interface";
 import { FileRepository } from "@module/file/repository/file-repository.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
 import { InjectRepository } from "@module/repository/common/repository";
 import { SettingKey } from "@module/setting/common/constant";
@@ -26,7 +26,7 @@ import { File } from "./entities/file.entity";
 @Injectable()
 export class FileService implements OnApplicationBootstrap {
     constructor(
-        @InjectRepository(Table.FILE)
+        @InjectRepository(Entity.FILE)
         private readonly fileRepository: FileRepository,
         private readonly configService: ConfigService<Configuration>,
         private readonly settingService: SettingService,

@@ -1,5 +1,5 @@
 import { OneSignalUserRepository } from "@module/one-signal/repository/one-signal-user-repository.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { MongoRepository } from "@module/repository/mongo/mongo.repository";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
@@ -10,7 +10,7 @@ export class OneSignalUserMongoRepository
     implements OneSignalUserRepository
 {
     constructor(
-        @InjectModel(Table.ONE_SIGNAL_USER)
+        @InjectModel(Entity.ONE_SIGNAL_USER)
         private readonly oneSignalUserModel: Model<OneSignalUser>,
     ) {
         super(oneSignalUserModel);

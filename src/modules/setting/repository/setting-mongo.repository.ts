@@ -1,4 +1,4 @@
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { MongoRepository } from "@module/repository/mongo/mongo.repository";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
@@ -10,7 +10,7 @@ export class SettingMongoRepository
     implements SettingRepository
 {
     constructor(
-        @InjectModel(Table.SETTING)
+        @InjectModel(Entity.SETTING)
         private readonly settingModel: Model<Setting>,
     ) {
         super(settingModel);

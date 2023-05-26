@@ -1,6 +1,6 @@
 import { JwtStrategy } from "@module/auth/common/jwt.strategy";
 import { AuthMongoRepository } from "@module/auth/repository/auth-mongo.repository";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
 import { TransactionProvider } from "@module/repository/common/transaction";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
@@ -15,8 +15,8 @@ import { AuthService } from "./auth.service";
     imports: [JwtModule.register({}), UserModule],
     providers: [
         AuthService,
-        RepositoryProvider(Table.AUTH, AuthMongoRepository),
-        RepositoryProvider(Table.USER, UserMongoRepository),
+        RepositoryProvider(Entity.AUTH, AuthMongoRepository),
+        RepositoryProvider(Entity.USER, UserMongoRepository),
         TransactionProvider(MongoTransaction),
         JwtStrategy,
     ],

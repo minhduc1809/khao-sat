@@ -1,4 +1,4 @@
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
 import { TransactionProvider } from "@module/repository/common/transaction";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
@@ -11,7 +11,7 @@ import { SettingService } from "./setting.service";
 @Module({
     providers: [
         SettingService,
-        RepositoryProvider(Table.SETTING, SettingMongoRepository),
+        RepositoryProvider(Entity.SETTING, SettingMongoRepository),
         TransactionProvider(MongoTransaction),
     ],
     controllers: [SettingController],

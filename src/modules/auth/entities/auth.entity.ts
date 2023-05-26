@@ -1,7 +1,7 @@
 import { StrObjectId } from "@common/constant";
 import { EntityDefinition } from "@common/constant/class/entity-definition";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { User } from "@module/user/entities/user.entity";
 import { Prop, Schema } from "@nestjs/mongoose";
 import {
@@ -15,7 +15,7 @@ import mongoose, { HydratedDocument } from "mongoose";
 import { ClientPlatform } from "../common/constant";
 
 @Schema({
-    collection: Table.AUTH,
+    collection: Entity.AUTH,
     timestamps: true,
 })
 export class Auth implements BaseEntity {
@@ -42,7 +42,7 @@ export class Auth implements BaseEntity {
     @EntityDefinition.field({ label: "Origin" })
     origin: string;
 
-    @Prop({ index: true, ref: Table.USER })
+    @Prop({ index: true, ref: Entity.USER })
     @IsString()
     @EntityDefinition.field({ label: "User ID" })
     user: string;
