@@ -170,12 +170,12 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
      * @override
      * @param rows Rows
      * @param transaction Transaction
-     * @returns Rows, ValidateContext (Context dùng trong validate) and InsertContext (Context dùng trong insert)
+     * @returns Rows, Context (Context dùng trong import)
      */
     async preprocessImport(
         rows: any[],
         transaction: unknown,
-    ): Promise<{ rows: any[]; validateContext?: any }> {
+    ): Promise<{ rows: any[]; context?: any }> {
         return { rows };
     }
 
@@ -184,7 +184,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
      * @override
      * @param row Rows
      * @param transaction Transaction
-     * @param context ValidateContext lấy từ hàm preprocessImport(), có thể bổ sung trong quá trình xử lý
+     * @param context Context lấy từ hàm preprocessImport(), có thể bổ sung trong quá trình xử lý
      * @returns Error strings
      */
     async validateAndTransformRowData(
@@ -193,6 +193,17 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         context?: any,
     ): Promise<{ doc: any; errors: string[] }> {
         return { doc: row, errors: [] };
+    }
+
+    /**
+     * @override
+     * Logic sau khi insert row vào CSDL
+     * @param doc Bản ghi sau khi insert row vào CSDL
+     * @param context ValidateContext
+     * @returns
+     */
+    async afterInsertRow(doc: E, context?: any): Promise<E> {
+        return doc;
     }
 
     private async defaultValidateRowType(
@@ -222,7 +233,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         const transaction = await this.property.transaction.startTransaction();
         const limit = pLimit(256);
         let error = false;
-        const { rows, validateContext } = await this.preprocessImport(
+        const { rows, context } = await this.preprocessImport(
             dto.rows,
             transaction,
         );
@@ -234,15 +245,19 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
                         this.validateAndTransformRowData(
                             row,
                             transaction,
-                            validateContext,
+                            context,
                         ),
                     ]);
                     const rowErrors = [...defaultErrors, ...errors];
                     if (rowErrors.length === 0) {
                         try {
-                            await this.repository.create(doc, {
-                                transaction,
-                            });
+                            const docInsert = await this.repository.create(
+                                doc,
+                                {
+                                    transaction,
+                                },
+                            );
+                            await this.afterInsertRow(docInsert, context);
                         } catch (err) {
                             const dataErrors =
                                 this.repository.getRepositoryErrors(err);
