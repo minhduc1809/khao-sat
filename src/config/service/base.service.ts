@@ -202,8 +202,13 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
      * @param context ValidateContext
      * @returns
      */
-    async afterInsertRow(doc: E, context?: any): Promise<E> {
-        return doc;
+    async insertRowData(
+        doc: E,
+        transaction: unknown,
+        context?: any,
+    ): Promise<E> {
+        const res = await this.repository.create(doc, { transaction });
+        return res;
     }
 
     private async defaultValidateRowType(
@@ -251,13 +256,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
                     const rowErrors = [...defaultErrors, ...errors];
                     if (rowErrors.length === 0) {
                         try {
-                            const docInsert = await this.repository.create(
-                                doc,
-                                {
-                                    transaction,
-                                },
-                            );
-                            await this.afterInsertRow(docInsert, context);
+                            await this.insertRowData(doc, transaction, context);
                         } catch (err) {
                             const dataErrors =
                                 this.repository.getRepositoryErrors(err);
