@@ -238,7 +238,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
                         ),
                     ]);
                     const rowErrors = [...defaultErrors, ...errors];
-                    if (rowErrors.length > 0) {
+                    if (rowErrors.length === 0) {
                         try {
                             await this.repository.create(doc, {
                                 transaction,
