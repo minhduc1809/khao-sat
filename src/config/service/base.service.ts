@@ -188,7 +188,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
      * @returns Error strings
      */
     async validateAndTransformRowData(
-        row: string,
+        row: any,
         transaction: unknown,
         context?: any,
     ): Promise<{ doc: any; errors: string[] }> {
