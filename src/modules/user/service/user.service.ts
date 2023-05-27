@@ -12,8 +12,8 @@ import { CreateUserDto } from "@module/user/dto/create-user.dto";
 import { UserRepository } from "@module/user/repository/user-repository.interface";
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { SystemRole } from "./common/constant";
-import { User } from "./entities/user.entity";
+import { SystemRole } from "../common/constant";
+import { User } from "../entities/user.entity";
 
 @Injectable()
 export class UserService
