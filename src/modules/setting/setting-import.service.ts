@@ -24,25 +24,25 @@ export class SettingImportService extends BaseImportService<
     }
 
     async preprocessImport(
-        rows: any[],
+        rows: { index: number; row: any }[],
         transaction: unknown,
-    ): Promise<{ rows: any[]; context?: any }> {
+    ): Promise<{ rows: { index: number; row: any }[]; context?: any }> {
         return { rows };
     }
 
     async validateAndTransformRowData(
-        row: any,
+        rowData: { index: number; row: any },
         transaction: unknown,
         context?: any,
-    ): Promise<{ doc: any; errors: string[] }> {
-        return { doc: row, errors: [] };
+    ): Promise<{ doc: { index: number; row: Setting }; errors: string[] }> {
+        return { doc: rowData, errors: [] };
     }
 
     async insertRowData(
-        doc: Setting,
+        doc: { index: number; row: Setting },
         transaction: unknown,
         context?: any,
     ): Promise<Setting> {
-        return this.settingRepository.create(doc, { transaction });
+        return this.settingRepository.create(doc.row, { transaction });
     }
 }
