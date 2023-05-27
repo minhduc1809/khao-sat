@@ -105,7 +105,7 @@ export class BaseImportService<
         transaction: unknown,
         context?: any,
     ): Promise<E> {
-        const res = await this.repository.create(rowData.row.data, {
+        const res = await this.repository.create(rowData.row, {
             transaction,
         });
         return res;
