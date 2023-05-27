@@ -66,31 +66,31 @@ export class BaseImportService<
 
     /**
      * @override
-     * @param rows Rows
+     * @param rowDataList Rows
      * @param transaction Transaction
      * @returns Rows, Context (Context dùng trong import)
      */
     async preprocessImport(
-        rows: any[],
+        rowDataList: Array<{ index: number; row: any }>,
         transaction: unknown,
-    ): Promise<{ rows: any[]; context?: any }> {
-        return { rows };
+    ): Promise<{ rows: Array<{ index: number; row: any }>; context?: any }> {
+        return { rows: rowDataList };
     }
 
     /**
      * Logic xác thực dữ liệu
      * @override
-     * @param row Rows
+     * @param rowData Rows
      * @param transaction Transaction
      * @param context Context lấy từ hàm preprocessImport(), có thể bổ sung trong quá trình xử lý
      * @returns Error strings
      */
     async validateAndTransformRowData(
-        row: any,
+        rowData: { index: number; row: any },
         transaction: unknown,
         context?: any,
-    ): Promise<{ doc: any; errors: string[] }> {
-        return { doc: row, errors: [] };
+    ): Promise<{ doc: { index: number; row: any }; errors: string[] }> {
+        return { doc: rowData, errors: [] };
     }
 
     /**
@@ -101,19 +101,21 @@ export class BaseImportService<
      * @returns
      */
     async insertRowData(
-        doc: E,
+        rowData: { index: number; row: any },
         transaction: unknown,
         context?: any,
     ): Promise<E> {
-        const res = await this.repository.create(doc, { transaction });
+        const res = await this.repository.create(rowData.row.data, {
+            transaction,
+        });
         return res;
     }
 
     private async defaultValidateRowType(
-        row: string,
+        rowData: { index: number; row: any },
         RowClass: Type,
     ): Promise<string[]> {
-        const rowClass = plainToClass(RowClass, row);
+        const rowClass = plainToClass(RowClass, rowData.row);
         const errorData = validateSync(rowClass);
         const defaultErrors = errorData.reduce(
             (list, e) => list.concat(Object.values(e.constraints)),
@@ -136,17 +138,18 @@ export class BaseImportService<
         const transaction = await this.property.transaction.startTransaction();
         const limit = pLimit(256);
         let error = false;
+        const rowDataList = dto.rows.map((row, index) => ({ row, index }));
         const { rows, context } = await this.preprocessImport(
-            dto.rows,
+            rowDataList,
             transaction,
         );
         const validate: ImportResultDto["validate"] = await Promise.all(
-            rows.map((row, index) =>
+            rows.map((rowData, index) =>
                 limit(async () => {
                     const [defaultErrors, { doc, errors }] = await Promise.all([
-                        this.defaultValidateRowType(row, RowClass),
+                        this.defaultValidateRowType(rowData.row, RowClass),
                         this.validateAndTransformRowData(
-                            row,
+                            rowData,
                             transaction,
                             context,
                         ),
@@ -163,8 +166,8 @@ export class BaseImportService<
                     }
                     error = error || rowErrors.length > 0;
                     return {
-                        row,
-                        index,
+                        row: rowData.row,
+                        index: rowData.index,
                         rowErrors,
                     };
                 }),
