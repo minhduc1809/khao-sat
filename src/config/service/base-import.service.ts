@@ -33,8 +33,8 @@ export class BaseImportService<
     constructor(
         private readonly repository: R,
         private readonly property: {
-            transaction?: BaseTransaction;
-        } = {},
+            transaction: BaseTransaction;
+        },
     ) {}
 
     getImportDefinition(user: User, entity: Type<E>) {
