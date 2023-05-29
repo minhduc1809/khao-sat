@@ -25,7 +25,7 @@ class EntityDefinitionLoader {
 
     field(props: EntityDefinitionFieldProps) {
         return (target: any, propertyKey: string) => {
-            const propertyTarget = Reflect.getOwnMetadata(
+            const propertyTarget = Reflect.getMetadata(
                 "design:type",
                 target,
                 propertyKey,

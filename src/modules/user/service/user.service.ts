@@ -15,8 +15,8 @@ import { UserRepository } from "@module/user/repository/user-repository.interfac
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import bcrypt from "bcryptjs";
-import { SystemRole } from "./common/constant";
-import { User } from "./entities/user.entity";
+import { SystemRole } from "../common/constant";
+import { User } from "../entities/user.entity";
 
 @Injectable()
 export class UserService
