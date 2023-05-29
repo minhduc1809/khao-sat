@@ -66,15 +66,15 @@ export class BaseImportService<
 
     /**
      * @override
-     * @param rowDataList Rows
+     * @param rows Rows
      * @param transaction Transaction
      * @returns Rows, Context (Context dùng trong import)
      */
     async preprocessImport(
-        rowDataList: Array<{ index: number; row: any }>,
+        rows: Array<{ index: number; row: any }>,
         transaction: unknown,
     ): Promise<{ rows: Array<{ index: number; row: any }>; context?: any }> {
-        return { rows: rowDataList };
+        return { rows };
     }
 
     /**
@@ -105,7 +105,7 @@ export class BaseImportService<
         transaction: unknown,
         context?: any,
     ): Promise<E> {
-        const res = await this.repository.create(rowData.row.data, {
+        const res = await this.repository.create(rowData.row, {
             transaction,
         });
         return res;
