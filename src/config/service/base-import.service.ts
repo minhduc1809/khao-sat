@@ -34,6 +34,7 @@ export class BaseImportService<
         private readonly repository: R,
         private readonly property: {
             transaction: BaseTransaction;
+            async?: boolean;
         },
     ) {}
 
@@ -136,7 +137,7 @@ export class BaseImportService<
             throw ApiError.BadRequest("error-import-transaction-empty");
         }
         const transaction = await this.property.transaction.startTransaction();
-        const limit = pLimit(256);
+        const limit = pLimit(this.property?.async !== true ? 1 : 256);
         let error = false;
         const rowDataList = dto.rows.map((row, index) => ({ row, index }));
         const { rows, context } = await this.preprocessImport(
