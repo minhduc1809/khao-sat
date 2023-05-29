@@ -1,12 +1,12 @@
 import { StrObjectId } from "@common/constant";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
 
 @Schema({
-    collection: Table.ONE_SIGNAL_USER,
+    collection: Entity.ONE_SIGNAL_USER,
     timestamps: { createdAt: true, updatedAt: false },
 })
 export class OneSignalUser implements BaseEntity {
@@ -17,10 +17,10 @@ export class OneSignalUser implements BaseEntity {
     @Prop({ index: true, required: true })
     playerId: string;
 
-    @Prop({ index: true, ref: Table.AUTH, required: true })
+    @Prop({ index: true, ref: Entity.AUTH, required: true })
     auth: string;
 
-    @Prop({ index: true, ref: Table.USER, required: true })
+    @Prop({ index: true, ref: Entity.USER, required: true })
     user: string;
 
     @Prop()

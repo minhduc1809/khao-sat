@@ -11,7 +11,7 @@ import { LoginResponseDto } from "@module/auth/dto/login-response.dto";
 import { RefreshTokenDto } from "@module/auth/dto/refresh-token.dto";
 import { Auth } from "@module/auth/entities/auth.entity";
 import { AuthRepository } from "@module/auth/repository/auth-repository.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
 import { InjectRepository } from "@module/repository/common/repository";
 import { UserRepository } from "@module/user/repository/user-repository.interface";
@@ -34,9 +34,9 @@ import { BaseTransaction } from "@module/repository/common/base-transaction.inte
 @Injectable()
 export class AuthService extends BaseService<Auth, AuthRepository> {
     constructor(
-        @InjectRepository(Table.AUTH)
+        @InjectRepository(Entity.AUTH)
         private readonly authRepository: AuthRepository,
-        @InjectRepository(Table.USER)
+        @InjectRepository(Entity.USER)
         private readonly userRepository: UserRepository,
         @InjectTransaction()
         private readonly authTransaction: BaseTransaction,

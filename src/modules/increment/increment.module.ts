@@ -1,4 +1,4 @@
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
 import { Module } from "@nestjs/common";
 import { IncrementService } from "./increment.service";
@@ -6,7 +6,7 @@ import { IncrementMongoRepository } from "./repository/increment-mongo-repositor
 
 @Module({
     providers: [
-        RepositoryProvider(Table.INCREMENT, IncrementMongoRepository),
+        RepositoryProvider(Entity.INCREMENT, IncrementMongoRepository),
         IncrementService,
     ],
     exports: [IncrementService],

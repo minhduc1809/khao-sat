@@ -1,17 +1,20 @@
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
-import { UserMongoRepository } from "@module/user/repository/user-mongo.repository";
-import { Module } from "@nestjs/common";
-import { UserController } from "./user.controller";
-import { UserService } from "./user.service";
 import { TransactionProvider } from "@module/repository/common/transaction";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
+import { UserMongoRepository } from "@module/user/repository/user-mongo.repository";
+import { Module } from "@nestjs/common";
+import { UserImportController } from "./controller/user-import.controller";
+import { UserController } from "./controller/user.controller";
+import { UserService } from "./service/user.service";
+import { UserImportService } from "./service/user-import.service";
 
 @Module({
-    controllers: [UserController],
+    controllers: [UserController, UserImportController],
     providers: [
         UserService,
-        RepositoryProvider(Table.USER, UserMongoRepository),
+        UserImportService,
+        RepositoryProvider(Entity.USER, UserMongoRepository),
         TransactionProvider(MongoTransaction),
     ],
     exports: [UserService],
