@@ -195,8 +195,10 @@ export function BaseControllerFactory<E extends BaseEntity>(
             const importFields = EntityDefinition.getImportDefinition(
                 entity,
             ).map((def) => def.field);
-            const RowClass =
-                config.import?.dto || PickType(entity, importFields as any);
+            const RowClass = PickType(
+                config.import?.dto || entity,
+                importFields as any,
+            );
             return this.service
                 .getImportService()
                 .insertImport(user, dto, RowClass, {
@@ -210,8 +212,10 @@ export function BaseControllerFactory<E extends BaseEntity>(
             const importFields = EntityDefinition.getImportDefinition(
                 entity,
             ).map((def) => def.field);
-            const RowClass =
-                config.import?.dto || PickType(entity, importFields as any);
+            const RowClass = PickType(
+                config.import?.dto || entity,
+                importFields as any,
+            );
             return this.service
                 .getImportService()
                 .insertImport(user, dto, RowClass, {
