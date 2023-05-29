@@ -147,7 +147,7 @@ export class BaseImportService<
             rows.map((rowData, index) =>
                 limit(async () => {
                     const [defaultErrors, { doc, errors }] = await Promise.all([
-                        this.defaultValidateRowType(rowData.row, RowClass),
+                        this.defaultValidateRowType(rowData, RowClass),
                         this.validateAndTransformRowData(
                             rowData,
                             transaction,
