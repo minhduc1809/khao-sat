@@ -59,7 +59,10 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
         @Get(config.path?.importDefinition || "import/definition")
         @ApiListResponse(EntityDefinitionDto)
         async getImportDefinition(@ReqUser() user: User) {
-            return this.service.getImportDefinition(user, entity);
+            return this.service.getImportDefinition(
+                user,
+                config.import?.dto || entity,
+            );
         }
 
         @AllowSystemRoles(...config.roles)
@@ -82,8 +85,10 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             const importFields = EntityDefinition.getImportDefinition(
                 entity,
             ).map((def) => def.field);
-            const RowClass =
-                config.import?.dto || PickType(entity, importFields as any);
+            const RowClass = PickType(
+                config.import?.dto || entity,
+                importFields as any,
+            );
             return this.service.insertImport(user, dto, RowClass, {
                 dryRun: true,
             });
@@ -96,8 +101,10 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             const importFields = EntityDefinition.getImportDefinition(
                 entity,
             ).map((def) => def.field);
-            const RowClass =
-                config.import?.dto || PickType(entity, importFields as any);
+            const RowClass = PickType(
+                config.import?.dto || entity,
+                importFields as any,
+            );
             return this.service.insertImport(user, dto, RowClass, {
                 dryRun: false,
             });
