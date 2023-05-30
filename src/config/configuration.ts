@@ -32,7 +32,7 @@ export interface Configuration {
     microservice: {
         gRPC: {
             url: string;
-            packages: string[];
+            client: { [module: string]: { url: string } };
         };
         rabbitMQ: {
             url: string;
@@ -73,10 +73,17 @@ export default (): Configuration => {
         defaultAdminPassword: getEnv("SERVER_DEFAULT_ADMIN_PASSWORD", "admin"),
     };
 
+    const microserviceGrpcHost = getEnv("MICROSERVICE_GRPC_HOST", "localhost");
+    const microserviceGrpcPort = getEnv("MICROSERVICE_GRPC_PORT", "3001");
+
     const microservice: Configuration["microservice"] = {
         gRPC: {
-            url: getEnv("MICROSERVICE_GRPC_URL"),
-            packages: getEnv("MICROSERVICE_GRPC_PACKAGES")?.split(","),
+            url: `${microserviceGrpcHost}:${microserviceGrpcPort}`,
+            client: {
+                local: {
+                    url: `localhost:${microserviceGrpcPort}`,
+                },
+            },
         },
         rabbitMQ: {
             url: getEnv("MICROSERVICE_RABBITMQ_URL"),
