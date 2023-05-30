@@ -25,6 +25,27 @@ export enum QueueName {
     ONE_SIGNAL = "OneSignal",
 }
 
+export enum OperatorType {
+    EQUAL = "eq",
+    NOT_EQUAL = "ne",
+    CONTAIN = "contain",
+    NOT_CONTAIN = "not_contain",
+    LIKE = "like",
+    NOT_LIKE = "not_like",
+    START_WITH = "start",
+    END_WITH = "end",
+    LESS_EQUAL = "lte",
+    GREAT_EQUAL = "gte",
+    LESS_THAN = "lt",
+    GREAT_THAN = "gt",
+    BETWEEN = "between",
+    NOT_BETWEEN = "not_between",
+    INCLUDE = "in",
+    NOT_INCLUDE = "not_in",
+    NOT_NULL = "not_null",
+    NULL = "null",
+}
+
 export const AllowMimeTypes: Array<{ ext: string; type: string }> = [
     { ext: "webp", type: "image/webp" },
     { ext: "bmp", type: "image/bmp" },

@@ -6,16 +6,17 @@ export type DeleteManyResult = { n?: number; deleted: number };
 export type GetByIdQuery = Pick<CommonQueryDto, "select" | "population">;
 export type GetOneQuery = Pick<
     CommonQueryDto,
-    "select" | "sort" | "population"
+    "select" | "sort" | "filters" | "population"
 >;
 export type GetManyQuery = Pick<
     CommonQueryDto,
-    "select" | "sort" | "population"
+    "select" | "sort" | "filters" | "population"
 >;
 export type GetPageQuery = Pick<
     CommonQueryDto,
-    "select" | "sort" | "page" | "limit" | "skip" | "population"
+    "select" | "sort" | "page" | "limit" | "skip" | "filters" | "population"
 >;
+
 export type GetBatchQuery = Pick<
     CommonQueryDto,
     "select" | "limit" | "population"
