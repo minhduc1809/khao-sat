@@ -36,6 +36,8 @@ export enum OperatorType {
     NOT_EQUAL = "ne",
     CONTAIN = "contain",
     NOT_CONTAIN = "not_contain",
+    LIKE = "like",
+    NOT_LIKE = "not_like",
     START_WITH = "start",
     END_WITH = "end",
     LESS_EQUAL = "lte",

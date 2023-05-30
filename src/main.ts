@@ -1,5 +1,5 @@
 import { Configuration } from "@config/configuration";
-import { PROTO_PATH } from "@module/microservice/grpc/common/constant";
+import { getServerGrpcConfig } from "@module/microservice/grpc/common/constant";
 import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
@@ -90,11 +90,13 @@ async function bootstrap() {
     app.use(json({ limit: "50mb" }));
     app.use(urlencoded({ limit: "50mb", extended: true }));
 
+    const protoConfig = getServerGrpcConfig();
+
     app.connectMicroservice<GrpcOptions>({
         transport: Transport.GRPC,
         options: {
-            package: gRPC.packages,
-            protoPath: PROTO_PATH,
+            package: protoConfig.packages,
+            protoPath: protoConfig.paths,
             url: gRPC.url,
         },
     });
