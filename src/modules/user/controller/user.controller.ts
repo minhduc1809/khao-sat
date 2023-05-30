@@ -5,11 +5,12 @@ import { ChangePasswordDto } from "@module/user/dto/change-password.dto";
 import { CreateUserDto } from "@module/user/dto/create-user.dto";
 import { UpdateUserDto } from "@module/user/dto/update-user.dto";
 import { UserConditionDto } from "@module/user/dto/user-condition.dto";
-import { UserService } from "@module/user/user.service";
+
 import { Body, Controller, Get, Put, Req } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { Request } from "express";
-import { User } from "./entities/user.entity";
+import { User } from "../entities/user.entity";
+import { UserService } from "../service/user.service";
 
 @Controller("user")
 @ApiTags("user")
@@ -18,6 +19,11 @@ export class UserController extends BaseControllerFactory<User>(
     UserConditionDto,
     CreateUserDto,
     UpdateUserDto,
+    {
+        import: {
+            enable: false,
+        },
+    },
 ) {
     constructor(private readonly userService: UserService) {
         super(userService);

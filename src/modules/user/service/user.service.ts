@@ -3,7 +3,7 @@ import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 import { InjectRepository } from "@module/repository/common/repository";
 import { InjectTransaction } from "@module/repository/common/transaction";
@@ -15,8 +15,8 @@ import { UserRepository } from "@module/user/repository/user-repository.interfac
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import bcrypt from "bcryptjs";
-import { SystemRole } from "./common/constant";
-import { User } from "./entities/user.entity";
+import { SystemRole } from "../common/constant";
+import { User } from "../entities/user.entity";
 
 @Injectable()
 export class UserService
@@ -24,14 +24,17 @@ export class UserService
     implements OnApplicationBootstrap
 {
     constructor(
-        @InjectRepository(Table.USER)
+        @InjectRepository(Entity.USER)
         private readonly userRepository: UserRepository,
         private readonly settingService: SettingService,
         private readonly configService: ConfigService<Configuration>,
         @InjectTransaction()
-        private readonly transaction: BaseTransaction,
+        private readonly userTransaction: BaseTransaction,
     ) {
-        super(userRepository, { notFoundCode: "error-user-not-found" });
+        super(userRepository, {
+            notFoundCode: "error-user-not-found",
+            transaction: userTransaction,
+        });
     }
 
     async onApplicationBootstrap() {
@@ -71,15 +74,15 @@ export class UserService
 
     async create(user: User, dto: CreateUserDto): Promise<User> {
         dto.password = await createUserPassword(dto.password);
-        const t = await this.transaction.startTransaction();
+        const t = await this.userTransaction.startTransaction();
         try {
             const res = await this.userRepository.create(dto, {
                 transaction: t,
             });
-            await this.transaction.commitTransaction(t);
+            await this.userTransaction.commitTransaction(t);
             return res;
         } catch (err) {
-            await this.transaction.abortTransaction(t);
+            await this.userTransaction.abortTransaction(t);
             throw err;
         }
     }

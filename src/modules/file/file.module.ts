@@ -1,5 +1,5 @@
 import { FileMongoRepository } from "@module/file/repository/file-mongo.repository";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -20,7 +20,7 @@ import { FilePublicController } from "./file-public.controller";
     ],
     providers: [
         FileService,
-        RepositoryProvider(Table.FILE, FileMongoRepository),
+        RepositoryProvider(Entity.FILE, FileMongoRepository),
     ],
     controllers: [FileController, FilePublicController],
 })

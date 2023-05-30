@@ -2,7 +2,7 @@ import { Configuration } from "@config/configuration";
 import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { AuthRepository } from "@module/auth/repository/auth-repository.interface";
 import { InjectRedisClient } from "@module/redis/redis-client.provider";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { InjectRepository } from "@module/repository/common/repository";
 import { SystemRole } from "@module/user/common/constant";
 import { UserRepository } from "@module/user/repository/user-repository.interface";
@@ -20,9 +20,9 @@ import fetch from "node-fetch";
 export class SsoService {
     private JWKS_CERTS_KEY = "jwts:certs";
     constructor(
-        @InjectRepository(Table.USER)
+        @InjectRepository(Entity.USER)
         private readonly userRepository: UserRepository,
-        @InjectRepository(Table.AUTH)
+        @InjectRepository(Entity.AUTH)
         private readonly authRepository: AuthRepository,
         @InjectRedisClient()
         private readonly redis: Redis,

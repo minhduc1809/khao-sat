@@ -5,7 +5,7 @@ import { BaseService } from "@config/service/base.service";
 import { RefreshJwtPayload } from "@module/auth/auth.interface";
 import { Auth } from "@module/auth/entities/auth.entity";
 import { AuthRepository } from "@module/auth/repository/auth-repository.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
 import { InjectRepository } from "@module/repository/common/repository";
 import { UserRepository } from "@module/user/repository/user-repository.interface";
@@ -16,18 +16,22 @@ import { JwtService } from "@nestjs/jwt";
 import { LogoutDto } from "@module/auth/dto/logout.dto";
 import { User } from "@module/user/entities/user.entity";
 import { UAParser } from "ua-parser-js";
+import { InjectTransaction } from "@module/repository/common/transaction";
+import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 
 @Injectable()
 export class AuthService extends BaseService<Auth, AuthRepository> {
     constructor(
-        @InjectRepository(Table.AUTH)
+        @InjectRepository(Entity.AUTH)
         private readonly authRepository: AuthRepository,
-        @InjectRepository(Table.USER)
+        @InjectRepository(Entity.USER)
         private readonly userRepository: UserRepository,
+        @InjectTransaction()
+        private readonly authTransaction: BaseTransaction,
         private readonly configService: ConfigService<Configuration>,
         private readonly jwtService: JwtService,
     ) {
-        super(authRepository);
+        super(authRepository, { transaction: authTransaction });
     }
 
     // async login(req: Request, dto: LoginRequestDto): Promise<LoginResponseDto> {

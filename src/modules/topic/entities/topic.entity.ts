@@ -1,10 +1,10 @@
 import { StrObjectId } from "@common/constant";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { HydratedDocument } from "mongoose";
 
-@Schema({ collection: Table.TOPIC })
+@Schema({ collection: Entity.TOPIC })
 export class Topic implements BaseEntity {
     @StrObjectId()
     _id: string;

@@ -33,6 +33,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         private readonly model: Model<E>,
         private readonly option: BaseRepositoryOption = {},
     ) {}
+
     async create(
         document: CreateDocument<E>,
         options?: BaseCommandOption<ClientSession>,
@@ -81,7 +82,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     ): Promise<E> {
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
-            .findOne(conditions)
+            .findOne(MongoUtil.getCondition(conditions, query?.filters))
             .populate<any>(
                 MongoUtil.getPopulate(
                     query?.population || this.option.populate?.getOne,
@@ -97,7 +98,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     ): Promise<E[]> {
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
-            .find(conditions)
+            .find(MongoUtil.getCondition(conditions, query?.filters))
             .populate<any>(
                 MongoUtil.getPopulate(
                     query?.population || this.option.populate?.getMany,
@@ -112,10 +113,14 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: GetPageQuery & BaseQueryOption<ClientSession>,
     ): Promise<PageableDto<any>> {
         const mongooseOptions = this.getMongooseOption(query);
+        const finalCondition = MongoUtil.getCondition(
+            conditions,
+            query?.filters,
+        );
         const [total, result] = await Promise.all([
-            this.count(conditions),
+            this.count(finalCondition),
             this.model
-                .find(conditions)
+                .find(finalCondition)
                 .populate<any>(
                     MongoUtil.getPopulate(
                         query?.population || this.option.populate?.getPage,
@@ -279,11 +284,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         return null;
     }
 
-    insertImport(
-        data: E[],
-        options?: { dryRun: boolean } & BaseQueryOption<ClientSession>,
-    ): Promise<{ [index: number]: string[] }> {
-        // TODO: Implement mongo insert import
-        return null;
+    getRepositoryErrors(err: Error): string[] {
+        throw new Error("Method not implemented.");
     }
 }

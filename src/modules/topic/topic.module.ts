@@ -1,4 +1,4 @@
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
 import { TopicMongoRepository } from "@module/topic/repository/topic-mongo.repository";
 import { UserTopicMongoRepository } from "@module/topic/repository/user-topic-mongo.repository";
@@ -8,8 +8,8 @@ import { TopicService } from "./topic.service";
 @Module({
     providers: [
         TopicService,
-        RepositoryProvider(Table.TOPIC, TopicMongoRepository),
-        RepositoryProvider(Table.USER_TOPIC, UserTopicMongoRepository),
+        RepositoryProvider(Entity.TOPIC, TopicMongoRepository),
+        RepositoryProvider(Entity.USER_TOPIC, UserTopicMongoRepository),
     ],
 })
 export class TopicModule {}

@@ -1,3 +1,3 @@
-import * as Table from "./common/table";
+import * as Entity from "./common/entity";
 
-export { Table };
+export { Entity };

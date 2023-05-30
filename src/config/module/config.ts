@@ -1,6 +1,7 @@
 import { TransformResponseInterceptor } from "@common/interceptor/transform-response.interceptor";
 import configuration from "@config/configuration";
 import { HttpExceptionFilter } from "@config/exception/http-exception.filter";
+import { MicroserviceModule } from "@module/microservice/microservice.module";
 import { MongooseConfigService } from "@module/repository/mongo/mongoose-config.service";
 import { RepositoryModule } from "@module/repository/repository.module";
 import { BullModule } from "@nestjs/bull";
@@ -49,6 +50,7 @@ export const DefaultModules: Array<
         inject: [ConfigService],
     }),
     RepositoryModule,
+    MicroserviceModule,
 ];
 
 export const DefaultProviders: Provider[] = [

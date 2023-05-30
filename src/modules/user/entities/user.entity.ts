@@ -2,14 +2,14 @@ import { StrObjectId } from "@common/constant";
 import { EntityDefinition } from "@common/constant/class/entity-definition";
 import { IsYYYYMMDD } from "@common/decorator/validate.decorator";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { Table } from "@module/repository";
+import { Entity } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsEmail, IsEnum, IsOptional, IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
 import { Gender, SystemRole } from "../common/constant";
 
 @Schema({
-    collection: Table.USER,
+    collection: Entity.USER,
     timestamps: true,
 })
 export class User implements BaseEntity {

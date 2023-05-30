@@ -1,5 +1,5 @@
 import { GetManyQuery, GetPageQuery } from "@common/constant";
-import { getImportDefinition } from "@common/constant/class/entity-definition";
+import { EntityDefinition } from "@common/constant/class/entity-definition";
 import {
     ApiCondition,
     ApiGet,
@@ -88,7 +88,9 @@ export function BaseControllerFactory<E extends BaseEntity>(
             enable: true,
         },
     },
-): Type<BaseController<E>> {
+): new (
+    service: BaseService<E, BaseRepository<E, unknown>>,
+) => BaseController<E> {
     const createPipe = new AbstractValidationPipe(
         { whitelist: true },
         { body: createDto },
@@ -168,7 +170,9 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @BaseRouteSetup("importDefinition", config, "get")
         @ApiListResponse(EntityDefinitionDto)
         async getImportDefinition(@ReqUser() user: User) {
-            return this.service.getImportDefinition(user, entity);
+            return this.service
+                .getImportService()
+                .getImportDefinition(user, config.import?.dto || entity);
         }
 
         @BaseRouteSetup("importXlsxTemplate", config, "get")
@@ -177,42 +181,57 @@ export function BaseControllerFactory<E extends BaseEntity>(
             @Res() res: Response,
             @Next() next: NextFunction,
         ) {
-            return this.service.getImportTemplate(user, entity, res, next);
+            return this.service
+                .getImportService()
+                .getImportTemplate(user, entity, res, next);
         }
 
         @BaseRouteSetup("importValidate", config, "post")
-        @ApiListResponse(ImportResultDto)
+        @ApiRecordResponse(ImportResultDto)
         async importValidate(
             @ReqUser() user: User,
             @Body() dto: BaseImportDto,
         ) {
-            const importFields = getImportDefinition(entity).map(
-                (def) => def.field,
+            const importFields = EntityDefinition.getImportDefinition(
+                entity,
+            ).map((def) => def.field);
+            const RowClass = PickType(
+                config.import?.dto || entity,
+                importFields as any,
             );
-            const RowClass =
-                config.import?.dto || PickType(entity, importFields as any);
-            return this.service.insertImport(user, dto, RowClass, "validate");
+            return this.service
+                .getImportService()
+                .insertImport(user, dto, RowClass, {
+                    dryRun: true,
+                });
         }
 
         @BaseRouteSetup("importInsert", config, "post")
-        @ApiListResponse(ImportResultDto)
+        @ApiRecordResponse(ImportResultDto)
         async importInsert(@ReqUser() user: User, @Body() dto: BaseImportDto) {
-            const importFields = getImportDefinition(entity).map(
-                (def) => def.field,
+            const importFields = EntityDefinition.getImportDefinition(
+                entity,
+            ).map((def) => def.field);
+            const RowClass = PickType(
+                config.import?.dto || entity,
+                importFields as any,
             );
-            const RowClass =
-                config.import?.dto || PickType(entity, importFields as any);
-            return this.service.insertImport(user, dto, RowClass, "insert");
+            return this.service
+                .getImportService()
+                .insertImport(user, dto, RowClass, {
+                    dryRun: false,
+                });
         }
 
         @BaseRouteSetup("exportDefinition", config, "get")
         @ApiListResponse(EntityDefinitionDto)
         async getExportDefinition(@ReqUser() user: User) {
-            return this.service.getExportDefinition(user, entity);
+            return this.service
+                .getImportService()
+                .getExportDefinition(user, entity);
         }
 
         @BaseRouteSetup("exportXlsx", config, "post")
-        @ApiListResponse(EntityDefinitionDto)
         @ApiCondition()
         @ApiGet({ mode: "many" })
         async getExport(
@@ -223,15 +242,17 @@ export function BaseControllerFactory<E extends BaseEntity>(
             @Res() res: Response,
             @Next() next: NextFunction,
         ) {
-            return this.service.getExport(
-                user,
-                entity,
-                conditions,
-                query,
-                exportQuery,
-                res,
-                next,
-            );
+            return this.service
+                .getImportService()
+                .getExport(
+                    user,
+                    entity,
+                    conditions,
+                    query,
+                    exportQuery,
+                    res,
+                    next,
+                );
         }
     }
     return Controller;

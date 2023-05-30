@@ -57,7 +57,7 @@ export const BaseRouteSetup = (
         "importInsert",
     ];
 
-    const useImport = config.import?.enable || true;
+    const useImport = config.import?.enable ?? true;
     if (importRoute.includes(route) && useImport !== true) {
         return applyDecorators();
     }
