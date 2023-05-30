@@ -1,8 +1,10 @@
 import { Controller } from "@nestjs/common";
 import { GrpcMethod } from "@nestjs/microservices";
+import { ApiTags } from "@nestjs/swagger";
 import { MicroserviceService } from "./microservice.service";
 
-@Controller()
+@Controller("microservice")
+@ApiTags("microservice")
 export class MicroserviceController {
     constructor(private readonly microserviceSerice: MicroserviceService) {}
 
