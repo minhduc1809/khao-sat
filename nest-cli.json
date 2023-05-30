@@ -9,7 +9,7 @@
         "watchAssets": true
       },
       {
-        "include": "modules/microservice/grpc/proto/*.proto",
+        "include": "modules/microservice/grpc/proto/**/*.proto",
         "watchAssets": true
       }
     ],
