@@ -24,7 +24,7 @@ export type UpdateDocument<E extends BaseEntity> = Partial<CreateDocument<E>>;
 
 export type QueryCondition<E extends BaseEntity> = {
     [P in keyof E]?: boolean | number | bigint | string | Date | object;
-};
+} & { [key: string]: boolean | number | bigint | string | Date | object };
 
 type BasePopulateKey =
     | "getById"
@@ -54,6 +54,7 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
         document: CreateDocument<E>,
         options?: BaseCommandOption<T>,
     ): Promise<E>;
+
     insertMany(
         documents: CreateDocument<E>[],
         options?: BaseCommandOption<T>,
@@ -83,6 +84,8 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
         conditions: any,
         query?: GetBatchQuery & BaseQueryOption<T>,
     ): AsyncGenerator<E[], E[], string>;
+
+    distinct<Type = any>(field: string, conditions?: any): Promise<Type[]>;
 
     updateById(
         id: string,
