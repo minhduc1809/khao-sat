@@ -1,15 +1,15 @@
 import { Configuration } from "@config/configuration";
+import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import fs from "fs";
-import path from "path";
 import {
     ClientProvider,
     ClientsModuleOptionsFactory,
     ClientsProviderAsyncOptions,
     Transport,
 } from "@nestjs/microservices";
+import fs from "fs";
+import path from "path";
 import { getClientGrpcConfig } from "./constant";
-import { Inject, Injectable } from "@nestjs/common";
 
 const getGrpclientProvider = (module: string) => `${module}_grpc-client`;
 export const InjectGrpcClient = (module: string) =>
@@ -35,7 +35,6 @@ export const GrpcClientFactory = (
                     }).gRPC.client[module]?.url,
                 },
             };
-            console.log(config);
             return config;
         }
     }
