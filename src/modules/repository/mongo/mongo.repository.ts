@@ -164,6 +164,13 @@ export abstract class MongoRepository<E extends BaseEntity>
         }
     }
 
+    async distinct<Type = any>(
+        field: string,
+        conditions?: any,
+    ): Promise<Type[]> {
+        return this.model.distinct<Type>(field, conditions);
+    }
+
     updateById(
         id: string,
         update: UpdateQuery<E>,
