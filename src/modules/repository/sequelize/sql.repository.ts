@@ -34,6 +34,7 @@ import {
     CreateDocument,
     QueryCondition,
 } from "../common/base-repository.interface";
+import { NotImplementedException } from "@nestjs/common";
 
 export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E, Transaction>
@@ -155,6 +156,10 @@ export abstract class SqlRepository<E extends BaseEntity>
                 return;
             }
         }
+    }
+
+    distinct<Type = any>(field: string, conditions?: any): Promise<Type[]> {
+        throw new NotImplementedException();
     }
 
     async updateById(
