@@ -251,7 +251,9 @@ export abstract class SqlRepository<E extends BaseEntity>
             transaction: options?.transaction,
         });
         if (res) {
-            await res.destroy();
+            await res.destroy({
+                transaction: options?.transaction,
+            });
             return res as any;
         }
         return null;
