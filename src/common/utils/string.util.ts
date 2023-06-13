@@ -64,22 +64,26 @@ export class StringUtil {
             .trim();
     }
 
+    // TODO: Update base;
     static regexMatch(keyword: string): string {
-        const str = this.removeAccents(
-            keyword.replace(
-                /!|@|%|\^|\*|\(|\)|\+|=|<|>|\?|\/|,|:|;|'|"|&|#|\[|\]|~|\$|_|`|-|{|}|\||\\/g,
-                "",
-            ),
-        )
-            .replace(/a|â|ă/g, "[aàáạảãâầấậẩẫăằắặẳẵ]")
-            .replace(/e|ê/g, "[eèéẹẻẽêềếệểễ]")
-            .replace(/i/g, "[iìíịỉĩ]")
-            .replace(/o|ô|ơ/g, "[oòóọỏõôồốộổỗơờớợởỡ]")
-            .replace(/u|ư/g, "[uùúụủũưừứựửữ]")
-            .replace(/y/g, "[yỳýỵỷỹ]")
-            .replace(/d|đ/g, "[dđ]")
-            .trim();
-        return str;
+        if (keyword) {
+            const str = this.removeAccents(
+                keyword.replace(
+                    /!|@|%|\^|\*|\(|\)|\+|=|<|>|\?|\/|,|:|;|'|"|&|#|\[|\]|~|\$|_|`|-|{|}|\||\\/g,
+                    "",
+                ),
+            )
+                .replace(/a|â|ă/g, "[aàáạảãâầấậẩẫăằắặẳẵ]")
+                .replace(/e|ê/g, "[eèéẹẻẽêềếệểễ]")
+                .replace(/i/g, "[iìíịỉĩ]")
+                .replace(/o|ô|ơ/g, "[oòóọỏõôồốộổỗơờớợởỡ]")
+                .replace(/u|ư/g, "[uùúụủũưừứựửữ]")
+                .replace(/y/g, "[yỳýỵỷỹ]")
+                .replace(/d|đ/g, "[dđ]")
+                .trim();
+            return str;
+        }
+        return keyword;
     }
 
     static removeAccents(str: string): string {
