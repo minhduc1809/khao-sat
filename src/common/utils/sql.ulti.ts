@@ -62,6 +62,7 @@ class SqlUtilLoader {
         }
     }
 
+    // TODO: Update base;
     getCondition<E extends BaseEntity>(
         condition: QueryCondition<E>,
         filters: CommonQueryDto["filters"],
@@ -71,8 +72,8 @@ class SqlUtilLoader {
             if (!(item.field in res)) {
                 res[item.field] = {};
             }
-            if (item.values && item.values.length) {
-                const regex = StringUtil.regexMatch(item.values[0].toString());
+            if (item.values) {
+                const regex = StringUtil.regexMatch(item.values[0]?.toString());
                 switch (item.operator) {
                     // 4 phép so sánh string thì sẽ dùng REGEX
                     case OperatorType.CONTAIN:
@@ -82,15 +83,13 @@ class SqlUtilLoader {
                         break;
                     }
                     case OperatorType.START_WITH: {
-                        res[item.field][
-                            OperatorSqlOptions[item.operator]
-                        ] = `^${regex}`;
+                        res[item.field][OperatorSqlOptions[item.operator]] =
+                            (regex && `^${regex}`) || null;
                         break;
                     }
                     case OperatorType.END_WITH: {
-                        res[item.field][
-                            OperatorSqlOptions[item.operator]
-                        ] = `${regex}$`;
+                        res[item.field][OperatorSqlOptions[item.operator]] =
+                            (regex && `${regex}$`) || null;
                         break;
                     }
                     // LƯU Ý: Phép equal, not equal không áp dụng regex nên bắt buộc chuỗi kí tự phải chính xác theo case-sensitive
@@ -101,7 +100,7 @@ class SqlUtilLoader {
                     case OperatorType.GREAT_EQUAL:
                     case OperatorType.GREAT_THAN: {
                         res[item.field][OperatorSqlOptions[item.operator]] =
-                            item.values[0];
+                            item.values[0] || null;
                         break;
                     }
                     case OperatorType.BETWEEN:
@@ -120,18 +119,26 @@ class SqlUtilLoader {
                         res[item.field][Op.is] = null;
                         break;
                     }
+                    case OperatorType.LIKE: {
+                        res[item.field][Op.like] = item.values[0] || null;
+                        break;
+                    }
+                    case OperatorType.NOT_LIKE: {
+                        res[item.field][Op.notLike] = item.values[0] || null;
+                        break;
+                    }
                     default: {
-                        res[item.field][Op.eq] = item.values[0];
+                        res[item.field][Op.eq] = item.values[0] || null;
                         break;
                     }
                 }
             }
         });
+
         // Các điều kiện trong condition sẽ quan trọng hơn, mặc định operator là Equal
-        Object.entries(condition).map(([key, value]) => {
+        Object.entries(condition || {}).map(([key, value]) => {
             res[key] = { [Op.eq]: value };
         });
-
         return res;
     }
 
