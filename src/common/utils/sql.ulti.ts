@@ -111,6 +111,13 @@ class SqlUtilLoader {
                             item.values;
                         break;
                     }
+                    default: {
+                        res[item.field][Op.eq] = item.values[0];
+                        break;
+                    }
+                }
+            } else if (!item.values) {
+                switch (item.operator) {
                     case OperatorType.NOT_NULL: {
                         res[item.field][Op.not] = null;
                         break;
