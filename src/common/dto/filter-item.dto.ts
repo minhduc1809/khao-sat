@@ -10,5 +10,6 @@ export class FilterItemDto {
     operator?: OperatorType;
 
     @IsArray()
-    values: (string | number)[];
+    @IsOptional()
+    values?: (string | number)[];
 }
