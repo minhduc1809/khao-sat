@@ -143,6 +143,7 @@ export class FileService implements OnApplicationBootstrap {
             data,
         };
         const resFile = await this.fileRepository.create(doc);
+        resFile.data = undefined;
         return { file: resFile, url: this.getUrl(resFile) };
     }
 
