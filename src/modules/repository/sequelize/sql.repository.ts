@@ -51,7 +51,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.create(document as any, {
             transaction: options?.transaction,
         });
-        return res as any;
+        return res.toJSON();
     }
 
     async insertMany(
@@ -76,7 +76,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             ),
             transaction: query?.transaction,
         });
-        return res as any;
+        return res.toJSON();
     }
 
     async getOne(
@@ -91,7 +91,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             ),
             transaction: query?.transaction,
         });
-        return res as any;
+        return res.toJSON();
     }
 
     async getMany(
@@ -107,7 +107,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             order: SqlUtil.getOrder(query?.sort),
             transaction: query?.transaction,
         });
-        return res as any[];
+        return res.map((doc) => doc.toJSON());
     }
 
     async getPage(
@@ -115,16 +115,18 @@ export abstract class SqlRepository<E extends BaseEntity>
         query?: GetPageQuery & BaseQueryOption<Transaction>,
     ): Promise<PageableDto<E>> {
         const [rows, count] = await Promise.all([
-            await this.model.findAll({
-                where: SqlUtil.getCondition(conditions, query?.filters),
-                attributes: SqlUtil.getAttributes(query?.select),
-                offset: query?.skip,
-                limit: query?.limit,
-                order: SqlUtil.getOrder(query?.sort),
-                include: SqlUtil.getIncludeable(
-                    query?.population || this.option?.populate?.getPage,
-                ),
-            }),
+            await this.model
+                .findAll({
+                    where: SqlUtil.getCondition(conditions, query?.filters),
+                    attributes: SqlUtil.getAttributes(query?.select),
+                    offset: query?.skip,
+                    limit: query?.limit,
+                    order: SqlUtil.getOrder(query?.sort),
+                    include: SqlUtil.getIncludeable(
+                        query?.population || this.option?.populate?.getPage,
+                    ),
+                })
+                .then((list) => list.map((row) => row.toJSON())),
             await this.model.count({
                 where: SqlUtil.getCondition(conditions, query?.filters),
             }),
@@ -141,15 +143,17 @@ export abstract class SqlRepository<E extends BaseEntity>
             if (previousId) {
                 Object.assign(conditions, { _id: { [Op.gt]: previousId } });
             }
-            const res = await this.model.findAll({
-                where: conditions,
-                attributes: SqlUtil.getAttributes(query?.select),
-                limit: query?.limit,
-                include: SqlUtil.getIncludeable(
-                    query?.population || this.option?.populate?.getBatch,
-                ),
-                transaction: query?.transaction,
-            });
+            const res = await this.model
+                .findAll({
+                    where: conditions,
+                    attributes: SqlUtil.getAttributes(query?.select),
+                    limit: query?.limit,
+                    include: SqlUtil.getIncludeable(
+                        query?.population || this.option?.populate?.getBatch,
+                    ),
+                    transaction: query?.transaction,
+                })
+                .then((list) => list.map((row) => row.toJSON()));
             if (res.length > 0) {
                 yield res as any[];
             } else {
@@ -179,9 +183,9 @@ export abstract class SqlRepository<E extends BaseEntity>
                 transaction: query?.transaction,
             });
             if (query?.new === true) {
-                return res as any;
+                return res.toJSON();
             } else {
-                return doc as any;
+                return doc.toJSON();
             }
         } else {
             if (query?.upsert === true) {
@@ -211,9 +215,9 @@ export abstract class SqlRepository<E extends BaseEntity>
                 transaction: query?.transaction,
             });
             if (query?.new === true) {
-                return res as any;
+                return res.toJSON();
             } else {
-                return doc as any;
+                return doc.toJSON();
             }
         } else {
             if (query?.upsert === true) {
@@ -254,7 +258,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             await res.destroy({
                 transaction: options?.transaction,
             });
-            return res as any;
+            return res.toJSON();
         }
         return null;
     }
@@ -270,7 +274,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         });
         if (res) {
             await res.destroy({ transaction: query?.transaction });
-            return res as any;
+            return res.toJSON();
         }
         return null;
     }
