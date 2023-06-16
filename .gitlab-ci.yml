@@ -5,21 +5,64 @@ stages:
 
 variables:
   CONTAINER_DEVELOP_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
-  CONTAINER_TAG_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
   CONTAINER_RELEASE_IMAGE: $CI_REGISTRY_IMAGE:latest
+  CONTAINER_TAG_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+  CREATE_MAIN_TAG: $CI_COMMIT_TAG && $CI_COMMIT_REF_NAME == main
 
 before_script:
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
-build-develop:
+# Build khi push vào nhánh develop(/...)
+# Ví dụ:
+# - develop
+# - develop/project-1
+
+build_develop:
   stage: build
   script:
-    - echo $CONTAINER_DEVELOP_IMAGE
-    - echo $CONTAINER_TAG_IMAGE
-    - echo $CONTAINER_RELEASE_IMAGE
-    - echo $CI_COMMIT_REF_SLUG
-    - echo $CI_COMMIT_REF_NAME
+    - DOCKER_BUILDKIT=1 docker build -t $CONTAINER_DEVELOP_IMAGE .
   tags:
-    - build-develop
+    - develop
   only:
     - /^develop(\/[\w-]+)?$/
+
+# Build khi tạo tag
+build_tag:
+  rules:
+    - if: $CREATE_MAIN_TAG
+  stage: build
+  script:
+    - DOCKER_BUILDKIT=1 docker build -t $CONTAINER_RELEASE_IMAGE .
+    - docker tag $CONTAINER_RELEASE_IMAGE $CONTAINER_TAG_IMAGE
+    - docker push $CONTAINER_RELEASE_IMAGE
+    - docker push $CONTAINER_TAG_IMAGE
+  tags:
+    - release
+
+# Test build image
+test:
+  rules:
+    - if: $CI_COMMIT_REF_NAME =~ /^develop(\/[\w-]+)?$/
+      variables:
+        CONTAINER_TEST_IMAGE: $CONTAINER_DEVELOP_IMAGE
+    - if: $CREATE_MAIN_TAG
+      variables:
+        CONTAINER_TEST_IMAGE: $CONTAINER_RELEASE_IMAGE
+  tags:
+    - develop
+    - release
+  script:
+    - docker run $CONTAINER_TEST_IMAGE npm run lint
+
+release_job:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: $CREATE_MAIN_TAG
+  script:
+    - echo "Releasing" $CI_COMMIT_TAG "..."
+  release:
+    tag_name: '$CI_COMMIT_TAG'
+    description: '$CI_COMMIT_TAG_MESSAGE'
+  tags:
+    - release
