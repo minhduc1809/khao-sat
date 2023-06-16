@@ -1,0 +1,53 @@
+stages:
+  - build
+  # - test
+  - release
+
+variables:
+  CONTAINER_DEVELOP_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  CONTAINER_RELEASE_IMAGE: $CI_REGISTRY_IMAGE:latest
+  CONTAINER_TAG_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+
+before_script:
+  - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+# Build khi push vào nhánh develop(/...)
+# Ví dụ:
+# - develop
+# - develop/project-1
+build_develop:
+  stage: build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME == "develop"
+  script:
+    - DOCKER_BUILDKIT=1 docker build -t $CONTAINER_DEVELOP_IMAGE .
+    - docker push $CONTAINER_DEVELOP_IMAGE
+  tags:
+    - develop
+
+# Build khi tạo tag tại nhánh main
+build_tag:
+  rules:
+    - if: $CI_COMMIT_TAG && $CI_COMMIT_REF_NAME == "main"
+  stage: build
+  script:
+    - DOCKER_BUILDKIT=1 docker build -t $CONTAINER_RELEASE_IMAGE .
+    - docker tag $CONTAINER_RELEASE_IMAGE $CONTAINER_TAG_IMAGE
+    - docker push $CONTAINER_RELEASE_IMAGE
+    - docker push $CONTAINER_TAG_IMAGE
+  tags:
+    - release
+
+# Release khi tạo tag tại nhánh main
+release_job:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: $CI_COMMIT_TAG && $CI_COMMIT_REF_NAME == "main"
+  script:
+    - echo "Releasing" $CI_COMMIT_TAG "..."
+  release:
+    tag_name: '$CI_COMMIT_TAG'
+    description: '$CI_COMMIT_TAG_MESSAGE'
+  tags:
+    - release
