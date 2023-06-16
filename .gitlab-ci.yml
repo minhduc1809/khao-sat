@@ -18,13 +18,11 @@ before_script:
 build_develop:
   stage: build
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME == "develop"
   script:
     - DOCKER_BUILDKIT=1 docker build -t $CONTAINER_DEVELOP_IMAGE .
     - docker push $CONTAINER_DEVELOP_IMAGE
   tags:
-    - develop
-  only:
     - develop
 
 # Build khi tạo tag tại nhánh main
