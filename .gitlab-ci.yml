@@ -10,9 +10,6 @@ variables:
 
 before_script:
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-  - echo $CONTAINER_DEVELOP_IMAGE
-  - echo $CONTAINER_RELEASE_IMAGE
-  - echo $CONTAINER_TAG_IMAGE
 
 # Build khi push vào nhánh develop(/...)
 # Ví dụ:
