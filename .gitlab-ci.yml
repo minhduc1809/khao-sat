@@ -1,15 +1,24 @@
 stages:
   - build
   - test
-  - deploy
+  - release
+
+variables:
+  CONTAINER_DEVELOP_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  CONTAINER_TAG_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+  CONTAINER_RELEASE_IMAGE: $CI_REGISTRY_IMAGE:latest
 
 before_script:
-  - docker info
+  - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
 build-develop:
   stage: build
   script:
-    - docker run hello-world 
+    - echo $CONTAINER_DEVELOP_IMAGE
+    - echo $CONTAINER_TAG_IMAGE
+    - echo $CONTAINER_RELEASE_IMAGE
+    - echo $CI_COMMIT_REF_SLUG
+    - echo $CI_COMMIT_REF_NAME
   tags:
     - build-develop
   only:
