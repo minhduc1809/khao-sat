@@ -35,7 +35,6 @@ build_tag:
     - release
 
 prepare_release:
-  image: alpine/git
   stage: release
   only:
     - tags
@@ -58,7 +57,7 @@ prepare_release:
 # Release khi tạo tag tại nhánh main
 release:
   stage: release
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  image: docker:24.0.2-git
   only:
     - tags
   needs:
