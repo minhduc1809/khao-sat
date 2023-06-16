@@ -18,7 +18,7 @@ before_script:
 build_develop:
   stage: build
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
     - DOCKER_BUILDKIT=1 docker build -t $CONTAINER_DEVELOP_IMAGE .
     - docker push $CONTAINER_DEVELOP_IMAGE
