@@ -20,4 +20,8 @@ export class ClientCommonQuery {
     @IsOptional()
     @IsNumberString()
     skip?: string;
+
+    @IsOptional()
+    @IsString({ each: true })
+    filters?: string[];
 }
