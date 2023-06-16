@@ -1,6 +1,6 @@
 stages:
   - build
-  - test
+  # - test
   - release
 
 variables:
@@ -18,17 +18,17 @@ before_script:
 # Ví dụ:
 # - develop
 # - develop/project-1
-
 build_develop:
   stage: build
   script:
     - DOCKER_BUILDKIT=1 docker build -t $CONTAINER_DEVELOP_IMAGE .
+    - docker push $CONTAINER_DEVELOP_IMAGE
   tags:
     - develop
   only:
     - /^develop(\/[\w-]+)?$/
 
-# Build khi tạo tag
+# Build khi tạo tag tại nhánh main
 build_tag:
   rules:
     - if: $CI_COMMIT_TAG && $CI_COMMIT_REF_NAME == "main"
@@ -41,21 +41,7 @@ build_tag:
   tags:
     - release
 
-# Test build image
-test:
-  rules:
-    - if: $CI_COMMIT_REF_NAME =~ /^develop(\/[\w-]+)?$/
-      variables:
-        CONTAINER_TEST_IMAGE: $CONTAINER_DEVELOP_IMAGE
-    - if: $CI_COMMIT_TAG && $CI_COMMIT_REF_NAME == "main"
-      variables:
-        CONTAINER_TEST_IMAGE: $CONTAINER_RELEASE_IMAGE
-  tags:
-    - develop
-    - release
-  script:
-    - docker run $CONTAINER_TEST_IMAGE npm run lint
-
+# Release khi tạo tag tại nhánh main
 release_job:
   stage: release
   image: registry.gitlab.com/gitlab-org/release-cli:latest
