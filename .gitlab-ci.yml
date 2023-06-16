@@ -17,13 +17,15 @@ before_script:
 # - develop/project-1
 build_develop:
   stage: build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
   script:
     - DOCKER_BUILDKIT=1 docker build -t $CONTAINER_DEVELOP_IMAGE .
     - docker push $CONTAINER_DEVELOP_IMAGE
   tags:
     - develop
   only:
-    - /^develop(\/[\w-]+)?$/
+    - develop
 
 # Build khi tạo tag tại nhánh main
 build_tag:
