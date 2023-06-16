@@ -20,6 +20,8 @@ WORKDIR /app
 
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/package.json /app/package-lock.json ./
-RUN npm install -only=prod
+
+# Remove prepare (husky)
+RUN npm set-script prepare '' && npm install -only=prod
 
 CMD ["node", "dist/main"]
