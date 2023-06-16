@@ -35,6 +35,7 @@ build_tag:
     - release
 
 prepare_release:
+  image: alpine/git
   stage: release
   only:
     - tags
