@@ -214,7 +214,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         id: string,
         options?: BaseCommandOption<ClientSession>,
     ): Promise<E> {
-        const { transaction } = options;
+        const { transaction } = options || {};
         return this.model
             .findByIdAndDelete(id, { session: transaction })
             .exec();
@@ -240,7 +240,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         n?: number;
         deleted: number;
     }> {
-        const { transaction } = options;
+        const { transaction } = options || {};
         const res = await this.model.deleteMany(conditions, {
             session: transaction,
         });
