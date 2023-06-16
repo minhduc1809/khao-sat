@@ -35,6 +35,9 @@ build_tag:
     - release
 
 prepare_release:
+  stage: release
+  only:
+    - tags
   script:
     - echo RELEASE_TAG=$CI_COMMIT_TAG >> variables.env
     - echo '## Changelog' >> CHANGELOG.md
