@@ -36,6 +36,7 @@ build_tag:
 
 prepare_release:
   stage: release
+  image: docker:24.0.2-git
   only:
     - tags
   script:
@@ -57,7 +58,6 @@ prepare_release:
 # Release khi tạo tag tại nhánh main
 release:
   stage: release
-  image: docker:24.0.2-git
   only:
     - tags
   needs:
