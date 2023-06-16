@@ -76,7 +76,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             ),
             transaction: query?.transaction,
         });
-        return res.toJSON();
+        return res?.toJSON() || null;
     }
 
     async getOne(
@@ -91,7 +91,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             ),
             transaction: query?.transaction,
         });
-        return res.toJSON();
+        return res?.toJSON() || null;
     }
 
     async getMany(
@@ -183,7 +183,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                 transaction: query?.transaction,
             });
             if (query?.new === true) {
-                return res.toJSON();
+                return res?.toJSON() || null;
             } else {
                 return doc.toJSON();
             }
@@ -215,7 +215,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                 transaction: query?.transaction,
             });
             if (query?.new === true) {
-                return res.toJSON();
+                return res?.toJSON() || null;
             } else {
                 return doc.toJSON();
             }
