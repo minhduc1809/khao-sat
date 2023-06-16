@@ -11,10 +11,7 @@ variables:
 before_script:
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
-# Build khi push vào nhánh develop(/...)
-# Ví dụ:
-# - develop
-# - develop/project-1
+# Build khi merge request vào nhánh develop
 build_develop:
   stage: build
   rules:
