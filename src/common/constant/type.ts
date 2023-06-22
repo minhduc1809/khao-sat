@@ -24,7 +24,9 @@ export type GetBatchQuery = Pick<
 
 type UpdateQuery = { upsert?: boolean; new?: true };
 export type UpdateByIdQuery = UpdateQuery;
-export type UpdateOneQuery = Pick<CommonQueryDto, "sort"> & UpdateQuery;
-export type UpdateManyQuery = Pick<CommonQueryDto, "sort"> & UpdateQuery;
+export type UpdateOneQuery = Pick<CommonQueryDto, "sort" | "filters"> &
+    UpdateQuery;
+export type UpdateManyQuery = Pick<CommonQueryDto, "filters"> & UpdateQuery;
 
-export type DeleteOneQuery = Pick<CommonQueryDto, "sort">;
+export type DeleteOneQuery = Pick<CommonQueryDto, "sort" | "filters">;
+export type DeleteManyQuery = Pick<CommonQueryDto, "filters">;
