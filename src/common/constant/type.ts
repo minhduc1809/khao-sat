@@ -22,7 +22,7 @@ export type GetBatchQuery = Pick<
     "select" | "limit" | "population"
 >;
 
-type UpdateQuery = { upsert?: boolean; new?: true };
+type UpdateQuery = { upsert?: boolean; new?: boolean };
 export type UpdateByIdQuery = UpdateQuery;
 export type UpdateOneQuery = Pick<CommonQueryDto, "sort" | "filters"> &
     UpdateQuery;
