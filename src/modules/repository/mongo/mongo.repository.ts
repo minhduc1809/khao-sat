@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import {
+    DeleteManyQuery,
     DeleteOneQuery,
     GetBatchQuery,
     GetByIdQuery,
@@ -189,10 +190,14 @@ export abstract class MongoRepository<E extends BaseEntity>
     ): Promise<E> {
         const { transaction, ...options } = query || {};
         return this.model
-            .findOneAndUpdate(conditions, update, {
-                ...options,
-                session: transaction,
-            })
+            .findOneAndUpdate(
+                MongoUtil.getCondition(conditions, query?.filters),
+                update,
+                {
+                    ...options,
+                    session: transaction,
+                },
+            )
             .exec();
     }
 
@@ -202,10 +207,14 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: UpdateManyQuery & BaseCommandOption<ClientSession>,
     ): Promise<{ n?: number; affected: number }> {
         const { transaction, ...options } = query || {};
-        const res = await this.model.updateMany(conditions, update, {
-            ...options,
-            session: transaction,
-        });
+        const res = await this.model.updateMany(
+            MongoUtil.getCondition(conditions, query?.filters),
+            update,
+            {
+                ...options,
+                session: transaction,
+            },
+        );
         const affected = res.modifiedCount + res.upsertedCount;
         return { n: res.matchedCount, affected };
     }
@@ -226,24 +235,30 @@ export abstract class MongoRepository<E extends BaseEntity>
     ): Promise<E> {
         const { transaction, ...options } = query || {};
         return this.model
-            .findOneAndDelete(conditions, {
-                ...options,
-                session: transaction,
-            })
+            .findOneAndDelete(
+                MongoUtil.getCondition(conditions, query?.filters),
+                {
+                    ...options,
+                    session: transaction,
+                },
+            )
             .exec();
     }
 
     async deleteMany(
         conditions: FilterQuery<E>,
-        options?: BaseCommandOption<ClientSession>,
+        query?: DeleteManyQuery & BaseCommandOption<ClientSession>,
     ): Promise<{
         n?: number;
         deleted: number;
     }> {
-        const { transaction } = options || {};
-        const res = await this.model.deleteMany(conditions, {
-            session: transaction,
-        });
+        const { transaction } = query || {};
+        const res = await this.model.deleteMany(
+            MongoUtil.getCondition(conditions, query?.filters),
+            {
+                session: transaction,
+            },
+        );
         return { deleted: res.deletedCount };
     }
 

@@ -1,4 +1,5 @@
 import {
+    DeleteManyQuery,
     DeleteManyResult,
     DeleteOneQuery,
     GetBatchQuery,
@@ -111,7 +112,7 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
     ): Promise<E>;
     deleteMany(
         conditions: QueryCondition<E>,
-        options?: BaseCommandOption<T>,
+        options?: DeleteManyQuery & BaseCommandOption<T>,
     ): Promise<DeleteManyResult>;
 
     exists(
