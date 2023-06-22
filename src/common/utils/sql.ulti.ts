@@ -112,7 +112,7 @@ class SqlUtilLoader {
                         break;
                     }
                     default: {
-                        res[item.field][Op.eq] = item.values[0];
+                        res[item.field] = item.values[0];
                         break;
                     }
                 }
@@ -135,7 +135,7 @@ class SqlUtilLoader {
                         break;
                     }
                     default: {
-                        res[item.field][Op.eq] = item.values[0] || null;
+                        res[item.field] = item.values[0] || null;
                         break;
                     }
                 }
@@ -144,7 +144,11 @@ class SqlUtilLoader {
 
         // Các điều kiện trong condition sẽ quan trọng hơn, mặc định operator là Equal
         Object.entries(condition || {}).map(([key, value]) => {
-            res[key] = { [Op.eq]: value };
+            if (typeof value === "object" && Op.eq in value) {
+                res[key] = value[Op.eq];
+            } else {
+                res[key] = value;
+            }
         });
         return res;
     }
