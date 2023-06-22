@@ -180,6 +180,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             );
             [res] = await this.model.upsert(doc, {
                 conflictFields: ["_id"],
+                conflictWhere: { _id: id } as any,
                 transaction: query?.transaction,
             });
         } else {
@@ -207,8 +208,9 @@ export abstract class SqlRepository<E extends BaseEntity>
         const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
         if (query?.upsert === true) {
             const doc = Object.assign({}, finalCondition, update) as any;
-            [res] = await this.model.upsert(doc, {
+            [res] = await this.model.upsert(doc as any, {
                 conflictFields: Object.keys(finalCondition) as Array<keyof E>,
+                conflictWhere: finalCondition,
                 transaction: query?.transaction,
             });
         } else {
