@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import {
+    DeleteManyQuery,
     DeleteManyResult,
     DeleteOneQuery,
     GetBatchQuery,
@@ -13,11 +14,11 @@ import {
 } from "@common/constant";
 import { ImportError } from "@common/constant/class/import-error";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
-import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SqlUtil } from "@common/utils/sql.ulti";
+import { NotImplementedException } from "@nestjs/common";
 import {
     BaseError,
     DatabaseError,
@@ -34,7 +35,6 @@ import {
     CreateDocument,
     QueryCondition,
 } from "../common/base-repository.interface";
-import { NotImplementedException } from "@nestjs/common";
 
 export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E, Transaction>
@@ -171,66 +171,63 @@ export abstract class SqlRepository<E extends BaseEntity>
         update: Partial<CreateDocument<E>>,
         query?: {
             upsert?: boolean;
-            new?: true;
+            new?: boolean;
         } & BaseCommandOption<Transaction>,
     ): Promise<E> {
-        const doc = await this.model.findOne({
-            where: { _id: id as any },
-            transaction: query?.transaction,
-        });
-        if (doc) {
-            const res = await doc.update(update, {
+        let res: Model<E, E>;
+        if (query?.upsert === true) {
+            const doc = Object.assign<any, Partial<CreateDocument<E>>>(
+                { _id: id },
+                update,
+            );
+            [res] = await this.model.upsert(doc, {
+                conflictFields: ["_id"],
                 transaction: query?.transaction,
             });
-            if (query?.new === true) {
-                return res?.toJSON() || null;
-            } else {
-                return doc.toJSON();
-            }
         } else {
-            if (query?.upsert === true) {
-                update._id = id;
-                const res = await this.create(update, {
+            const doc = await this.model.findOne({
+                where: { _id: id as any },
+                transaction: query?.transaction,
+            });
+            if (doc) {
+                res = await doc.update(update, {
                     transaction: query?.transaction,
                 });
-                if (query?.new === true) {
-                    return res;
-                }
             }
-            return null;
         }
+        if (res) {
+            return query?.new === true ? res.toJSON() : (res.previous() as E);
+        }
+        return null;
     }
     async updateOne(
         conditions: QueryCondition<E>,
         update: Partial<CreateDocument<E>>,
         query?: UpdateOneQuery & BaseCommandOption<Transaction>,
     ): Promise<E> {
-        const doc = await this.model.findOne({
-            where: conditions as any,
-            order: SqlUtil.getOrder(query?.sort),
-            transaction: query?.transaction,
-        });
-        if (doc) {
-            const res = await doc.update(update, {
+        let res: Model<E, E>;
+        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
+        if (query?.upsert === true) {
+            const doc = Object.assign({}, finalCondition, update) as any;
+            [res] = await this.model.upsert(doc, {
+                conflictFields: Object.keys(finalCondition) as Array<keyof E>,
                 transaction: query?.transaction,
             });
-            if (query?.new === true) {
-                return res?.toJSON() || null;
-            } else {
-                return doc.toJSON();
-            }
         } else {
-            if (query?.upsert === true) {
-                const createDoc = Object.assign({}, conditions, update);
-                const res = await this.create(createDoc, {
+            const doc = await this.model.findOne({
+                where: finalCondition,
+                transaction: query?.transaction,
+            });
+            if (doc) {
+                res = await doc.update(update, {
                     transaction: query?.transaction,
                 });
-                if (query?.new === true) {
-                    return res;
-                }
             }
-            return null;
         }
+        if (res) {
+            return query?.new === true ? res.toJSON() : (res.previous() as E);
+        }
+        return null;
     }
 
     async updateMany(
@@ -239,8 +236,9 @@ export abstract class SqlRepository<E extends BaseEntity>
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         query?: UpdateManyQuery & BaseCommandOption<Transaction>,
     ): Promise<UpdateManyResult> {
+        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
         const res = await this.model.update(update, {
-            where: conditions as any,
+            where: finalCondition,
             transaction: query?.transaction,
         });
         return { n: res.length, affected: res.length };
@@ -267,8 +265,9 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: DeleteOneQuery & BaseCommandOption<Transaction>,
     ): Promise<E> {
+        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
         const res = await this.model.findOne({
-            where: conditions as any,
+            where: finalCondition,
             order: SqlUtil.getOrder(query?.sort),
             transaction: query?.transaction,
         });
@@ -281,11 +280,12 @@ export abstract class SqlRepository<E extends BaseEntity>
 
     async deleteMany(
         conditions: QueryCondition<E>,
-        options?: BaseCommandOption<Transaction>,
+        query?: DeleteManyQuery & BaseCommandOption<Transaction>,
     ): Promise<DeleteManyResult> {
+        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
         const res = await this.model.destroy({
-            where: conditions as any,
-            transaction: options?.transaction,
+            where: finalCondition,
+            transaction: query?.transaction,
         });
         return {
             n: res,
