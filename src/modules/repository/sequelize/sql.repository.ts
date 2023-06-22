@@ -8,6 +8,7 @@ import {
     GetManyQuery,
     GetOneQuery,
     GetPageQuery,
+    UpdateByIdQuery,
     UpdateManyQuery,
     UpdateManyResult,
     UpdateOneQuery,
@@ -169,10 +170,7 @@ export abstract class SqlRepository<E extends BaseEntity>
     async updateById(
         id: string,
         update: Partial<CreateDocument<E>>,
-        query?: {
-            upsert?: boolean;
-            new?: boolean;
-        } & BaseCommandOption<Transaction>,
+        query?: UpdateByIdQuery & BaseCommandOption<Transaction>,
     ): Promise<E> {
         let res: Model<E, E>;
         if (query?.upsert === true) {
