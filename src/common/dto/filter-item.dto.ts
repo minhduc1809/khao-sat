@@ -11,5 +11,5 @@ export class FilterItemDto {
 
     @IsArray()
     @IsOptional()
-    values?: (string | number)[];
+    values: Array<string | number | Date | boolean | symbol>;
 }
