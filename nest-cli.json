@@ -11,6 +11,10 @@
       {
         "include": "modules/microservice/grpc/proto/**/*.proto",
         "watchAssets": true
+      },
+      {
+        "include": "**/*.{pdf,docx,xlsx}",
+        "watchAssets": true
       }
     ],
     "plugins": [
