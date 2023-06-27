@@ -136,7 +136,8 @@ export class FileService implements OnApplicationBootstrap {
             author: user._id,
             authorName:
                 user.fullname ||
-                [user.lastname, user.firstname].filter(Boolean).join(" "),
+                [user.lastname, user.firstname].filter(Boolean).join(" ") ||
+                user.username,
             mimetype: file.mimetype,
             storageType: setting.type,
             size: file.size,
