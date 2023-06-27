@@ -65,7 +65,7 @@ class MongoUtilLoader {
                 case OperatorType.START_WITH: {
                     component = {
                         [item.field]: {
-                            $regex: `^${item.values?.[0]}`,
+                            $regex: `^${item.values?.[0]?.toString()}`,
                             $options: "i",
                         },
                     };
@@ -74,7 +74,7 @@ class MongoUtilLoader {
                 case OperatorType.END_WITH: {
                     component = {
                         [item.field]: {
-                            $regex: `${item.values?.[0]}$`,
+                            $regex: `${item.values?.[0]?.toString()}$`,
                             $options: "i",
                         },
                     };
