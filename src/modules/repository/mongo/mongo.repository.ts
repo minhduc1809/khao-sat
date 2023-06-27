@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import {
+    CountQuery,
     DeleteManyQuery,
     DeleteOneQuery,
+    ExistQuery,
     GetBatchQuery,
     GetByIdQuery,
     GetManyQuery,
@@ -74,6 +76,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                 ),
             )
             .setOptions({ ...mongooseOptions, session: query?.transaction })
+            .lean<E>({ defaults: true, getter: true, virtual: true })
             .exec();
     }
 
@@ -90,6 +93,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                 ),
             )
             .setOptions({ ...mongooseOptions, session: query?.transaction })
+            .lean<E>({ defaults: true, getter: true, virtual: true })
             .exec();
     }
 
@@ -106,6 +110,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                 ),
             )
             .setOptions({ ...mongooseOptions, session: query?.transaction })
+            .lean({ defaults: true, getter: true, virtual: true })
             .exec();
     }
 
@@ -130,7 +135,8 @@ export abstract class MongoRepository<E extends BaseEntity>
                 .setOptions({
                     ...mongooseOptions,
                     session: query?.transaction,
-                }),
+                })
+                .lean({ defaults: true, getter: true, virtual: true }),
         ]);
         return PageableDto.create(query, total, result);
     }
@@ -155,7 +161,8 @@ export abstract class MongoRepository<E extends BaseEntity>
                 .setOptions({
                     ...mongooseOptions,
                     session: query?.transaction,
-                });
+                })
+                .lean<E[]>({ defaults: true, getter: true, virtual: true });
             if (res.length > 0) {
                 yield res;
                 previousId = res[res.length - 1]._id;
@@ -180,6 +187,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         const { transaction, ...options } = query || {};
         return this.model
             .findByIdAndUpdate(id, update, { ...options, session: transaction })
+            .lean<E>({ defaults: true, getter: true, virtual: true })
             .exec();
     }
 
@@ -198,6 +206,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                     session: transaction,
                 },
             )
+            .lean<E>({ defaults: true, getter: true, virtual: true })
             .exec();
     }
 
@@ -226,6 +235,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         const { transaction } = options || {};
         return this.model
             .findByIdAndDelete(id, { session: transaction })
+            .lean<E>({ defaults: true, getter: true, virtual: true })
             .exec();
     }
 
@@ -242,6 +252,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                     session: transaction,
                 },
             )
+            .lean<E>({ defaults: true, getter: true, virtual: true })
             .exec();
     }
 
@@ -264,24 +275,33 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     async exists(
         conditions?: FilterQuery<E>,
-        options?: BaseQueryOption<ClientSession>,
+        query?: ExistQuery & BaseQueryOption<ClientSession>,
     ): Promise<boolean> {
         const res = await this.model
-            .exists(conditions as any)
-            .session(options?.transaction);
+            .exists(MongoUtil.getCondition(conditions, query?.filters))
+            .session(query?.transaction);
         return Boolean(res?._id);
     }
 
     count(
         conditions?: any,
-        options?: BaseQueryOption<ClientSession>,
+        query?: CountQuery & BaseQueryOption<ClientSession>,
     ): Promise<number> {
-        if (ObjectUtil.isEmptyObject(conditions) && !this.model.baseModelName) {
+        const finalCondition = MongoUtil.getCondition(
+            conditions,
+            query?.filters,
+        );
+        if (
+            ObjectUtil.isEmptyObject(finalCondition) &&
+            !this.model.baseModelName
+        ) {
             return this.model
-                .estimatedDocumentCount({ session: options?.transaction })
+                .estimatedDocumentCount({ session: query?.transaction })
                 .exec();
         } else {
-            return this.model.countDocuments(conditions as any).exec();
+            return this.model
+                .countDocuments(finalCondition, { session: query?.transaction })
+                .exec();
         }
     }
 
