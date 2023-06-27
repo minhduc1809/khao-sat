@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import {
+    CountQuery,
     DeleteManyQuery,
     DeleteOneQuery,
+    ExistQuery,
     GetBatchQuery,
     GetByIdQuery,
     GetManyQuery,
@@ -273,24 +275,33 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     async exists(
         conditions?: FilterQuery<E>,
-        options?: BaseQueryOption<ClientSession>,
+        query?: ExistQuery & BaseQueryOption<ClientSession>,
     ): Promise<boolean> {
         const res = await this.model
-            .exists(conditions as any)
-            .session(options?.transaction);
+            .exists(MongoUtil.getCondition(conditions, query?.filters))
+            .session(query?.transaction);
         return Boolean(res?._id);
     }
 
     count(
         conditions?: any,
-        options?: BaseQueryOption<ClientSession>,
+        query?: CountQuery & BaseQueryOption<ClientSession>,
     ): Promise<number> {
-        if (ObjectUtil.isEmptyObject(conditions) && !this.model.baseModelName) {
+        const finalCondition = MongoUtil.getCondition(
+            conditions,
+            query?.filters,
+        );
+        if (
+            ObjectUtil.isEmptyObject(finalCondition) &&
+            !this.model.baseModelName
+        ) {
             return this.model
-                .estimatedDocumentCount({ session: options?.transaction })
+                .estimatedDocumentCount({ session: query?.transaction })
                 .exec();
         } else {
-            return this.model.countDocuments(conditions as any).exec();
+            return this.model
+                .countDocuments(finalCondition, { session: query?.transaction })
+                .exec();
         }
     }
 
