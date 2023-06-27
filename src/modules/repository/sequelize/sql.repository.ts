@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import {
+    CountQuery,
     DeleteManyQuery,
     DeleteManyResult,
     DeleteOneQuery,
+    ExistQuery,
     GetBatchQuery,
     GetByIdQuery,
     GetManyQuery,
@@ -295,23 +297,25 @@ export abstract class SqlRepository<E extends BaseEntity>
 
     async exists(
         conditions?: QueryCondition<E>,
-        options?: BaseQueryOption<Transaction>,
+        query?: ExistQuery & BaseQueryOption<Transaction>,
     ): Promise<boolean> {
+        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
         const res = await this.model.findOne({
-            where: conditions as any,
+            where: finalCondition,
             attributes: { include: ["_id"] },
-            transaction: options?.transaction,
+            transaction: query?.transaction,
         });
         return !!res;
     }
 
     count(
         conditions?: QueryCondition<E>,
-        options?: BaseQueryOption<Transaction>,
+        query?: CountQuery & BaseQueryOption<Transaction>,
     ): Promise<number> {
+        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
         return this.model.count({
-            where: conditions as any,
-            transaction: options?.transaction,
+            where: finalCondition,
+            transaction: query?.transaction,
         });
     }
 
