@@ -1,7 +1,9 @@
 import {
+    CountQuery,
     DeleteManyQuery,
     DeleteManyResult,
     DeleteOneQuery,
+    ExistQuery,
     GetBatchQuery,
     GetByIdQuery,
     GetManyQuery,
@@ -106,7 +108,7 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
         query?: UpdateManyQuery & BaseCommandOption<T>,
     ): Promise<UpdateManyResult>;
 
-    deleteById(id: string, options?: BaseCommandOption<T>): Promise<E>;
+    deleteById(id: string, query?: BaseCommandOption<T>): Promise<E>;
 
     deleteOne(
         conditions: QueryCondition<E>,
@@ -114,16 +116,16 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
     ): Promise<E>;
     deleteMany(
         conditions: QueryCondition<E>,
-        options?: DeleteManyQuery & BaseCommandOption<T>,
+        query?: DeleteManyQuery & BaseCommandOption<T>,
     ): Promise<DeleteManyResult>;
 
     exists(
         conditions?: QueryCondition<E>,
-        options?: BaseQueryOption<T>,
+        query?: ExistQuery & BaseQueryOption<T>,
     ): Promise<boolean>;
     count(
         conditions?: QueryCondition<E>,
-        options?: BaseQueryOption<T>,
+        query?: CountQuery & BaseQueryOption<T>,
     ): Promise<number>;
 
     getExport(

@@ -22,6 +22,9 @@ export type GetBatchQuery = Pick<
     "select" | "limit" | "population"
 >;
 
+export type ExistQuery = Pick<CommonQueryDto, "filters">;
+export type CountQuery = Pick<CommonQueryDto, "filters">;
+
 type UpdateQuery = { upsert?: boolean; new?: boolean };
 export type UpdateByIdQuery = UpdateQuery;
 export type UpdateOneQuery = Pick<CommonQueryDto, "sort" | "filters"> &
