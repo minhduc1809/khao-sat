@@ -37,6 +37,7 @@ export interface Configuration {
         tcp: {
             host: string;
             port: number;
+            client: { [module: string]: { host: string; port: number } };
         };
         rabbitMQ: {
             url: string;
@@ -99,6 +100,7 @@ export default (): Configuration => {
         tcp: {
             host: getEnv("MICROSERVICE_TCP_HOST", "0.0.0.0"),
             port: Number(getEnv("MICROSERVICE_TCP_PORT", "3002")),
+            client: {},
         },
         rabbitMQ: {
             url: getEnv("MICROSERVICE_RABBITMQ_URL"),
