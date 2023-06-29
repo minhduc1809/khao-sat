@@ -34,6 +34,10 @@ export interface Configuration {
             url: string;
             client: { [module: string]: { url: string } };
         };
+        tcp: {
+            host: string;
+            port: number;
+        };
         rabbitMQ: {
             url: string;
         };
@@ -80,7 +84,7 @@ export default (): Configuration => {
         defaultAdminPassword: getEnv("SERVER_DEFAULT_ADMIN_PASSWORD", "admin"),
     };
 
-    const microserviceGrpcHost = getEnv("MICROSERVICE_GRPC_HOST", "localhost");
+    const microserviceGrpcHost = getEnv("MICROSERVICE_GRPC_HOST", "0.0.0.0");
     const microserviceGrpcPort = getEnv("MICROSERVICE_GRPC_PORT", "3001");
 
     const microservice: Configuration["microservice"] = {
@@ -91,6 +95,10 @@ export default (): Configuration => {
                     url: `localhost:${microserviceGrpcPort}`,
                 },
             },
+        },
+        tcp: {
+            host: getEnv("MICROSERVICE_TCP_HOST", "0.0.0.0"),
+            port: Number(getEnv("MICROSERVICE_TCP_PORT", "3002")),
         },
         rabbitMQ: {
             url: getEnv("MICROSERVICE_RABBITMQ_URL"),

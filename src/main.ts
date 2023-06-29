@@ -3,7 +3,7 @@ import { getServerGrpcConfig } from "@module/microservice/grpc/common/constant";
 import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
-import { GrpcOptions, Transport } from "@nestjs/microservices";
+import { GrpcOptions, TcpOptions, Transport } from "@nestjs/microservices";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { json, urlencoded } from "body-parser";
 import { I18nMiddleware } from "nestjs-i18n";
@@ -23,7 +23,7 @@ async function bootstrap() {
         infer: true,
     });
 
-    const { gRPC } = configService.get("microservice", {
+    const { gRPC, tcp } = configService.get("microservice", {
         infer: true,
     });
 
@@ -98,6 +98,14 @@ async function bootstrap() {
             package: protoConfig.packages,
             protoPath: protoConfig.paths,
             url: gRPC.url,
+        },
+    });
+
+    app.connectMicroservice<TcpOptions>({
+        transport: Transport.TCP,
+        options: {
+            host: tcp.host,
+            port: tcp.port,
         },
     });
 
