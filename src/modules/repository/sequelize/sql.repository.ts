@@ -87,7 +87,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         query?: GetOneQuery & BaseQueryOption<Transaction>,
     ): Promise<E> {
         const res = await this.model.findOne({
-            where: conditions as any,
+            where: SqlUtil.getCondition(conditions, query?.filters),
             attributes: SqlUtil.getAttributes(query?.select),
             include: SqlUtil.getIncludeable(
                 query?.population || this.option?.populate?.getOne,
