@@ -39,7 +39,7 @@ export class RequestQueryPipe
 
             const parsedSort = (sort && JSON.parse(sort)) || {};
             if (!("_id" in parsedSort)) {
-                Object.assign(parsedSort, { _id: 1 });
+                Object.assign(parsedSort, { _id: -1 });
             }
 
             const parsedFilters =
