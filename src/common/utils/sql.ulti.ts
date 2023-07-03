@@ -18,19 +18,18 @@ import {
 import { StringUtil } from "./string.util";
 
 class SqlUtilLoader {
-    getAttributes(select: CommonQueryDto["select"]): {
-        exclude: string[];
-        include?: string[];
-    } {
+    getAttributes(select: CommonQueryDto["select"]):
+        | {
+              exclude: string[];
+          }
+        | string[] {
         select = select || {};
         const include = Object.entries(select).filter((item) => item[1] === 1);
         const exclude = Object.entries(select).filter((item) => item[1] === 0);
-        const res: { exclude: string[]; include?: string[] } = {
-            exclude: exclude.map((item) => item[0]),
-        };
         if (include.length > 0) {
-            res.include = include.map((item) => item[0]);
+            return include.map((item) => item[0]);
         }
+        const res = { exclude: exclude.map((item) => item[0]) };
         return res;
     }
 
@@ -51,7 +50,7 @@ class SqlUtilLoader {
             return population.map((p) => {
                 const include = {
                     association: p.path,
-                    attributes: this.getAttributes(p.fields).include,
+                    attributes: this.getAttributes(p.fields),
                     include: this.getIncludeable(p.population),
                 };
                 if (!include.include) {
