@@ -25,7 +25,6 @@ export const TcpClientProviders = TcpClients.map(
                     port: client.port,
                 },
             });
-            await clientProxy.connect();
             return clientProxy;
         },
     }),
