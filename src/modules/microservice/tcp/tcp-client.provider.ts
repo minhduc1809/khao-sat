@@ -11,20 +11,22 @@ export const TcpClientProviders = TcpClients.map(
     (name: string): Provider => ({
         provide: getTcpClientToken(name),
         inject: [ConfigService],
-        useFactory: (configService: ConfigService<Configuration>) => {
+        useFactory: async (configService: ConfigService<Configuration>) => {
             const client = configService.get("microservice.tcp.client", {
                 infer: true,
             })[name];
             if (!client) {
                 throw new Error(`TCP client "${name}" not found`);
             }
-            return ClientProxyFactory.create({
+            const clientProxy = ClientProxyFactory.create({
                 transport: Transport.TCP,
                 options: {
                     host: client.host,
                     port: client.port,
                 },
             });
+            await clientProxy.connect();
+            return clientProxy;
         },
     }),
 );
