@@ -6,6 +6,11 @@ import { MicroserviceClientController } from "./microservice-client.controller";
 import { MicroserviceController } from "./microservice.controller";
 import { MicroserviceService } from "./microservice.service";
 import { RabbitMQConfigService } from "./rabbitmq/rabbitmq-config.service";
+import {
+    TcpClientProviders,
+    TcpClients,
+    getTcpClientToken,
+} from "./tcp/tcp-client.provider";
 
 @Global()
 @Module({
@@ -15,8 +20,8 @@ import { RabbitMQConfigService } from "./rabbitmq/rabbitmq-config.service";
         }),
         ClientsModule.registerAsync([...RgpcClientModules]),
     ],
-    providers: [MicroserviceService],
+    providers: [MicroserviceService, ...TcpClientProviders],
     controllers: [MicroserviceController, MicroserviceClientController],
-    exports: [ClientsModule],
+    exports: [ClientsModule, ...TcpClients.map(getTcpClientToken)],
 })
 export class MicroserviceModule {}
