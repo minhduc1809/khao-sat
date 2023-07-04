@@ -81,6 +81,9 @@ export default (): Configuration => {
     const microserviceGrpcHost = getEnv("MICROSERVICE_GRPC_HOST", "0.0.0.0");
     const microserviceGrpcPort = getEnv("MICROSERVICE_GRPC_PORT", "3001");
 
+    const microserviceTcpHost = getEnv("MICROSERVICE_TCP_HOST", "0.0.0.0");
+    const microserviceTcpPort = Number(getEnv("MICROSERVICE_TCP_PORT", "3002"));
+
     const microservice: Configuration["microservice"] = {
         gRPC: {
             url: `${microserviceGrpcHost}:${microserviceGrpcPort}`,
@@ -91,9 +94,14 @@ export default (): Configuration => {
             },
         },
         tcp: {
-            host: getEnv("MICROSERVICE_TCP_HOST", "0.0.0.0"),
-            port: Number(getEnv("MICROSERVICE_TCP_PORT", "3002")),
-            client: {},
+            host: microserviceTcpHost,
+            port: microserviceTcpPort,
+            client: {
+                local: {
+                    host: microserviceTcpHost,
+                    port: microserviceTcpPort,
+                },
+            },
         },
         rabbitMQ: {
             url: getEnv("MICROSERVICE_RABBITMQ_URL"),
