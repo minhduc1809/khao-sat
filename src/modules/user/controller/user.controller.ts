@@ -18,7 +18,6 @@ export class UserController extends BaseControllerFactory<User>(
     CreateUserDto,
     UpdateUserDto,
     {
-        authorize: false,
         import: {
             enable: false,
         },
