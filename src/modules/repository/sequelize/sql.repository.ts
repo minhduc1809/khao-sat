@@ -159,6 +159,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                 .then((list) => list.map((row) => row.toJSON()));
             if (res.length > 0) {
                 yield res as any[];
+                previousId = res[res.length - 1]._id;
             } else {
                 return;
             }
