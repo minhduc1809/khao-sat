@@ -92,6 +92,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             include: SqlUtil.getIncludeable(
                 query?.population || this.option?.populate?.getOne,
             ),
+            order: SqlUtil.getOrder(query?.sort),
             transaction: query?.transaction,
         });
         return res?.toJSON() || null;
@@ -220,6 +221,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             const doc = await this.model.findOne({
                 where: finalCondition,
                 transaction: query?.transaction,
+                order: SqlUtil.getOrder(query?.sort),
             });
             if (doc) {
                 res = await doc.update(update, {
