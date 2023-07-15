@@ -68,11 +68,12 @@ class SqlUtilLoader {
     ): WhereOptions<E> {
         const res = {};
         filters?.forEach((item) => {
-            if (!(item.field in res)) {
-                res[item.field] = {};
-            }
-            if (item.values) {
-                const regex = StringUtil.regexMatch(item.values[0]?.toString());
+            item.values = item.values.filter(Boolean);
+            res[item.field] = res[item.field] || {};
+            if (item.values?.length > 0) {
+                const regex = item.values?.[0]?.toString()
+                    ? StringUtil.regexMatch(item.values?.[0]?.toString())
+                    : item.values?.[0]?.toString();
                 switch (item.operator) {
                     // 4 phép so sánh string thì sẽ dùng REGEX
                     case OperatorType.CONTAIN:
@@ -107,15 +108,15 @@ class SqlUtilLoader {
                     case OperatorType.INCLUDE:
                     case OperatorType.NOT_INCLUDE: {
                         res[item.field][OperatorSqlOptions[item.operator]] =
-                            item.values;
+                            item.values || [];
                         break;
                     }
                     default: {
-                        res[item.field] = item.values[0];
+                        res[item.field] = item.values[0] || null;
                         break;
                     }
                 }
-            } else if (!item.values) {
+            } else {
                 switch (item.operator) {
                     case OperatorType.NOT_NULL: {
                         res[item.field][Op.not] = null;
@@ -143,7 +144,7 @@ class SqlUtilLoader {
 
         // Các điều kiện trong condition sẽ quan trọng hơn, mặc định operator là Equal
         Object.entries(condition || {}).map(([key, value]) => {
-            if (typeof value === "object" && Op.eq in value) {
+            if (typeof value === "object" && Op.eq in (value || {})) {
                 res[key] = value[Op.eq];
             } else {
                 res[key] = value;
