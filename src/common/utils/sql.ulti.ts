@@ -68,9 +68,9 @@ class SqlUtilLoader {
     ): WhereOptions<E> {
         const res = {};
         filters?.forEach((item) => {
-            item.values = item.values.filter(Boolean);
+            item.values = item.values?.filter(Boolean) || [];
             res[item.field] = res[item.field] || {};
-            if (item.values?.length > 0) {
+            if (item.values.length > 0) {
                 const regex = item.values?.[0]?.toString()
                     ? StringUtil.regexMatch(item.values?.[0]?.toString())
                     : item.values?.[0]?.toString();
