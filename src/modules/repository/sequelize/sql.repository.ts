@@ -199,7 +199,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             }
         }
         if (res) {
-            return query?.new === true ? res.toJSON() : (res.previous() as E);
+            return query?.new === true ? res.toJSON() : (res.toJSON() as E);
         }
         return null;
     }
@@ -230,7 +230,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             }
         }
         if (res) {
-            return query?.new === true ? res.toJSON() : (res.previous() as E);
+            return query?.new === true ? res.toJSON() : (res.toJSON() as E);
         }
         return null;
     }
