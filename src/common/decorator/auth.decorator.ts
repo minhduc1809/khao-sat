@@ -1,6 +1,5 @@
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { JwtSsoGuard } from "@common/guard/jwt-sso.guard";
-import { SystemRoleGuard } from "@common/guard/system-role.guard";
 import { ApiError } from "@config/exception/api-error";
 import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { SystemRole } from "@module/user/common/constant";
@@ -24,7 +23,7 @@ export const Authorization = () =>
         UseGuards(
             // JwtAuthGuard,
             JwtSsoGuard,
-            SystemRoleGuard,
+            // SystemRoleGuard,
         ),
         ApiBearerAuth(),
     );
