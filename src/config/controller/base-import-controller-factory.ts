@@ -72,7 +72,12 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             @Res() res: Response,
             @Next() next: NextFunction,
         ) {
-            return this.service.getImportTemplate(user, entity, res, next);
+            return this.service.getImportTemplate(
+                user,
+                config.import?.dto || entity,
+                res,
+                next,
+            );
         }
 
         @AllowSystemRoles(...config.roles)
