@@ -84,12 +84,12 @@ class SqlUtilLoader {
                     }
                     case OperatorType.START_WITH: {
                         res[item.field][OperatorSqlOptions[item.operator]] =
-                            (regex && `^${regex}`) || null;
+                            (regex && `^${regex}`) ?? null;
                         break;
                     }
                     case OperatorType.END_WITH: {
                         res[item.field][OperatorSqlOptions[item.operator]] =
-                            (regex && `${regex}$`) || null;
+                            (regex && `${regex}$`) ?? null;
                         break;
                     }
                     // LƯU Ý: Phép equal, not equal không áp dụng regex nên bắt buộc chuỗi kí tự phải chính xác theo case-sensitive
@@ -100,7 +100,7 @@ class SqlUtilLoader {
                     case OperatorType.GREAT_EQUAL:
                     case OperatorType.GREAT_THAN: {
                         res[item.field][OperatorSqlOptions[item.operator]] =
-                            item.values[0] || null;
+                            item.values[0] ?? null;
                         break;
                     }
                     case OperatorType.BETWEEN:
@@ -112,7 +112,7 @@ class SqlUtilLoader {
                         break;
                     }
                     default: {
-                        res[item.field] = item.values[0] || null;
+                        res[item.field] = item.values[0] ?? null;
                         break;
                     }
                 }
@@ -127,15 +127,15 @@ class SqlUtilLoader {
                         break;
                     }
                     case OperatorType.LIKE: {
-                        res[item.field][Op.like] = item.values[0] || null;
+                        res[item.field][Op.like] = item.values[0] ?? null;
                         break;
                     }
                     case OperatorType.NOT_LIKE: {
-                        res[item.field][Op.notLike] = item.values[0] || null;
+                        res[item.field][Op.notLike] = item.values[0] ?? null;
                         break;
                     }
                     default: {
-                        res[item.field] = item.values[0] || null;
+                        res[item.field] = item.values[0] ?? null;
                         break;
                     }
                 }
