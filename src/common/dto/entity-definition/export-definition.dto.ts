@@ -5,6 +5,7 @@ import { EntityDefinitionDto } from "./entity-definition.dto";
 
 export class ExportDefinitionDto extends OmitType(EntityDefinitionDto, [
     "disableImport",
+    "field",
     "propertyTarget",
 ]) {
     @IsString({ each: true })
