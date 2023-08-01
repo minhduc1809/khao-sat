@@ -161,6 +161,7 @@ export class BaseImportService<
                         try {
                             await this.insertRowData(doc, transaction, context);
                         } catch (err) {
+                            console.error(err);
                             const dataErrors =
                                 this.repository.getRepositoryErrors(err);
                             rowErrors.push(...dataErrors);
@@ -232,6 +233,17 @@ export class BaseImportService<
                 return newRow;
             };
 
+            const setKeys = exportQuery.definitions.reduce<Set<string>>(
+                (set, def) => {
+                    for (let i = 1; i <= def.fields.length; i++) {
+                        const key = def.fields.slice(0, i).join("/");
+                        set.add(key);
+                    }
+                    return set;
+                },
+                new Set<string>(),
+            );
+
             const dfs = (
                 object: object,
                 row: Record<string, unknown>,
@@ -240,6 +252,9 @@ export class BaseImportService<
                 for (const key in object) {
                     const currentFields = fields.concat(key);
                     const currentKey = currentFields.join("/");
+                    if (!setKeys.has(currentKey)) {
+                        return;
+                    }
                     const value = object[key];
 
                     if (typeof value !== "object") {
@@ -247,7 +262,6 @@ export class BaseImportService<
                     } else {
                         const isArray = Array.isArray(value);
                         if (!isArray) {
-                            row[currentKey] = value;
                             dfs(value, row, currentFields);
                         } else {
                             value.forEach((item, index) => {
@@ -256,7 +270,7 @@ export class BaseImportService<
                                 if (typeof item !== "object") {
                                     currentRow[currentKey] = value;
                                 } else {
-                                    dfs(value, currentRow, currentFields);
+                                    dfs(item, currentRow, currentFields);
                                 }
                             });
                         }

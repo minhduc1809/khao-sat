@@ -74,9 +74,15 @@ class SqlUtilLoader {
     ): WhereOptions<E> {
         const res = {};
         filters?.forEach((item) => {
-            item.values = item.values?.filter(Boolean) || [];
+            switch (item.operator) {
+                case OperatorType.NOT_NULL:
+                case OperatorType.NULL: {
+                    item.values = undefined;
+                    break;
+                }
+            }
             res[item.field] = res[item.field] || {};
-            if (item.values.length > 0) {
+            if (item.values) {
                 const regex = item.values?.[0]?.toString()
                     ? StringUtil.regexMatch(item.values?.[0]?.toString())
                     : item.values?.[0]?.toString();
@@ -117,6 +123,14 @@ class SqlUtilLoader {
                             item.values || [];
                         break;
                     }
+                    case OperatorType.LIKE: {
+                        res[item.field][Op.like] = item.values[0] || null;
+                        break;
+                    }
+                    case OperatorType.NOT_LIKE: {
+                        res[item.field][Op.notLike] = item.values[0] || null;
+                        break;
+                    }
                     default: {
                         res[item.field] = item.values[0] ?? null;
                         break;
@@ -130,14 +144,6 @@ class SqlUtilLoader {
                     }
                     case OperatorType.NULL: {
                         res[item.field][Op.is] = null;
-                        break;
-                    }
-                    case OperatorType.LIKE: {
-                        res[item.field][Op.like] = item.values[0] ?? null;
-                        break;
-                    }
-                    case OperatorType.NOT_LIKE: {
-                        res[item.field][Op.notLike] = item.values[0] ?? null;
                         break;
                     }
                     default: {
@@ -228,10 +234,13 @@ class SqlUtilLoader {
                     }
                 }
             });
-            return {
+            const res: IncludeOptions = {
                 attributes,
-                include,
             };
+            if (include.length > 0) {
+                res.include = include;
+            }
+            return res;
         };
 
         const includeNodes = dfs(treeRoot);
