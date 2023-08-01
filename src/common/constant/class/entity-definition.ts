@@ -7,7 +7,7 @@ const ENTITY_DEFINITION_KEY = "entity:definition";
 
 type EntityDefinitionFieldProps = Omit<
     EntityDefinitionDto,
-    "field" | "propertyTarget" | "type" | "children"
+    "field" | "type" | "children"
 >;
 
 class EntityDefinitionLoader {
@@ -25,11 +25,9 @@ class EntityDefinitionLoader {
 
     field(props: EntityDefinitionFieldProps) {
         return (target: any, propertyKey: string) => {
-            const propertyTarget = Reflect.getMetadata(
-                "design:type",
-                target,
-                propertyKey,
-            );
+            const propertyTarget =
+                props?.propertyTarget ||
+                Reflect.getMetadata("design:type", target, propertyKey);
             const definition: EntityDefinitionDto = {
                 field: propertyKey,
                 propertyTarget,
@@ -72,7 +70,7 @@ class EntityDefinitionLoader {
                 { fields, labels },
             );
             const exportDefinition: ExportDefinitionDto = {
-                field,
+                // field,
                 label,
                 fields,
                 labels,
@@ -82,7 +80,7 @@ class EntityDefinitionLoader {
             };
             return exportDefinition;
         });
-        return res;
+        return res.length > 0 ? res : undefined;
     }
 }
 

@@ -15,12 +15,13 @@ class MongoUtilLoader {
         const condition: unknown = {};
         if (exportQuery.ids) {
             Object.assign(condition, { _id: { $in: exportQuery.ids } });
-        } else if (exportQuery.query) {
-            Object.assign(condition, {});
         }
+        // else if (exportQuery.query) {
+        //     Object.assign(condition, {});
+        // }
         return {
             condition,
-            query: exportQuery.query,
+            query: null,
         };
     }
 
