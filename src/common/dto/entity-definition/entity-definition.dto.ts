@@ -1,7 +1,7 @@
 export class EntityDefinitionDto {
     field: string;
     label: string;
-    propertyTarget: any;
+    propertyTarget?: any;
     type: any;
     required?: boolean;
     disableImport?: boolean;
