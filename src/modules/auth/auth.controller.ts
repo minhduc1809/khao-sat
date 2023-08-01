@@ -12,9 +12,6 @@ export class AuthController extends BaseControllerFactory(
     AuthConditionDto,
     Auth,
     Auth,
-    {
-        authorize: false,
-    },
 ) {
     constructor(private readonly authService: AuthService) {
         super(authService);
