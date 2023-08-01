@@ -10,6 +10,7 @@ import { JwtModule } from "@nestjs/jwt";
 import { AuthPublicController } from "./auth-public.controller";
 import { AuthService } from "./auth.service";
 import { AuthSqlRepository } from "./repository/auth-sql.repository";
+import { AuthController } from "./auth.controller";
 
 @Module({
     imports: [JwtModule.register({}), UserModule],
@@ -20,6 +21,6 @@ import { AuthSqlRepository } from "./repository/auth-sql.repository";
         TransactionProvider(SqlTransaction),
         JwtStrategy,
     ],
-    controllers: [AuthPublicController],
+    controllers: [AuthPublicController, AuthController],
 })
 export class AuthModule {}
