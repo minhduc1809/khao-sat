@@ -18,6 +18,7 @@ import { plainToClass } from "class-transformer";
 import { validateSync } from "class-validator";
 import { NextFunction, Response } from "express";
 import _ from "lodash";
+import moment from "moment";
 import pLimit from "p-limit";
 import xlsx from "xlsx";
 
@@ -216,27 +217,88 @@ export class BaseImportService<
         res: Response,
         next: NextFunction,
     ) {
-        const data = await this.repository.getExport(
-            conditions,
-            query,
-            exportQuery,
-        );
-        const exportData = data.map((document) =>
-            this.transformExportData(document, []),
-        );
-        const wb = xlsx.utils.book_new();
-        wb.SheetNames.push("Data");
-        const ws = xlsx.utils.json_to_sheet(exportData);
-        wb.Sheets[wb.SheetNames[0]] = ws;
-        const buffer = xlsx.write(wb, {
-            type: "buffer",
-            compression: true,
-        });
-        exportFileHelper(
-            buffer,
-            `export-${entity.name}.xlsx`,
-            ExportType.XLSX,
-            res,
-        );
+        try {
+            const now = moment().format("YYYY-MM-DD_HH-mm-ss");
+            const data = await this.repository.getExport(
+                conditions,
+                query,
+                exportQuery,
+            );
+
+            const rowList: Record<string, unknown>[] = [];
+            const getNewRow = () => {
+                const newRow = {};
+                rowList.push(newRow);
+                return newRow;
+            };
+
+            const dfs = (
+                object: object,
+                row: Record<string, unknown>,
+                fields: string[],
+            ) => {
+                for (const key in object) {
+                    const currentFields = fields.concat(key);
+                    const currentKey = currentFields.join("/");
+                    const value = object[key];
+
+                    if (typeof value !== "object") {
+                        row[currentKey] = value;
+                    } else {
+                        const isArray = Array.isArray(value);
+                        if (!isArray) {
+                            row[currentKey] = value;
+                            dfs(value, row, currentFields);
+                        } else {
+                            value.forEach((item, index) => {
+                                const currentRow =
+                                    index > 0 ? getNewRow() : row;
+                                if (typeof item !== "object") {
+                                    currentRow[currentKey] = value;
+                                } else {
+                                    dfs(value, currentRow, currentFields);
+                                }
+                            });
+                        }
+                    }
+                }
+            };
+
+            data.forEach((item) => dfs(item, getNewRow(), []));
+            const headers = exportQuery.definitions.reduce<string[]>(
+                (list, def) => list.concat(def.labels.join("/")),
+                [],
+            );
+            const result = rowList.map((item) => {
+                const rowArray: unknown[] = [];
+                exportQuery.definitions.forEach((def) => {
+                    const key = def.fields.join("/");
+                    const value = item[key];
+                    rowArray.push(
+                        typeof value === "object"
+                            ? JSON.stringify(value)
+                            : value,
+                    );
+                });
+                return rowArray;
+            });
+
+            const wb = xlsx.utils.book_new();
+            wb.SheetNames.push("Data");
+            const ws = xlsx.utils.aoa_to_sheet([headers, ...result]);
+            wb.Sheets[wb.SheetNames[0]] = ws;
+            const buffer = xlsx.write(wb, {
+                type: "buffer",
+                compression: true,
+            });
+            exportFileHelper(
+                buffer,
+                `export-${entity.name}-${now}.xlsx`,
+                ExportType.XLSX,
+                res,
+            );
+        } catch (err) {
+            next(err);
+        }
     }
 }

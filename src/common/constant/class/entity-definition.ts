@@ -72,7 +72,7 @@ class EntityDefinitionLoader {
                 { fields, labels },
             );
             const exportDefinition: ExportDefinitionDto = {
-                field,
+                // field,
                 label,
                 fields,
                 labels,
@@ -82,7 +82,7 @@ class EntityDefinitionLoader {
             };
             return exportDefinition;
         });
-        return res;
+        return res.length > 0 ? res : undefined;
     }
 }
 
