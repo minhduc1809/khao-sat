@@ -1,5 +1,10 @@
 import { Type } from "class-transformer";
-import { IsOptional, IsString, ValidateNested } from "class-validator";
+import {
+    ArrayMinSize,
+    IsOptional,
+    IsString,
+    ValidateNested,
+} from "class-validator";
 import { ExportDefinitionQueryDto } from "./entity-definition/export-definition-query.dto";
 
 export class ExportQueryDto {
@@ -14,5 +19,6 @@ export class ExportQueryDto {
 
     @ValidateNested({ each: true })
     @Type(() => ExportDefinitionQueryDto)
+    @ArrayMinSize(1)
     definitions: ExportDefinitionQueryDto[];
 }
