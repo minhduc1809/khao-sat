@@ -234,9 +234,10 @@ class SqlUtilLoader {
                     }
                 }
             });
-            const res: IncludeOptions = {
-                attributes,
-            };
+            const res: IncludeOptions = {};
+            if (attributes.length > 0) {
+                res.attributes = attributes;
+            }
             if (include.length > 0) {
                 res.include = include;
             }
