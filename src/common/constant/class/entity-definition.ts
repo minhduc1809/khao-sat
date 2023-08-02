@@ -62,7 +62,14 @@ class EntityDefinitionLoader {
         const definitions: EntityDefinitionDto[] =
             Reflect.getMetadata(ENTITY_DEFINITION_KEY, entity) || [];
         const res = definitions.map((definition) => {
-            const { field, label, required, propertyTarget, type } = definition;
+            const {
+                field,
+                label,
+                required,
+                propertyTarget,
+                type,
+                disableImport,
+            } = definition;
             const fields = parentData.fields.concat(field);
             const labels = parentData.labels.concat(label);
             const children: ExportDefinitionDto[] = this.getExportDefinition(
@@ -77,6 +84,7 @@ class EntityDefinitionLoader {
                 required,
                 type,
                 children,
+                disableImport,
             };
             return exportDefinition;
         });
