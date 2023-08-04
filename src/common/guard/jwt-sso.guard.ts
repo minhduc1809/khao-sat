@@ -3,6 +3,7 @@ import { Configuration } from "@config/configuration";
 import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { InjectRedisClient } from "@module/redis/redis-client.provider";
 import { SsoService } from "@module/sso/sso.service";
+import { User } from "@module/user/entities/user.entity";
 import {
     CanActivate,
     ExecutionContext,
@@ -54,9 +55,17 @@ export class JwtSsoGuard implements CanActivate {
             };
 
             // Khởi tạo RequestAuthData
-            const requestAuthData = new RequestAuthData(ssoPayload, () => {
-                return this.ssoService.initUser(ssoPayload);
-            });
+            const requestAuthData = new RequestAuthData(
+                ssoPayload,
+                async () =>
+                    ({
+                        email: ssoPayload.email,
+                        ssoId: ssoPayload.sub,
+                        firstname: ssoPayload.firstName,
+                        lastname: ssoPayload.lastName,
+                        username: ssoPayload.username,
+                    } as User),
+            );
             req.user = requestAuthData;
         } catch (err) {
             success = false;
