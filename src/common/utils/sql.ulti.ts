@@ -9,6 +9,7 @@ import {
 } from "@module/repository/common/base-repository.interface";
 import {
     FindOptions,
+    IncludeOptions,
     Includeable,
     Op,
     Order,
@@ -17,6 +18,11 @@ import {
 } from "sequelize";
 import { StringUtil } from "./string.util";
 
+type ExportTreeNode = {
+    field: string;
+    fields: string[];
+    children?: string[];
+};
 class SqlUtilLoader {
     getAttributes(select: CommonQueryDto["select"]):
         | {
@@ -68,9 +74,15 @@ class SqlUtilLoader {
     ): WhereOptions<E> {
         const res = {};
         filters?.forEach((item) => {
-            item.values = item.values?.filter(Boolean) || [];
+            switch (item.operator) {
+                case OperatorType.NOT_NULL:
+                case OperatorType.NULL: {
+                    item.values = undefined;
+                    break;
+                }
+            }
             res[item.field] = res[item.field] || {};
-            if (item.values.length > 0) {
+            if (item.values) {
                 const regex = item.values?.[0]?.toString()
                     ? StringUtil.regexMatch(item.values?.[0]?.toString())
                     : item.values?.[0]?.toString();
@@ -84,12 +96,12 @@ class SqlUtilLoader {
                     }
                     case OperatorType.START_WITH: {
                         res[item.field][OperatorSqlOptions[item.operator]] =
-                            (regex && `^${regex}`) || null;
+                            (regex && `^${regex}`) ?? null;
                         break;
                     }
                     case OperatorType.END_WITH: {
                         res[item.field][OperatorSqlOptions[item.operator]] =
-                            (regex && `${regex}$`) || null;
+                            (regex && `${regex}$`) ?? null;
                         break;
                     }
                     // LƯU Ý: Phép equal, not equal không áp dụng regex nên bắt buộc chuỗi kí tự phải chính xác theo case-sensitive
@@ -100,7 +112,7 @@ class SqlUtilLoader {
                     case OperatorType.GREAT_EQUAL:
                     case OperatorType.GREAT_THAN: {
                         res[item.field][OperatorSqlOptions[item.operator]] =
-                            item.values[0] || null;
+                            item.values[0] ?? null;
                         break;
                     }
                     case OperatorType.BETWEEN:
@@ -111,8 +123,16 @@ class SqlUtilLoader {
                             item.values || [];
                         break;
                     }
+                    case OperatorType.LIKE: {
+                        res[item.field][Op.like] = item.values[0] || null;
+                        break;
+                    }
+                    case OperatorType.NOT_LIKE: {
+                        res[item.field][Op.notLike] = item.values[0] || null;
+                        break;
+                    }
                     default: {
-                        res[item.field] = item.values[0] || null;
+                        res[item.field] = item.values[0] ?? null;
                         break;
                     }
                 }
@@ -126,16 +146,8 @@ class SqlUtilLoader {
                         res[item.field][Op.is] = null;
                         break;
                     }
-                    case OperatorType.LIKE: {
-                        res[item.field][Op.like] = item.values[0] || null;
-                        break;
-                    }
-                    case OperatorType.NOT_LIKE: {
-                        res[item.field][Op.notLike] = item.values[0] || null;
-                        break;
-                    }
                     default: {
-                        res[item.field] = item.values[0] || null;
+                        res[item.field] = item.values[0] ?? null;
                         break;
                     }
                 }
@@ -179,22 +191,61 @@ class SqlUtilLoader {
             finalQuery = { where: this.getCondition(condition, query.filters) };
         }
 
-        const setAttributes = new Set<string>();
-        finalQuery.attributes = exportQuery.definitions
-            .map((def) => {
-                return def.fields[0];
-            })
-            .filter((att) => {
-                if (!setAttributes.has(att)) {
-                    setAttributes.add(att);
-                    return true;
-                } else {
-                    return false;
+        const tree: {
+            [field: string]: ExportTreeNode;
+        } = {};
+        exportQuery.definitions.forEach((def) => {
+            def.fields.forEach((field, index) => {
+                const fields = def.fields.slice(0, index + 1);
+                const key = fields.join("/");
+                if (!(key in tree)) {
+                    tree[key] = { field, fields };
+                }
+
+                if (fields.length > 1) {
+                    const parentKey = fields.slice(0, -1).join("/");
+                    tree[parentKey].children = tree[parentKey].children || [];
+                    tree[parentKey].children.push(key);
                 }
             });
-        finalQuery.include = exportQuery.definitions
-            .map((def) => this.convertInclude(def))
-            .filter(Boolean);
+        });
+        const treeRoot: ExportTreeNode = {
+            field: null,
+            fields: [],
+            children: Object.entries(tree)
+                .filter((item) => item[1].fields.length === 1)
+                .map((item) => item[0]),
+        };
+
+        const dfs = (node: ExportTreeNode): IncludeOptions => {
+            const attributes: string[] = [];
+            const include: IncludeOptions[] = [];
+            node.children.forEach((child) => {
+                const childNode = tree[child];
+                if (childNode) {
+                    if (childNode.children) {
+                        const includeChild: IncludeOptions = {
+                            association: childNode.field,
+                            ...dfs(childNode),
+                        };
+                        include.push(includeChild);
+                    } else {
+                        attributes.push(childNode.field);
+                    }
+                }
+            });
+            const res: IncludeOptions = {};
+            if (attributes.length > 0) {
+                res.attributes = attributes;
+            }
+            if (include.length > 0) {
+                res.include = include;
+            }
+            return res;
+        };
+
+        const includeNodes = dfs(treeRoot);
+        Object.assign(finalQuery, includeNodes);
         finalQuery.transaction = exportQuery?.transaction;
         return finalQuery;
     }
