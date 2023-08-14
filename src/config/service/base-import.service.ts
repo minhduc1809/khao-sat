@@ -38,7 +38,7 @@ export class BaseImportService<
         },
     ) {}
 
-    getImportDefinition(user: User, entity: Type<E>) {
+    async getImportDefinition(user: User, entity: Type<E>) {
         return EntityDefinition.getImportDefinition(entity);
     }
 
