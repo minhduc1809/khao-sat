@@ -4,7 +4,8 @@ import { IsString, ValidateNested } from "class-validator";
 import { EntityDefinitionDto } from "./entity-definition.dto";
 
 export class ExportDefinitionDto extends OmitType(EntityDefinitionDto, [
-    "disableImport",
+    // "disableImport",
+    "field",
     "propertyTarget",
 ]) {
     @IsString({ each: true })
