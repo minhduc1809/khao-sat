@@ -21,9 +21,19 @@ export interface BaseImportController<E extends BaseEntity> {
         next: NextFunction,
     ): Promise<void>;
 
-    importValidate(user: User, dto: BaseImportDto): Promise<ImportResultDto>;
+    importValidate(
+        user: User,
+        dto: BaseImportDto,
+        query: unknown,
+        param: unknown,
+    ): Promise<ImportResultDto>;
 
-    importInsert(user: User, dto: BaseImportDto): Promise<ImportResultDto>;
+    importInsert(
+        user: User,
+        dto: BaseImportDto,
+        query: unknown,
+        param: unknown,
+    ): Promise<ImportResultDto>;
 
     getExportDefinition(user: User): Promise<ExportDefinitionDto[]>;
     getExport(
