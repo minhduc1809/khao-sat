@@ -43,7 +43,7 @@ export class BaseImportService<
         },
     ) {}
 
-    getImportDefinition(user: User, entity: Type<E>) {
+    async getImportDefinition(user: User, entity: Type<E>) {
         return EntityDefinition.getImportDefinition(entity);
     }
 
@@ -114,6 +114,7 @@ export class BaseImportService<
         rowData: { index: number; row: any },
         transaction: unknown,
         context?: ImportContext,
+        user?: User,
     ): Promise<E> {
         const res = await this.repository.create(rowData.row, {
             transaction,
@@ -171,7 +172,12 @@ export class BaseImportService<
                     const rowErrors = [...defaultErrors, ...errors];
                     if (rowErrors.length === 0) {
                         try {
-                            await this.insertRowData(doc, transaction, context);
+                            await this.insertRowData(
+                                doc,
+                                transaction,
+                                context,
+                                user,
+                            );
                         } catch (err) {
                             console.error(err);
                             const dataErrors =
