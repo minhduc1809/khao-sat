@@ -67,20 +67,20 @@ export class StringUtil {
     // TODO: Update base;
     static regexMatch(keyword: string): string {
         if (keyword) {
-            let str = keyword;
-            str = str.replace(
-                /!|@|%|\^|\*|\(|\)|\+|\=|\<|\>|\?|\/|,|\.|\:|\;|\'|\"|\&|\#|\[|\]|~|\$|_|`|-|{|}|\||\\/g,
-                "[\\$&]",
-            );
-            str = this.removeAccents(str);
-            str = str.replace(/a|â|ă/g, "[aàáạảãâầấậẩẫăằắặẳẵ]");
-            str = str.replace(/e|ê/g, "[eèéẹẻẽêềếệểễ]");
-            str = str.replace(/i/g, "[iìíịỉĩ]");
-            str = str.replace(/o|ô|ơ/g, "[oòóọỏõôồốộổỗơờớợởỡ]");
-            str = str.replace(/u|ư/g, "[uùúụủũưừứựửữ]");
-            str = str.replace(/y/g, "[yỳýỵỷỹ]");
-            str = str.replace(/d|đ/g, "[dđ]");
-            str = str.trim();
+            const str = this.removeAccents(
+                keyword.replace(
+                    /!|@|%|\^|\*|\(|\)|\+|\=|\<|\>|\?|\/|,|\.|\:|\;|\'|\"|\&|\#|\[|\]|~|\$|_|`|-|{|}|\||\\/g,
+                    "[\\$&]",
+                ),
+            )
+                .replace(/a|â|ă/g, "[aàáạảãâầấậẩẫăằắặẳẵ]")
+                .replace(/e|ê/g, "[eèéẹẻẽêềếệểễ]")
+                .replace(/i/g, "[iìíịỉĩ]")
+                .replace(/o|ô|ơ/g, "[oòóọỏõôồốộổỗơờớợởỡ]")
+                .replace(/u|ư/g, "[uùúụủũưừứựửữ]")
+                .replace(/y/g, "[yỳýỵỷỹ]")
+                .replace(/d|đ/g, "[dđ]")
+                .trim();
             return str;
         }
         return keyword;
