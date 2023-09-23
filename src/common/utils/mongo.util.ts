@@ -39,7 +39,7 @@ class MongoUtilLoader {
         condition: QueryCondition<E>,
         filters?: CommonQueryDto["filters"],
     ) {
-        if (!filters || filters?.length === 0) {
+        if (!filters || filters.length === 0) {
             return condition;
         }
         const res: { $and: any[] } = { $and: [condition].filter(Boolean) };

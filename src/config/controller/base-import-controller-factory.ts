@@ -28,7 +28,7 @@ import {
 } from "@module/repository/common/base-repository.interface";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
-import { Body, Get, Next, Post, Res, Type } from "@nestjs/common";
+import { Body, Get, Next, Param, Post, Query, Res, Type } from "@nestjs/common";
 import { PickType } from "@nestjs/swagger";
 import { NextFunction, Response } from "express";
 
@@ -86,6 +86,8 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
         async importValidate(
             @ReqUser() user: User,
             @Body() dto: BaseImportDto,
+            @Query() query: unknown,
+            @Param() params: unknown,
         ) {
             const importFields = EntityDefinition.getImportDefinition(
                 entity,
@@ -96,13 +98,20 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             );
             return this.service.insertImport(user, dto, RowClass, {
                 dryRun: true,
+                query,
+                params,
             });
         }
 
         @AllowSystemRoles(...config.roles)
         @Post(config.path?.importInsert || "import/insert")
         @ApiRecordResponse(ImportResultDto)
-        async importInsert(@ReqUser() user: User, @Body() dto: BaseImportDto) {
+        async importInsert(
+            @ReqUser() user: User,
+            @Body() dto: BaseImportDto,
+            @Query() query: unknown,
+            @Param() params: unknown,
+        ) {
             const importFields = EntityDefinition.getImportDefinition(
                 entity,
             ).map((def) => def.field);
@@ -112,6 +121,8 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             );
             return this.service.insertImport(user, dto, RowClass, {
                 dryRun: false,
+                query,
+                params,
             });
         }
 
