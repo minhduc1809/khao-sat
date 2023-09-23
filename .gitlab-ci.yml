@@ -16,6 +16,7 @@ build_develop:
   script:
     - echo $CI_COMMIT_REF_NAME
     - echo $CI_COMMIT_BRANCH
+    - echo $CI_PIPELINE_SOURCE
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - DOCKER_BUILDKIT=1 docker build -t $CONTAINER_DEVELOP_IMAGE .
     - docker push $CONTAINER_DEVELOP_IMAGE
