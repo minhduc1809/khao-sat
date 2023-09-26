@@ -1,3 +1,4 @@
+import { Sentry } from "@common/constant";
 import { ResponseErrorDto } from "@common/dto/response-error.dto";
 import { Configuration, Environment } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
@@ -29,7 +30,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
         let code: ErrorCode;
         let status: HttpStatus;
         let message: string;
-
         if (exception instanceof ApiError) {
             code = exception.getCode();
             status = exception.getStatus();
@@ -62,7 +62,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
             { ...errResponse },
         );
         console.error(exception);
-
         if (this.environment !== Environment.PRODUCTION) {
             errResponse.detail = {
                 exception,
@@ -71,6 +70,31 @@ export class HttpExceptionFilter implements ExceptionFilter {
             };
         }
 
-        response.status(errResponse.getStatus()).json(errResponse);
+        if (
+            exception instanceof ApiError ||
+            errResponse.getStatus() === HttpStatus.INTERNAL_SERVER_ERROR
+        ) {
+            let sentryHeaders: unknown;
+            let sentryBody: unknown;
+            if (this.environment !== Environment.PRODUCTION) {
+                sentryHeaders = request.headers;
+                sentryBody = request.body;
+            } else {
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                const { authorization, ...safeHeaders } = request.headers;
+                sentryHeaders = safeHeaders;
+            }
+            const sentryExtra = {
+                response: errResponse,
+                headers: sentryHeaders,
+                body: sentryBody,
+                ip: request.ip,
+            };
+
+            Sentry.captureException(exception, {
+                extra: sentryExtra,
+            });
+            response.status(errResponse.getStatus()).json(errResponse);
+        }
     }
 }
