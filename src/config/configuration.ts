@@ -77,6 +77,9 @@ export interface Configuration {
         appId: string;
         apiKey: string;
     };
+    sentry: {
+        dsn: string;
+    };
 }
 
 export default (): Configuration => {
@@ -163,6 +166,10 @@ export default (): Configuration => {
         apiKey: getEnv("ONE_SIGNAL_API_KEY"),
     };
 
+    const sentry: Configuration["sentry"] = {
+        dsn: getEnv("SENTRY_DSN"),
+    };
+
     return {
         server,
         microservice,
@@ -171,5 +178,6 @@ export default (): Configuration => {
         sql,
         redis,
         oneSignal,
+        sentry,
     };
 };
