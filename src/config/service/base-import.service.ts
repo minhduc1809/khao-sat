@@ -22,9 +22,13 @@ import moment from "moment";
 import pLimit from "p-limit";
 import xlsx from "xlsx";
 
-type ExportTransformedData = {
+export type ExportTransformedData = {
     fields: string[];
     value: unknown;
+};
+
+export type ImportContext = { query?: unknown; params?: unknown } & {
+    [field: string]: unknown;
 };
 
 export class BaseImportService<
@@ -39,7 +43,7 @@ export class BaseImportService<
         },
     ) {}
 
-    getImportDefinition(user: User, entity: Type<E>) {
+    async getImportDefinition(user: User, entity: Type<E>) {
         return EntityDefinition.getImportDefinition(entity);
     }
 
@@ -75,8 +79,12 @@ export class BaseImportService<
     async preprocessImport(
         rows: Array<{ index: number; row: any }>,
         transaction: unknown,
-    ): Promise<{ rows: Array<{ index: number; row: any }>; context?: any }> {
-        return { rows };
+        context?: ImportContext,
+    ): Promise<{
+        rows: Array<{ index: number; row: any }>;
+        context?: ImportContext;
+    }> {
+        return { rows, context };
     }
 
     /**
@@ -90,7 +98,7 @@ export class BaseImportService<
     async validateAndTransformRowData(
         rowData: { index: number; row: any },
         transaction: unknown,
-        context?: any,
+        context?: ImportContext,
     ): Promise<{ doc: { index: number; row: any }; errors: string[] }> {
         return { doc: rowData, errors: [] };
     }
@@ -105,7 +113,8 @@ export class BaseImportService<
     async insertRowData(
         rowData: { index: number; row: any },
         transaction: unknown,
-        context?: any,
+        context?: ImportContext,
+        user?: User,
     ): Promise<E> {
         const res = await this.repository.create(rowData.row, {
             transaction,
@@ -132,11 +141,14 @@ export class BaseImportService<
         RowClass: Type<any>,
         options?: {
             dryRun: boolean;
+            query: unknown;
+            params: unknown;
         },
     ): Promise<ImportResultDto> {
         if (!this.property.transaction) {
             throw ApiError.BadRequest("error-import-transaction-empty");
         }
+        const { query, params } = options || {};
         const transaction = await this.property.transaction.startTransaction();
         const limit = pLimit(this.property?.async !== true ? 1 : 256);
         let error = false;
@@ -144,6 +156,7 @@ export class BaseImportService<
         const { rows, context } = await this.preprocessImport(
             rowDataList,
             transaction,
+            { query, params },
         );
         const validate: ImportResultDto["validate"] = await Promise.all(
             rows.map((rowData, index) =>
@@ -159,7 +172,12 @@ export class BaseImportService<
                     const rowErrors = [...defaultErrors, ...errors];
                     if (rowErrors.length === 0) {
                         try {
-                            await this.insertRowData(doc, transaction, context);
+                            await this.insertRowData(
+                                doc,
+                                transaction,
+                                context,
+                                user,
+                            );
                         } catch (err) {
                             console.error(err);
                             const dataErrors =
