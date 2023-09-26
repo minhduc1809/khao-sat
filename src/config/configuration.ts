@@ -73,6 +73,9 @@ export interface Configuration {
         firstNameField: string;
         lastNameField: string;
     };
+    sentry: {
+        dsn: string;
+    };
 }
 
 export default (): Configuration => {
@@ -152,6 +155,9 @@ export default (): Configuration => {
         firstNameField: getEnv("SSO_EMAIL_FIELD", "given_name"),
         lastNameField: getEnv("SSO_EMAIL_FIELD", "family_name"),
     };
+    const sentry: Configuration["sentry"] = {
+        dsn: getEnv("SENTRY_DSN"),
+    };
 
     return {
         server,
@@ -161,5 +167,6 @@ export default (): Configuration => {
         redis,
         oneSignal,
         sso,
+        sentry,
     };
 };

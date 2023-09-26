@@ -1,5 +1,6 @@
 import { applyDecorators } from "@nestjs/common";
 import { Prop } from "@nestjs/mongoose";
+import * as Sentry from "@sentry/node";
 import { compare, hash } from "bcryptjs";
 import { Response } from "express";
 import { Types } from "mongoose";
@@ -143,3 +144,5 @@ export const exportFileHelper = (
     }
     res.end(buffer);
 };
+
+export { Sentry };
