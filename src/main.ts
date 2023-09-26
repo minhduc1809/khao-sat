@@ -1,3 +1,4 @@
+import { Sentry } from "@common/constant";
 import { Configuration } from "@config/configuration";
 import { getServerGrpcConfig } from "@module/microservice/grpc/common/constant";
 import { ValidationPipe } from "@nestjs/common";
@@ -14,6 +15,9 @@ async function bootstrap() {
     const app = await NestFactory.create(AppModule);
     const configService = app.get(ConfigService<Configuration>);
     app.use(I18nMiddleware);
+
+    const { dsn } = configService.get("sentry", { infer: true });
+    Sentry.init({ dsn });
 
     const {
         port,
