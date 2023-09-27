@@ -183,7 +183,12 @@ export function BaseControllerFactory<E extends BaseEntity>(
         ) {
             return this.service
                 .getImportService()
-                .getImportTemplate(user, entity, res, next);
+                .getImportTemplate(
+                    user,
+                    config.import?.dto || entity,
+                    res,
+                    next,
+                );
         }
 
         @BaseRouteSetup("importValidate", config, "post")
