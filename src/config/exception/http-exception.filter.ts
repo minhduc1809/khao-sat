@@ -94,7 +94,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
             Sentry.captureException(exception, {
                 extra: sentryExtra,
             });
-            response.status(errResponse.getStatus()).json(errResponse);
         }
+        response.status(errResponse.getStatus()).json(errResponse);
     }
 }
