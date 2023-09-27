@@ -68,7 +68,11 @@ export class User implements BaseEntity {
     @IsEnum(Gender)
     @IsOptional()
     @Prop({ type: String, enum: Object.values(Gender) })
-    @EntityDefinition.field({ label: "Gender" })
+    @EntityDefinition.field({
+        label: "Gender",
+        enum: Object.values(Gender),
+        example: Gender.FEMALE,
+    })
     gender?: Gender;
 
     /**
