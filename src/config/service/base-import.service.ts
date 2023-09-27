@@ -16,6 +16,7 @@ import { User } from "@module/user/entities/user.entity";
 import { Type } from "@nestjs/common";
 import { plainToClass } from "class-transformer";
 import { validateSync } from "class-validator";
+import exceljs from "exceljs";
 import { NextFunction, Response } from "express";
 import _ from "lodash";
 import moment from "moment";
@@ -47,7 +48,7 @@ export class BaseImportService<
         return EntityDefinition.getImportDefinition(entity);
     }
 
-    getImportTemplate(
+    async getImportTemplate(
         user: User,
         entity: Type<E>,
         res: Response,
@@ -56,15 +57,46 @@ export class BaseImportService<
         try {
             const definition = EntityDefinition.getImportDefinition(entity);
             const header = definition.map((d) => d.label);
-            const wb = xlsx.utils.book_new();
-            wb.SheetNames.push("Data");
-            const ws = xlsx.utils.aoa_to_sheet([header]);
-            wb.Sheets[wb.SheetNames[0]] = ws;
-            const buffer = xlsx.write(wb, {
-                type: "buffer",
-                compression: true,
+            const example = definition.map((d) => d.example || null);
+            const wb = new exceljs.Workbook();
+            const dataSheet = wb.addWorksheet("Data", {
+                properties: {
+                    defaultColWidth: 20,
+                },
             });
-            exportFileHelper(buffer, "import-template", ExportType.XLSX, res);
+            const headerRow = dataSheet.addRow(header);
+            dataSheet.addRows([example]);
+
+            // Validation
+            headerRow.eachCell((cell, index) => {
+                cell.font = { bold: true };
+                if (definition[index - 1].required) {
+                    cell.font.color = { argb: "FF0000" };
+                }
+            });
+
+            for (let row = 2; row <= 1000; row++) {
+                for (let col = 1; col <= header.length; col++) {
+                    if (definition[col - 1].enum) {
+                        const cell = dataSheet.getCell(row, col);
+                        cell.dataValidation = {
+                            type: "list",
+                            allowBlank: true,
+                            formulae: [
+                                `"${definition[col - 1].enum.join(",")}"`,
+                            ],
+                        };
+                    }
+                }
+            }
+
+            const buffer = await wb.xlsx.writeBuffer();
+            exportFileHelper(
+                buffer as Buffer,
+                "import-template",
+                ExportType.XLSX,
+                res,
+            );
         } catch (err) {
             next(err);
         }
