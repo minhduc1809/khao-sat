@@ -121,72 +121,68 @@ export class SequelizeService implements OnModuleInit {
                     );
             });
 
-        await Promise.all(
-            tableNames.map(async (table) => {
-                const indexData = await query
-                    .showIndex(table)
-                    .then((res: unknown[]) => res);
+        type Constraint = { table: string; item: unknown };
+        const constraintList: Array<Constraint> = [];
+        for (const table of tableNames) {
+            const indexData = await query
+                .showIndex(table)
+                .then((res: unknown[]) => res);
+            indexData.forEach((item) => {
+                constraintList.push({ table, item });
+            });
+        }
+        constraintList.sort((a, b) => {
+            return (
+                mapUniqueConstraintOID[b["name"]] -
+                mapUniqueConstraintOID[a["name"]]
+            );
+        });
 
-                indexData.sort(
-                    (a, b) =>
-                        mapUniqueConstraintOID[a["name"]] -
-                        mapUniqueConstraintOID[b["name"]],
-                );
-                const removeFKMap: { [key: string]: string[] } = {};
-                indexData.forEach((item) => {
-                    const key = String(item["definition"]).replace(
-                        item["name"],
-                        "UNIQUE_CONSTRAINT",
-                    );
-                    if (!(key in removeFKMap)) {
-                        removeFKMap[key] = [];
-                    }
-                    removeFKMap[key].push(item["name"]);
-                });
-                for (const removeFKList of Object.values(removeFKMap)) {
-                    const lastIndex = removeFKList.pop();
-                    await Promise.all(
-                        removeFKList.map(async (fk) => {
-                            await query
-                                .removeConstraint(table, fk)
-                                .then(() => {
-                                    Logger.verbose(
-                                        `Removed duplicated unique constraint: ${table} - ${fk} (${mapUniqueConstraintOID[fk]})`,
-                                        SequelizeService.name,
-                                    );
-                                })
-                                .catch((err) => {
-                                    console.error(err);
-                                    Logger.error(
-                                        `Error removed duplicated uniqe constaint ${table} - ${fk} (${mapUniqueConstraintOID[fk]}): ${err.message}`,
-                                        SequelizeService.name,
-                                    );
-                                });
-                            await query
-                                .removeIndex(table, fk)
-                                .then(() => {
-                                    Logger.verbose(
-                                        `Removed duplicated index: ${table} - ${fk} (${mapUniqueConstraintOID[fk]})`,
-                                        SequelizeService.name,
-                                    );
-                                })
-                                .catch((err) => {
-                                    console.error(err);
-                                    Logger.error(
-                                        `Error removed duplicated index ${table} - ${fk} (${mapUniqueConstraintOID[fk]}): ${err.message}`,
-                                        SequelizeService.name,
-                                    );
-                                });
-                        }),
-                    );
+        const removeConstraintSet = new Set<string>();
+        const removeConstraintList: Array<Constraint> = [];
+        constraintList.forEach((constraint) => {
+            const key = String(constraint.item["definition"]).replace(
+                constraint.item["name"],
+                "UNIQUE_CONSTRAINT",
+            );
+            if (!removeConstraintSet.has(key)) {
+                removeConstraintSet.add(key);
+            } else {
+                removeConstraintList.push(constraint);
+            }
+        });
+
+        for (const removeConstraint of removeConstraintList) {
+            const { table, item } = removeConstraint;
+            const fk = item["name"];
+            await this.sequelize
+                .query(`ALTER TABLE "${table}" DROP CONSTRAINT "${fk}";`)
+                .then(() => {
                     Logger.verbose(
-                        `Latest index: ${lastIndex} (${
-                            mapUniqueConstraintOID[lastIndex] || "NULL"
-                        })`,
+                        `Removed duplicated unique constraint: ${table} - ${fk} (${mapUniqueConstraintOID[fk]})`,
                         SequelizeService.name,
                     );
-                }
-            }),
-        );
+                })
+                .catch((err) => {
+                    Logger.error(
+                        `Error removed duplicated unique constaint ${table} - ${fk} (${mapUniqueConstraintOID[fk]}): ${err.message}`,
+                        SequelizeService.name,
+                    );
+                });
+            await query
+                .removeIndex(table, fk)
+                .then(() => {
+                    Logger.verbose(
+                        `Removed duplicated index: ${table} - ${fk} (${mapUniqueConstraintOID[fk]})`,
+                        SequelizeService.name,
+                    );
+                })
+                .catch((err) => {
+                    Logger.error(
+                        `Error removed duplicated index ${table} - ${fk} (${mapUniqueConstraintOID[fk]}): ${err.message}`,
+                        SequelizeService.name,
+                    );
+                });
+        }
     }
 }
