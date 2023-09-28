@@ -6,7 +6,7 @@ export class SequelizeService implements OnModuleInit {
     constructor(private sequelize: Sequelize) {}
 
     async onModuleInit() {
-        // await this.removeDuplicatedForeignKeys();
+        await this.removeDuplicatedForeignKeys();
         await this.removeDuplicatedUniqueContraints();
     }
 
