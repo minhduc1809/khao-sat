@@ -54,10 +54,6 @@ export class SequelizeService implements OnModuleInit {
                         "tableSchema",
                         "tableCatalog",
                         "columnName",
-                        "referencedTableSchema",
-                        "referencedTableCatalog",
-                        "referencedTableName",
-                        "referencedColumnName",
                     ]
                         .map((field) => item[field])
                         .join();
