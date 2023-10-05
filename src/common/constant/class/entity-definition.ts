@@ -34,6 +34,9 @@ class EntityDefinitionLoader {
                 type: propertyTarget.name,
                 ...props,
             };
+            if (definition.type === "Boolean") {
+                definition.enum = definition.enum || [0, 1];
+            }
             this.addDefinition(target, definition);
         };
     }
