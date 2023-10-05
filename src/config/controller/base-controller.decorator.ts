@@ -27,6 +27,7 @@ export const BaseControllerSetup = (config: BaseControllerConfig) => {
 const BaseRoutePath: { [key in BaseRoute]: string } = {
     create: "",
     getById: ":id",
+    getOne: "one",
     getMany: "many",
     getPage: "page",
     updateById: ":id",

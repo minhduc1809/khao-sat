@@ -21,6 +21,9 @@ export class SettingController extends BaseControllerFactory(
             getById: {
                 enable: false,
             },
+            getOne: {
+                enable: false,
+            },
             getPage: {
                 enable: false,
             },
