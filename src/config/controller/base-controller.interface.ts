@@ -60,6 +60,8 @@ export interface BaseController<E extends BaseEntity>
 
     getById(user: User, id: string): Promise<E>;
 
+    getOne(user: User, conditions: unknown): Promise<E>;
+
     updateById(user: User, id: string, dto: unknown): Promise<E>;
 
     deleteById(user: User, id: string): Promise<E>;
@@ -102,6 +104,7 @@ export type BaseRoute =
     | "getMany"
     | "getPage"
     | "getById"
+    | "getOne"
     | "updateById"
     | "deleteById"
     | "importDefinition"
