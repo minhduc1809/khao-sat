@@ -57,7 +57,7 @@ export class BaseImportService<
         try {
             const definition = EntityDefinition.getImportDefinition(entity);
             const header = definition.map((d) => d.label);
-            const example = definition.map((d) => d.example || null);
+            const example = definition.map((d) => d.example ?? null);
             const wb = new exceljs.Workbook();
             const dataSheet = wb.addWorksheet("Data", {
                 properties: {
