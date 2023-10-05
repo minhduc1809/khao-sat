@@ -53,6 +53,9 @@ export function BaseControllerFactory<E extends BaseEntity>(
             getById: {
                 roles: [SystemRole.ADMIN],
             },
+            getOne: {
+                roles: [SystemRole.ADMIN],
+            },
             getMany: {
                 roles: [SystemRole.ADMIN],
             },
@@ -141,6 +144,16 @@ export function BaseControllerFactory<E extends BaseEntity>(
             @RequestQuery() query: GetPageQuery,
         ) {
             return this.service.getPage(user, conditions, query);
+        }
+
+        @BaseRouteSetup("getOne", config, "get")
+        @ApiRecordResponse(entity)
+        @ApiCondition()
+        async getOne(
+            @ReqUser() user: User,
+            @RequestCondition(conditionDto) conditions: QueryCondition<E>,
+        ) {
+            return this.service.getOne(user, conditions);
         }
 
         @BaseRouteSetup("getById", config, "get")
