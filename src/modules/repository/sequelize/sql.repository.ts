@@ -21,7 +21,9 @@ import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SqlUtil } from "@common/utils/sql.ulti";
+import { ApiError } from "@config/exception/api-error";
 import { NotImplementedException } from "@nestjs/common";
+import { I18nService } from "nestjs-i18n";
 import {
     BaseError,
     DatabaseError,
@@ -45,6 +47,8 @@ export abstract class SqlRepository<E extends BaseEntity>
     constructor(
         private readonly model: ModelCtor<Model<E>>,
         private readonly option: BaseRepositoryOption = {},
+
+        private readonly i18n: I18nService,
     ) {}
 
     async create(
@@ -340,6 +344,12 @@ export abstract class SqlRepository<E extends BaseEntity>
         let defaultErrors: string[];
         if (err instanceof ImportError) {
             defaultErrors = err.getMessages();
+        } else if (err instanceof ApiError) {
+            defaultErrors = [
+                this.i18n.t(`error-message.${err.getCode()}`, {
+                    args: err.getArgs(),
+                }),
+            ];
         } else if (err instanceof ValidationError) {
             defaultErrors = err.errors.map((e) => e.message);
         } else if (err instanceof DatabaseError) {
