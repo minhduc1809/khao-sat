@@ -23,7 +23,7 @@ import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SqlUtil } from "@common/utils/sql.ulti";
 import { ApiError } from "@config/exception/api-error";
 import { NotImplementedException } from "@nestjs/common";
-import { I18nService } from "nestjs-i18n";
+import { I18n, I18nContext } from "nestjs-i18n";
 import {
     BaseError,
     DatabaseError,
@@ -47,8 +47,6 @@ export abstract class SqlRepository<E extends BaseEntity>
     constructor(
         private readonly model: ModelCtor<Model<E>>,
         private readonly option: BaseRepositoryOption = {},
-
-        private readonly i18n: I18nService,
     ) {}
 
     async create(
@@ -340,13 +338,13 @@ export abstract class SqlRepository<E extends BaseEntity>
         return res.map((doc) => doc.toJSON());
     }
 
-    getRepositoryErrors(err: Error): string[] {
+    getRepositoryErrors(err: Error, @I18n() i18n?: I18nContext): string[] {
         let defaultErrors: string[];
         if (err instanceof ImportError) {
             defaultErrors = err.getMessages();
         } else if (err instanceof ApiError) {
             defaultErrors = [
-                this.i18n.t(`error-message.${err.getCode()}`, {
+                i18n.t(`error-message.${err.getCode()}`, {
                     args: err.getArgs(),
                 }),
             ];
