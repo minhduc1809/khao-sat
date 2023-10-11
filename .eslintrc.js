@@ -25,5 +25,6 @@ module.exports = {
     "object-shorthand": ["error", "properties"],
     "@typescript-eslint/no-shadow": "warn",
     "max-classes-per-file": "error",
+    '@typescript-eslint/no-unused-vars': 'warn',
   },
 };
