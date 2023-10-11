@@ -118,7 +118,7 @@ export class FileService implements OnApplicationBootstrap {
         const doc: CreateDocument<File> = {
             ...dto,
             name: file.originalname,
-            author: user._id,
+            author: user.ssoId,
             authorName:
                 user.fullname ||
                 [user.lastname, user.firstname].filter(Boolean).join(" ") ||
