@@ -8,10 +8,10 @@ import {
     ValidateNested,
 } from "class-validator";
 
-export class PopulationDto<T extends BaseEntity> {
+export class PopulationDto<E extends BaseEntity = BaseEntity> {
     @IsString()
     @ApiProperty({ type: String })
-    path: keyof T | string;
+    path: keyof E | string;
 
     @IsObject()
     @IsOptional()
@@ -22,5 +22,5 @@ export class PopulationDto<T extends BaseEntity> {
     @Type(() => PopulationDto)
     @IsOptional()
     @ApiProperty({ type: [PopulationDto] })
-    population?: PopulationDto<T>[];
+    population?: PopulationDto<E>[];
 }

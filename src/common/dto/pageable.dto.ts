@@ -1,8 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { CommonQueryDto } from "./common-query.dto";
-import { BaseEntity } from "@common/interface/base-entity.interface";
 
-export class PageableDto<E extends BaseEntity = BaseEntity> {
+export class PageableDto<E = any> {
     total: number;
     skip: number;
     limit: number;
