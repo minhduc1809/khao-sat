@@ -7,7 +7,9 @@ import { QueryCondition } from "@module/repository/common/base-repository.interf
 import { HydratedDocument, PopulateOptions, QueryOptions } from "mongoose";
 
 class MongoUtilLoader {
-    convertExportQuery<E>(exportQuery: ExportQueryDto): {
+    convertExportQuery<E extends BaseEntity>(
+        exportQuery: ExportQueryDto,
+    ): {
         condition: any;
         query: QueryOptions<HydratedDocument<E>>;
     } {
@@ -25,10 +27,12 @@ class MongoUtilLoader {
         };
     }
 
-    getPopulate(population: PopulationDto[]): PopulateOptions[] {
+    getPopulate<E extends BaseEntity = BaseEntity>(
+        population: PopulationDto<E>[],
+    ): PopulateOptions[] {
         if (population) {
             return population.map((option) => ({
-                path: option.path,
+                path: option.path as string,
                 select: option.fields,
                 populate: this.getPopulate(option.population),
             }));
@@ -37,7 +41,7 @@ class MongoUtilLoader {
 
     getCondition<E extends BaseEntity>(
         condition: QueryCondition<E>,
-        filters?: CommonQueryDto["filters"],
+        filters?: CommonQueryDto<E>["filters"],
     ) {
         if (!filters || filters.length === 0) {
             return condition;

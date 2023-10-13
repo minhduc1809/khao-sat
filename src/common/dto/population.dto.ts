@@ -1,3 +1,5 @@
+import { BaseEntity } from "@common/interface/base-entity.interface";
+import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import {
     IsObject,
@@ -6,16 +8,19 @@ import {
     ValidateNested,
 } from "class-validator";
 
-export class PopulationDto {
+export class PopulationDto<T extends BaseEntity> {
     @IsString()
-    path: string;
+    @ApiProperty({ type: String })
+    path: keyof T | string;
 
     @IsObject()
     @IsOptional()
+    @ApiProperty({ type: Object })
     fields?: { [field: string]: 0 | 1 };
 
     @ValidateNested({ each: true })
     @Type(() => PopulationDto)
     @IsOptional()
-    population?: PopulationDto[];
+    @ApiProperty({ type: [PopulationDto] })
+    population?: PopulationDto<T>[];
 }

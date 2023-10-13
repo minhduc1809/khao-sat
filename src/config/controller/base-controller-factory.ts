@@ -129,7 +129,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         async getMany(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
-            @RequestQuery() query: GetManyQuery,
+            @RequestQuery() query: GetManyQuery<E>,
         ) {
             return this.service.getMany(user, conditions, query);
         }
@@ -141,7 +141,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         async getPage(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
-            @RequestQuery() query: GetPageQuery,
+            @RequestQuery() query: GetPageQuery<E>,
         ) {
             return this.service.getPage(user, conditions, query);
         }
@@ -266,7 +266,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         async getExport(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
-            @RequestQuery() query: GetPageQuery,
+            @RequestQuery() query: GetPageQuery<E>,
             @Body() exportQuery: ExportQueryDto,
             @Res() res: Response,
             @Next() next: NextFunction,
