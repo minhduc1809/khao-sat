@@ -34,7 +34,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 {
     constructor(
         private readonly model: Model<E>,
-        private readonly option: BaseRepositoryOption = {},
+        private readonly option: BaseRepositoryOption<E> = {},
     ) {}
 
     async create(
@@ -65,13 +65,13 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     getById(
         id: string,
-        query?: GetByIdQuery & BaseQueryOption<ClientSession>,
+        query?: GetByIdQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E> {
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
             .findById(id)
             .populate<any>(
-                MongoUtil.getPopulate(
+                MongoUtil.getPopulate<E>(
                     query?.population || this.option.populate?.getById,
                 ),
             )
@@ -82,7 +82,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     getOne(
         conditions: FilterQuery<E>,
-        query?: GetOneQuery & BaseQueryOption<ClientSession>,
+        query?: GetOneQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E> {
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
@@ -99,7 +99,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     getMany(
         conditions: FilterQuery<E>,
-        query?: GetManyQuery & BaseQueryOption<ClientSession>,
+        query?: GetManyQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
@@ -116,7 +116,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     async getPage(
         conditions: FilterQuery<E>,
-        query?: GetPageQuery & BaseQueryOption<ClientSession>,
+        query?: GetPageQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<PageableDto<any>> {
         const mongooseOptions = this.getMongooseOption(query);
         const finalCondition = MongoUtil.getCondition(
@@ -143,7 +143,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     async *getBatch(
         conditions: any,
-        query?: GetBatchQuery & BaseQueryOption<ClientSession>,
+        query?: GetBatchQuery<E> & BaseQueryOption<ClientSession>,
     ): AsyncGenerator<E[], undefined, undefined> {
         let previousId: string;
         const mongooseOptions = this.getMongooseOption(query);
@@ -194,7 +194,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     updateOne(
         conditions: FilterQuery<E>,
         update: UpdateQuery<E>,
-        query?: UpdateOneQuery & BaseCommandOption<ClientSession>,
+        query?: UpdateOneQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<E> {
         const { transaction, ...options } = query || {};
         return this.model
@@ -213,7 +213,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     async updateMany(
         conditions: FilterQuery<E>,
         update: UpdateQuery<E>,
-        query?: UpdateManyQuery & BaseCommandOption<ClientSession>,
+        query?: UpdateManyQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<{ n?: number; affected: number }> {
         const { transaction, ...options } = query || {};
         const res = await this.model.updateMany(
@@ -241,7 +241,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     deleteOne(
         conditions: FilterQuery<E>,
-        query?: DeleteOneQuery & BaseCommandOption<ClientSession>,
+        query?: DeleteOneQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<E> {
         const { transaction, ...options } = query || {};
         return this.model
@@ -258,7 +258,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     async deleteMany(
         conditions: FilterQuery<E>,
-        query?: DeleteManyQuery & BaseCommandOption<ClientSession>,
+        query?: DeleteManyQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<{
         n?: number;
         deleted: number;
@@ -275,7 +275,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     async exists(
         conditions?: FilterQuery<E>,
-        query?: ExistQuery & BaseQueryOption<ClientSession>,
+        query?: ExistQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<boolean> {
         const res = await this.model
             .exists(MongoUtil.getCondition(conditions, query?.filters))
@@ -285,7 +285,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     count(
         conditions?: any,
-        query?: CountQuery & BaseQueryOption<ClientSession>,
+        query?: CountQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<number> {
         const finalCondition = MongoUtil.getCondition(
             conditions,
@@ -305,7 +305,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         }
     }
 
-    getMongooseOption(query: CommonQueryDto) {
+    getMongooseOption(query: CommonQueryDto<E>) {
         const option: any = {};
         if (query) {
             Object.entries(query).forEach(([key, value]) => {
@@ -319,7 +319,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     async getExport(
         condition: any,
-        query: CommonQueryDto,
+        query: CommonQueryDto<E>,
         exportQuery: ExportQueryDto & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
         // TODO: Implement mongo get export
