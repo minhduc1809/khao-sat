@@ -263,7 +263,7 @@ export class BaseImportService<
         user: User,
         entity: Type<E>,
         conditions: QueryCondition<E>,
-        query: CommonQueryDto,
+        query: CommonQueryDto<E>,
         exportQuery: ExportQueryDto,
         res: Response,
         next: NextFunction,

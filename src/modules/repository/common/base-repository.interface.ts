@@ -36,12 +36,12 @@ type BasePopulateKey =
     | "getPage"
     | "getBatch";
 
-type BasePopulateOption = {
-    [key in BasePopulateKey]?: PopulationDto[];
+type BasePopulateOption<E extends BaseEntity> = {
+    [key in BasePopulateKey]?: PopulationDto<E>[];
 };
 
-export type BaseRepositoryOption = {
-    populate?: BasePopulateOption;
+export type BaseRepositoryOption<E extends BaseEntity> = {
+    populate?: BasePopulateOption<E>;
 };
 
 export type BaseQueryOption<T> = {
@@ -65,27 +65,27 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
 
     getById(
         id: string,
-        query?: GetByIdQuery & BaseQueryOption<T>,
+        query?: GetByIdQuery<E> & BaseQueryOption<T>,
     ): Promise<E | null>;
 
     getOne(
         conditions: QueryCondition<E>,
-        query?: GetOneQuery & BaseQueryOption<T>,
+        query?: GetOneQuery<E> & BaseQueryOption<T>,
     ): Promise<E | null>;
 
     getMany(
         conditions: QueryCondition<E>,
-        query?: GetManyQuery & BaseQueryOption<T>,
+        query?: GetManyQuery<E> & BaseQueryOption<T>,
     ): Promise<E[]>;
 
     getPage(
         conditions: QueryCondition<E>,
-        query?: GetPageQuery & BaseQueryOption<T>,
+        query?: GetPageQuery<E> & BaseQueryOption<T>,
     ): Promise<PageableDto<E>>;
 
     getBatch(
         conditions: any,
-        query?: GetBatchQuery & BaseQueryOption<T>,
+        query?: GetBatchQuery<E> & BaseQueryOption<T>,
     ): AsyncGenerator<E[], E[], string>;
 
     distinct<Type = any>(field: string, conditions?: any): Promise<Type[]>;
@@ -99,38 +99,38 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
     updateOne(
         conditions: QueryCondition<E>,
         update: UpdateDocument<E>,
-        query?: UpdateOneQuery & BaseCommandOption<T>,
+        query?: UpdateOneQuery<E> & BaseCommandOption<T>,
     ): Promise<E | null>;
 
     updateMany(
         conditions: QueryCondition<E>,
         update: any,
-        query?: UpdateManyQuery & BaseCommandOption<T>,
+        query?: UpdateManyQuery<E> & BaseCommandOption<T>,
     ): Promise<UpdateManyResult>;
 
     deleteById(id: string, query?: BaseCommandOption<T>): Promise<E>;
 
     deleteOne(
         conditions: QueryCondition<E>,
-        query?: DeleteOneQuery & BaseCommandOption<T>,
+        query?: DeleteOneQuery<E> & BaseCommandOption<T>,
     ): Promise<E>;
     deleteMany(
         conditions: QueryCondition<E>,
-        query?: DeleteManyQuery & BaseCommandOption<T>,
+        query?: DeleteManyQuery<E> & BaseCommandOption<T>,
     ): Promise<DeleteManyResult>;
 
     exists(
         conditions?: QueryCondition<E>,
-        query?: ExistQuery & BaseQueryOption<T>,
+        query?: ExistQuery<E> & BaseQueryOption<T>,
     ): Promise<boolean>;
     count(
         conditions?: QueryCondition<E>,
-        query?: CountQuery & BaseQueryOption<T>,
+        query?: CountQuery<E> & BaseQueryOption<T>,
     ): Promise<number>;
 
     getExport(
         conditions: any,
-        query: CommonQueryDto & BaseQueryOption<T>,
+        query: CommonQueryDto<E> & BaseQueryOption<T>,
         exportQuery: ExportQueryDto,
     ): Promise<E[]>;
 

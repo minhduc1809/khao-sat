@@ -39,7 +39,7 @@ export interface BaseImportController<E extends BaseEntity> {
     getExport(
         user: User,
         conditions: QueryCondition<E>,
-        query: GetPageQuery,
+        query: GetPageQuery<E>,
         exportQuery: ExportQueryDto,
         res: Response,
         next: NextFunction,
@@ -50,12 +50,16 @@ export interface BaseController<E extends BaseEntity>
     extends BaseImportController<E> {
     create(user: User, dto: unknown): Promise<E>;
 
-    getMany(user: User, conditions: unknown, query: GetManyQuery): Promise<E[]>;
+    getMany(
+        user: User,
+        conditions: unknown,
+        query: GetManyQuery<E>,
+    ): Promise<E[]>;
 
     getPage(
         user: User,
         conditions: unknown,
-        query: GetPageQuery,
+        query: GetPageQuery<E>,
     ): Promise<PageableDto<E>>;
 
     getById(user: User, id: string): Promise<E>;

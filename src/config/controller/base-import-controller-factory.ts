@@ -135,7 +135,7 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
         async getExport(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
-            @RequestQuery() query: GetPageQuery,
+            @RequestQuery() query: GetPageQuery<E>,
             @Body() exportQuery: ExportQueryDto,
             @Res() res: Response,
             @Next() next: NextFunction,
