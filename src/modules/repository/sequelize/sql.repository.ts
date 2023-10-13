@@ -44,7 +44,7 @@ export abstract class SqlRepository<E extends BaseEntity>
 {
     constructor(
         private readonly model: ModelCtor<Model<E>>,
-        private readonly option: BaseRepositoryOption = {},
+        private readonly option: BaseRepositoryOption<E> = {},
     ) {}
 
     async create(
@@ -135,7 +135,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                 where: SqlUtil.getCondition(conditions, query?.filters),
             }),
         ]);
-        return PageableDto.create<E>(query, count, rows as any[]);
+        return PageableDto.create(query, count, rows as any[]);
     }
 
     async *getBatch(
