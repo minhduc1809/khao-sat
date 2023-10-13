@@ -1,12 +1,13 @@
+import { BaseEntity } from "@common/interface/base-entity.interface";
+import { Type } from "class-transformer";
 import { IsOptional, ValidateNested } from "class-validator";
 import { CommonQueryDto } from "./common-query.dto";
-import { Type } from "class-transformer";
 
-export class MicroserviceCommonQueryDto {
+export class MicroserviceCommonQueryDto<E extends BaseEntity> {
     @IsOptional()
     condition?: any;
 
     @ValidateNested()
-    @Type(() => CommonQueryDto)
-    query: CommonQueryDto;
+    @Type(() => CommonQueryDto<E>)
+    query: CommonQueryDto<E>;
 }

@@ -50,7 +50,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return this.repository.create(dto);
     }
 
-    async getById(user: User, id: string, query?: GetByIdQuery) {
+    async getById(user: User, id: string, query?: GetByIdQuery<E>) {
         const res = await this.repository.getById(id, query);
         if (!res && this.property.notFoundCode) {
             throw ApiError.NotFound(this.property.notFoundCode);
@@ -61,7 +61,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     async getOne(
         user: User,
         conditions: QueryCondition<E>,
-        query?: GetOneQuery,
+        query?: GetOneQuery<E>,
     ) {
         const res = await this.repository.getOne(conditions, query);
         if (!res && this.property.notFoundCode) {
@@ -70,11 +70,19 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return res;
     }
 
-    getMany(user: User, conditions: QueryCondition<E>, query?: GetManyQuery) {
+    getMany(
+        user: User,
+        conditions: QueryCondition<E>,
+        query?: GetManyQuery<E>,
+    ) {
         return this.repository.getMany(conditions, query);
     }
 
-    getPage(user: User, conditions: QueryCondition<E>, query?: GetPageQuery) {
+    getPage(
+        user: User,
+        conditions: QueryCondition<E>,
+        query?: GetPageQuery<E>,
+    ) {
         return this.repository.getPage(conditions, query);
     }
 
@@ -95,7 +103,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         user: User,
         conditions: QueryCondition<E>,
         update: UpdateDocument<E>,
-        query?: UpdateOneQuery,
+        query?: UpdateOneQuery<E>,
     ) {
         const res = await this.repository.updateOne(conditions, update, query);
         if (!res && this.property.notFoundCode) {
@@ -108,7 +116,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         user: User,
         conditions: QueryCondition<E>,
         update: UpdateDocument<E>,
-        query?: UpdateManyQuery,
+        query?: UpdateManyQuery<E>,
     ) {
         return this.repository.updateMany(conditions, update, query);
     }
@@ -124,7 +132,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     async deleteOne(
         user: User,
         conditions: QueryCondition<E>,
-        query?: DeleteOneQuery,
+        query?: DeleteOneQuery<E>,
     ) {
         const res = await this.repository.deleteOne(conditions, query);
         if (!res && this.property.notFoundCode) {

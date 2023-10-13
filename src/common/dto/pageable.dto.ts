@@ -1,21 +1,22 @@
+import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ApiProperty } from "@nestjs/swagger";
 import { CommonQueryDto } from "./common-query.dto";
 
-export class PageableDto<T = any> {
+export class PageableDto<E extends BaseEntity = BaseEntity> {
     total: number;
     skip: number;
     limit: number;
     page: number;
 
     @ApiProperty()
-    result: T[];
+    result: E[];
 
     constructor(
         page: number,
         skip: number,
         limit: number,
         total: number,
-        result: T[],
+        result: E[],
     ) {
         Object.assign(this, {
             page,
@@ -26,12 +27,12 @@ export class PageableDto<T = any> {
         });
     }
 
-    static create<E = any>(
-        query: CommonQueryDto,
+    static create(
+        query: Pick<CommonQueryDto, "page" | "skip" | "limit">,
         total: number,
-        result: E[],
-    ): PageableDto<E> {
-        return new PageableDto<E>(
+        result: any[],
+    ): PageableDto {
+        return new PageableDto(
             query.page,
             query.skip,
             query.limit,
