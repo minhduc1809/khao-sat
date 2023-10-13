@@ -51,11 +51,13 @@ class SqlUtilLoader {
         return res;
     }
 
-    getIncludeable(population: CommonQueryDto["population"]): Includeable[] {
+    getIncludeable<E extends BaseEntity = BaseEntity>(
+        population: CommonQueryDto<E>["population"],
+    ): Includeable[] {
         if (population) {
             return population.map((p) => {
                 const include = {
-                    association: p.path,
+                    association: p.path as string,
                     attributes: this.getAttributes(p.fields),
                     include: this.getIncludeable(p.population),
                 };

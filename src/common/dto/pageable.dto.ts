@@ -1,4 +1,3 @@
-import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ApiProperty } from "@nestjs/swagger";
 import { CommonQueryDto } from "./common-query.dto";
 
