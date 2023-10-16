@@ -18,10 +18,11 @@ WORKDIR /app
 #     update-ms-fonts && \
 #     fc-cache -f
 
-COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/package.json /app/package-lock.json ./
 
 # Remove prepare (husky)
 RUN npm set-script prepare '' && npm install -only=prod
+
+COPY --from=builder /app/dist ./dist
 
 CMD ["node", "dist/main"]
