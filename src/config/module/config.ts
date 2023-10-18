@@ -2,6 +2,7 @@ import { TransformResponseInterceptor } from "@common/interceptor/transform-resp
 import configuration from "@config/configuration";
 import { HttpExceptionFilter } from "@config/exception/http-exception.filter";
 import { MicroserviceModule } from "@module/microservice/microservice.module";
+import { MinioModule } from "@module/minio/minio.module";
 import { MongooseConfigService } from "@module/repository/mongo/mongoose-config.service";
 import { RepositoryModule } from "@module/repository/repository.module";
 import { BullModule } from "@nestjs/bull";
@@ -51,6 +52,7 @@ export const DefaultModules: Array<
     }),
     RepositoryModule,
     MicroserviceModule,
+    MinioModule,
 ];
 
 export const DefaultProviders: Provider[] = [

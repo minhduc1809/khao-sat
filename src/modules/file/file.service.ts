@@ -45,13 +45,20 @@ export class FileService implements OnApplicationBootstrap {
         }
     }
 
-    private getUrl(file: File) {
-        const serverAddress = this.configService.get("server.address", {
-            infer: true,
-        });
-        return `${serverAddress}/file/${file._id}/${encodeURIComponent(
-            file.name,
-        )}`;
+    private async getUrl(file: File) {
+        switch (file.storageType) {
+            case FileStorageType.DATABASE: {
+                const serverAddress = this.configService.get("server.address", {
+                    infer: true,
+                });
+                return `${serverAddress}/file/${file._id}/${encodeURIComponent(
+                    file.name,
+                )}`;
+            }
+            case FileStorageType.S3: {
+                return file.data;
+            }
+        }
     }
 
     private validateJwt(bearerToken: string): AccessJwtPayload {
@@ -144,8 +151,9 @@ export class FileService implements OnApplicationBootstrap {
             data,
         };
         const resFile = await this.fileRepository.create(doc);
+        const url = await this.getUrl(resFile);
         resFile.data = undefined;
-        return { file: resFile, url: this.getUrl(resFile) };
+        return { file: resFile, url };
     }
 
     async deleteById(user: User, id: string): Promise<File> {
