@@ -203,6 +203,10 @@ export class BaseImportService<
                     ]);
                     const rowErrors = [...defaultErrors, ...errors];
                     if (rowErrors.length === 0) {
+                        const savepoint =
+                            await this.property.transaction.startTransaction({
+                                transaction,
+                            });
                         try {
                             await this.insertRowData(
                                 doc,
@@ -215,6 +219,9 @@ export class BaseImportService<
                             const dataErrors =
                                 this.repository.getRepositoryErrors(err);
                             rowErrors.push(...dataErrors);
+                            await this.property.transaction.abortTransaction(
+                                savepoint,
+                            );
                         }
                     }
                     error = error || rowErrors.length > 0;

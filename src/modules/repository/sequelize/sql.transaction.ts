@@ -1,15 +1,22 @@
+import { Injectable } from "@nestjs/common";
 import { Transaction } from "sequelize";
 import { Sequelize } from "sequelize-typescript";
 import { BaseTransaction } from "../common/base-transaction.interface";
-import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class SqlTransaction implements BaseTransaction<Transaction> {
     constructor(private readonly sequelize: Sequelize) {}
-    async startTransaction(): Promise<Transaction> {
-        const transaction = await this.sequelize.transaction();
-        return transaction;
+    async startTransaction(
+        option?: { transaction?: Transaction } & Record<string, unknown>,
+    ): Promise<Transaction> {
+        const { transaction } = option || {};
+        const res = await this.sequelize.transaction({
+            transaction,
+            autocommit: false,
+        });
+        return res;
     }
+
     async commitTransaction(transaction: Transaction): Promise<Transaction> {
         await transaction.commit();
         return transaction;
