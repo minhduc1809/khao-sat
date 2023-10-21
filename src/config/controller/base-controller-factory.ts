@@ -29,7 +29,6 @@ import {
 import { BaseService } from "@config/service/base.service";
 import {
     BaseRepository,
-    CreateDocument,
     QueryCondition,
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
@@ -118,7 +117,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @ApiRecordResponse(entity)
         @ApiBody({ type: createDto })
         @UsePipes(createPipe)
-        async create(@ReqUser() user: User, @Body() dto: CreateDocument<E>) {
+        async create(@ReqUser() user: User, @Body() dto: Partial<E>) {
             return this.service.create(user, dto);
         }
 
