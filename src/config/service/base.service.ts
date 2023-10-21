@@ -47,7 +47,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return this.property.importService;
     }
 
-    create(user: User, dto: any, options?: BaseQueryOption<unknown>) {
+    create(user: User, dto: Partial<E>, options?: BaseQueryOption<unknown>) {
         return this.repository.create(dto, {
             transaction: options?.transaction,
         });
