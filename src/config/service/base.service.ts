@@ -15,6 +15,7 @@ import { ErrorCode } from "@config/exception/error-code";
 import {
     BaseQueryOption,
     BaseRepository,
+    CreateDocument,
     QueryCondition,
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
@@ -48,7 +49,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     }
 
     create(user: User, dto: Partial<E>, options?: BaseQueryOption<unknown>) {
-        return this.repository.create(dto, {
+        return this.repository.create(dto as CreateDocument<E>, {
             transaction: options?.transaction,
         });
     }
@@ -128,8 +129,8 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return this.repository.updateMany(conditions, update, query);
     }
 
-    async deleteById(user: User, id: string, query: BaseQueryOption<unknown>) {
-        const res = await this.repository.deleteById(id);
+    async deleteById(user: User, id: string, query?: BaseQueryOption<unknown>) {
+        const res = await this.repository.deleteById(id, query);
         if (!res && this.property.notFoundCode) {
             throw ApiError.NotFound(this.property.notFoundCode);
         }
