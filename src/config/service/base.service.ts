@@ -54,6 +54,14 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         });
     }
 
+    insertMany(
+        user: User,
+        list: CreateDocument<E>[],
+        options?: BaseQueryOption<unknown>,
+    ) {
+        return this.repository.insertMany(list, options);
+    }
+
     async getById(
         user: User,
         id: string,
