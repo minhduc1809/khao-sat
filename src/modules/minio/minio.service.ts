@@ -15,50 +15,22 @@ export class MinioService implements OnModuleInit {
         await this.initFileUploadBuckets();
     }
 
-    getPublicBucket() {
-        const { bucket } = this.configService.get("minio", {
-            infer: true,
-        });
-        return `${bucket}-public`;
-    }
-
     async initFileUploadBuckets() {
         const { region, bucket } = this.configService.get("minio", {
             infer: true,
         });
-
-        const publicBucket = this.getPublicBucket();
-        const buckets = [publicBucket, bucket];
-        await Promise.all(
-            buckets.map(async (b) => {
-                try {
-                    const exists = await this.minioClient.bucketExists(b);
-                    if (exists) {
-                        this.logger.warn(`Bucket "${b}" initialized`);
-                    } else {
-                        await this.minioClient.makeBucket(b, region);
-                        this.logger.verbose(`Bucket "${b}" created`);
-                    }
-                } catch (err) {
-                    this.logger.error(
-                        `Error initializing bucket "${b}": ${err as string}`,
-                    );
-                }
-            }),
-        );
-        this.minioClient.
-        const publicPolicy = JSON.stringify({
-            Version: "2012-10-17",
-            Statement: [
-                {
-                    Action: ["s3:GetObject"],
-                    Effect: "Allow",
-                    Principal: {
-                        AWS: ["*"],
-                    },
-                    Resource: [`arn:aws:s3:::${publicBucket}/*`],
-                },
-            ],
-        });
+        try {
+            const exists = await this.minioClient.bucketExists(bucket);
+            if (exists) {
+                this.logger.warn(`Bucket "${bucket}" initialized`);
+            } else {
+                await this.minioClient.makeBucket(bucket, region);
+                this.logger.verbose(`Bucket "${bucket}" created`);
+            }
+        } catch (err) {
+            this.logger.error(
+                `Error initializing bucket "${bucket}": ${err as string}`,
+            );
+        }
     }
 }

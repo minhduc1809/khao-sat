@@ -2,6 +2,7 @@ import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { AccessJwtPayload } from "@module/auth/auth.interface";
 import { FileRepository } from "@module/file/repository/file-repository.interface";
+import { InjectMinioClient, MinioClient } from "@module/minio/minio.provider";
 import { Entity } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
 import { InjectRepository } from "@module/repository/common/repository";
@@ -18,6 +19,8 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { NextFunction, Request, Response } from "express";
+import { extname } from "path";
+import { v4 } from "uuid";
 import { FileStorageType } from "./common/constant";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { CreateFileTransformedDto } from "./dto/create-file-transformed.interface";
@@ -28,6 +31,8 @@ export class FileService implements OnApplicationBootstrap {
     constructor(
         @InjectRepository(Entity.FILE)
         private readonly fileRepository: FileRepository,
+        @InjectMinioClient()
+        private readonly minioClient: MinioClient,
         private readonly configService: ConfigService<Configuration>,
         private readonly settingService: SettingService,
         private readonly jwtService: JwtService,
@@ -46,19 +51,10 @@ export class FileService implements OnApplicationBootstrap {
     }
 
     private async getUrl(file: File) {
-        switch (file.storageType) {
-            case FileStorageType.DATABASE: {
-                const serverAddress = this.configService.get("server.address", {
-                    infer: true,
-                });
-                return `${serverAddress}/file/${file._id}/${encodeURIComponent(
-                    file.name,
-                )}`;
-            }
-            case FileStorageType.S3: {
-                return file.data;
-            }
-        }
+        const serverAddress = this.configService.get("server.address", {
+            infer: true,
+        });
+        return `${serverAddress}/file/${file._id}/${file.name}`;
     }
 
     private validateJwt(bearerToken: string): AccessJwtPayload {
@@ -104,11 +100,30 @@ export class FileService implements OnApplicationBootstrap {
         next: NextFunction,
     ) {
         const { file } = await this.accessFile(id, req);
-        if (file) {
-            res.setHeader("Content-Type", file.mimetype);
-            res.end(Buffer.from(file.data, "base64"));
-        } else {
-            return next(ApiError.NotFound("error-file-not-found"));
+
+        switch (file.storageType) {
+            case FileStorageType.DATABASE: {
+                if (file) {
+                    res.setHeader("Content-Type", file.mimetype);
+                    res.end(Buffer.from(file.data, "base64"));
+                } else {
+                    return next(ApiError.NotFound("error-file-not-found"));
+                }
+            }
+            case FileStorageType.S3: {
+                if (file) {
+                    const { bucket } = this.configService.get("minio", {
+                        infer: true,
+                    });
+                    const stream = await this.minioClient.getObject(
+                        bucket,
+                        file.data,
+                    );
+                    res.setHeader("Content-Type", file.mimetype);
+                    stream.pipe(res);
+                }
+                break;
+            }
         }
     }
 
@@ -122,7 +137,7 @@ export class FileService implements OnApplicationBootstrap {
         );
 
         let data: string;
-
+        console.log(file.originalname);
         // TODO: Tách xử lý data ra một hàm riêng
         switch (setting.type) {
             case FileStorageType.DATABASE: {
@@ -130,7 +145,12 @@ export class FileService implements OnApplicationBootstrap {
                 break;
             }
             case FileStorageType.S3: {
-                throw new NotImplementedException();
+                const { bucket } = this.configService.get("minio", {
+                    infer: true,
+                });
+                data = `${v4()}${extname(file.originalname).toLowerCase()}`;
+                await this.minioClient.putObject(bucket, data, file.buffer);
+                break;
             }
             default: {
                 throw new NotImplementedException();
