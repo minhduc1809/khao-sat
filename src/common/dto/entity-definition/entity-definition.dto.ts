@@ -2,6 +2,7 @@ export class EntityDefinitionDto {
     field: string;
     label: string;
     enum?: Array<string | number | boolean>;
+    key?: boolean;
     propertyTarget?: any;
     type: any;
     required?: boolean;
