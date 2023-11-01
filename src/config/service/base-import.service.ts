@@ -5,7 +5,7 @@ import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { BaseImportDto } from "@common/interface/base-import.dto";
+import { BaseImportDto, ImportMode } from "@common/interface/base-import.dto";
 import { ApiError } from "@config/exception/api-error";
 import {
     BaseRepository,
@@ -147,11 +147,38 @@ export class BaseImportService<
         transaction: unknown,
         context?: ImportContext,
         user?: User,
+        options?: {
+            mode?: ImportMode;
+            keys?: string[];
+        },
     ): Promise<E> {
-        const res = await this.repository.create(rowData.row, {
-            transaction,
-        });
-        return res;
+        const mode = options?.mode || ImportMode.CREATE;
+        switch (mode) {
+            case ImportMode.CREATE: {
+                const res = await this.repository.create(rowData.row, {
+                    transaction,
+                });
+                return res;
+            }
+            case ImportMode.UPDATE:
+            case ImportMode.UPSERT: {
+                const keys = options?.keys || [];
+                const updateFilters = keys.reduce<QueryCondition<E>>(
+                    (filters, key) =>
+                        Object.assign(filters, { [key]: rowData.row[key] }),
+                    {},
+                );
+                const res = await this.repository.updateOne(
+                    updateFilters,
+                    rowData.row,
+                    {
+                        transaction,
+                        upsert: mode === ImportMode.UPSERT,
+                    },
+                );
+                return res;
+            }
+        }
     }
 
     private async defaultValidateRowType(
@@ -204,11 +231,20 @@ export class BaseImportService<
                     const rowErrors = [...defaultErrors, ...errors];
                     if (rowErrors.length === 0) {
                         try {
+                            const keys = EntityDefinition.getImportDefinition(
+                                RowClass,
+                            )
+                                .filter((item) => item.key)
+                                .map((item) => item.field);
                             await this.insertRowData(
                                 doc,
                                 transaction,
                                 context,
                                 user,
+                                {
+                                    mode: dto.mode,
+                                    keys,
+                                },
                             );
                         } catch (err) {
                             console.error(err);
