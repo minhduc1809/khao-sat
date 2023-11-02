@@ -1,3 +1,4 @@
+import { Sentry } from "@common/constant";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { AccessJwtPayload } from "@module/auth/auth.interface";
@@ -21,9 +22,9 @@ import { JwtService } from "@nestjs/jwt";
 import { NextFunction, Request, Response } from "express";
 import { extname } from "path";
 import { v4 } from "uuid";
-import { FileStorageType } from "./common/constant";
+import { FileScope, FileStorageType } from "./common/constant";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
-import { CreateFileTransformedDto } from "./dto/create-file-transformed.interface";
+import { CreateFileDto } from "./dto/create-file.dto";
 import { File } from "./entities/file.entity";
 
 @Injectable()
@@ -57,6 +58,61 @@ export class FileService implements OnApplicationBootstrap {
         return `${serverAddress}/file/${file._id}/${file.name}`;
     }
 
+    private async createFileData(file: Express.Multer.File) {
+        const setting = await this.settingService.getSettingValue(
+            SettingKey.FILE_STORAGE,
+        );
+        let data: string;
+        const filename = Buffer.from(file.originalname, "latin1").toString(
+            "utf8",
+        );
+        switch (setting.type) {
+            case FileStorageType.DATABASE: {
+                data = file.buffer.toString("base64");
+                break;
+            }
+            case FileStorageType.S3: {
+                const { bucket } = this.configService.get("minio", {
+                    infer: true,
+                });
+                data = `${v4()}${extname(file.originalname).toLowerCase()}`;
+                await this.minioClient.putObject(bucket, data, file.buffer, {
+                    filename: encodeURIComponent(filename),
+                });
+                break;
+            }
+            default: {
+                throw new NotImplementedException();
+            }
+        }
+        return { data, filename, setting };
+    }
+
+    async create(
+        user: User,
+        dto: CreateFileDto,
+        file: Express.Multer.File,
+    ): Promise<CreateFileResponseDto> {
+        const { data, filename, setting } = await this.createFileData(file);
+        const doc: CreateDocument<File> = {
+            ...dto,
+            name: filename,
+            author: user._id,
+            authorName:
+                user.fullname ||
+                [user.lastname, user.firstname].filter(Boolean).join(" ") ||
+                user.username,
+            mimetype: file.mimetype,
+            storageType: setting.type,
+            size: file.size,
+            data,
+        };
+        const resFile = await this.fileRepository.create(doc);
+        const url = await this.getUrl(resFile);
+        resFile.data = undefined;
+        return { file: resFile, url };
+    }
+
     private validateJwt(bearerToken: string): AccessJwtPayload {
         const secret = this.configService.get("jwt.secret", {
             infer: true,
@@ -80,13 +136,35 @@ export class FileService implements OnApplicationBootstrap {
             throw ApiError.NotFound("error-file-not-found");
         }
         let payload: AccessJwtPayload;
-        if (!file.isPublic) {
-            payload = this.validateJwt(req.headers.authorization);
-        } else {
-            try {
-                payload = this.validateJwt(req.headers.authorization);
-            } catch (err) {
-                payload = null;
+        switch (file.scope) {
+            case FileScope.INTERNAL: {
+                try {
+                    payload = this.validateJwt(req.headers.authorization);
+                } catch (err) {
+                    Sentry.captureException(err);
+                    throw ApiError.NotFound("error-file-not-found");
+                }
+                break;
+            }
+            case FileScope.PRIVATE: {
+                try {
+                    payload = this.validateJwt(req.headers.authorization);
+                } catch (err) {
+                    Sentry.captureException(err);
+                    throw ApiError.NotFound("error-file-not-found");
+                }
+                if (file.author !== payload.sub.user) {
+                    throw ApiError.NotFound("error-file-not-found");
+                }
+                break;
+            }
+            case FileScope.PUBLIC:
+            default: {
+                try {
+                    payload = this.validateJwt(req.headers.authorization);
+                } catch (err) {
+                    payload = null;
+                }
             }
         }
         return { file, payload };
@@ -121,59 +199,12 @@ export class FileService implements OnApplicationBootstrap {
                     );
                     res.setHeader("Content-Type", file.mimetype);
                     stream.pipe(res);
+                } else {
+                    return next(ApiError.NotFound("error-file-not-found"));
                 }
                 break;
             }
         }
-    }
-
-    async create(
-        user: User,
-        dto: CreateFileTransformedDto,
-        file: Express.Multer.File,
-    ): Promise<CreateFileResponseDto> {
-        const setting = await this.settingService.getSettingValue(
-            SettingKey.FILE_STORAGE,
-        );
-
-        let data: string;
-        console.log(file.originalname);
-        // TODO: Tách xử lý data ra một hàm riêng
-        switch (setting.type) {
-            case FileStorageType.DATABASE: {
-                data = file.buffer.toString("base64");
-                break;
-            }
-            case FileStorageType.S3: {
-                const { bucket } = this.configService.get("minio", {
-                    infer: true,
-                });
-                data = `${v4()}${extname(file.originalname).toLowerCase()}`;
-                await this.minioClient.putObject(bucket, data, file.buffer);
-                break;
-            }
-            default: {
-                throw new NotImplementedException();
-            }
-        }
-
-        const doc: CreateDocument<File> = {
-            ...dto,
-            name: file.originalname,
-            author: user._id,
-            authorName:
-                user.fullname ||
-                [user.lastname, user.firstname].filter(Boolean).join(" ") ||
-                user.username,
-            mimetype: file.mimetype,
-            storageType: setting.type,
-            size: file.size,
-            data,
-        };
-        const resFile = await this.fileRepository.create(doc);
-        const url = await this.getUrl(resFile);
-        resFile.data = undefined;
-        return { file: resFile, url };
     }
 
     async deleteById(user: User, id: string): Promise<File> {
