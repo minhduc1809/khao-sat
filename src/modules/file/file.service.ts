@@ -55,7 +55,9 @@ export class FileService implements OnApplicationBootstrap {
         const serverAddress = this.configService.get("server.address", {
             infer: true,
         });
-        return `${serverAddress}/file/${file._id}/${file.name}`;
+        return `${serverAddress}/file/${file._id}/${encodeURIComponent(
+            file.name,
+        )}`;
     }
 
     private async createFileData(file: Express.Multer.File) {
