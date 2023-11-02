@@ -171,7 +171,7 @@ export default (): Configuration => {
     };
 
     const minio: Configuration["minio"] = {
-        endPoint: getEnv("MINIO_ENDPOINT"),
+        endPoint: getEnv("MINIO_ENDPOINT", "localhost"),
         port: Number(getEnv("MINIO_PORT")),
         useSsl: getEnv("MINIO_USE_SSL", "1") === "1",
         address: getEnv("MINIO_ADDRESS"),
