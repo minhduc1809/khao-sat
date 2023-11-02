@@ -77,7 +77,9 @@ export class FileService implements OnApplicationBootstrap {
                 const { bucket } = this.configService.get("minio", {
                     infer: true,
                 });
-                data = `${v4()}${extname(file.originalname).toLowerCase()}`;
+                data = `${Date.now()}_${v4()}${extname(
+                    file.originalname,
+                ).toLowerCase()}`;
                 await this.minioClient.putObject(bucket, data, file.buffer, {
                     filename: encodeURIComponent(filename),
                 });
