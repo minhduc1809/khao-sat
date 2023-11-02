@@ -1,4 +1,5 @@
 import { Logger } from "@nestjs/common";
+import { Region } from "minio";
 
 const logger = new Logger("Configuration");
 
@@ -75,6 +76,16 @@ export interface Configuration {
     };
     sentry: {
         dsn: string;
+    };
+    minio: {
+        endPoint: string;
+        port: number;
+        useSsl: boolean;
+        address: string;
+        accessKey: string;
+        secretKey: string;
+        region: Region;
+        bucket: string;
     };
 }
 
@@ -159,6 +170,17 @@ export default (): Configuration => {
         dsn: getEnv("SENTRY_DSN"),
     };
 
+    const minio: Configuration["minio"] = {
+        endPoint: getEnv("MINIO_ENDPOINT"),
+        port: Number(getEnv("MINIO_PORT")),
+        useSsl: getEnv("MINIO_USE_SSL", "1") === "1",
+        address: getEnv("MINIO_ADDRESS"),
+        accessKey: getEnv("MINIO_ACCESS_KEY"),
+        secretKey: getEnv("MINIO_SECRET_KEY"),
+        region: getEnv("MINIO_REGION"),
+        bucket: getEnv("MINIO_BUCKET"),
+    };
+
     return {
         server,
         microservice,
@@ -168,5 +190,6 @@ export default (): Configuration => {
         oneSignal,
         sso,
         sentry,
+        minio,
     };
 };

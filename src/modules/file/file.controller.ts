@@ -13,7 +13,6 @@ import {
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBody, ApiConsumes, ApiTags } from "@nestjs/swagger";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
-import { CreateFileTransformedDto } from "./dto/create-file-transformed.interface";
 import { CreateFileDto } from "./dto/create-file.dto";
 import { File } from "./entities/file.entity";
 import { FileService } from "./file.service";
@@ -32,7 +31,7 @@ export class FileController {
     @ApiBody({ type: CreateFileDto })
     async create(
         @ReqUser() user: User,
-        @Body(FileUploadTransform) dto: CreateFileTransformedDto,
+        @Body(FileUploadTransform) dto: CreateFileDto,
         @UploadedFile() file: Express.Multer.File,
     ) {
         const data = await this.fileService.create(user, dto, file);
