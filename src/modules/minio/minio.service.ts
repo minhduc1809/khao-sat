@@ -28,7 +28,7 @@ export class MinioService implements OnModuleInit {
                 this.logger.verbose(`Bucket "${bucket}" created`);
             }
         } catch (err) {
-            this.logger.error(
+            this.logger.warn(
                 `Error initializing bucket "${bucket}": ${err as string}`,
             );
         }
