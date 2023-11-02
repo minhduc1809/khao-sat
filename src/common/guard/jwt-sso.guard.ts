@@ -59,6 +59,7 @@ export class JwtSsoGuard implements CanActivate {
                 ssoPayload,
                 async () =>
                     ({
+                        _id: ssoPayload.sub,
                         email: ssoPayload.email,
                         ssoId: ssoPayload.sub,
                         firstname: ssoPayload.firstName,

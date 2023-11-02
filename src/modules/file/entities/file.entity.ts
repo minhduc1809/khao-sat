@@ -2,9 +2,9 @@ import { StrObjectId } from "@common/constant";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { Entity } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { IsBoolean, IsEnum, IsNumber, IsString } from "class-validator";
+import { IsEnum, IsNumber, IsOptional, IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
-import { FileStorageType } from "../common/constant";
+import { FileScope, FileStorageType } from "../common/constant";
 
 @Schema({ collection: Entity.FILE })
 export class File implements BaseEntity {
@@ -31,9 +31,14 @@ export class File implements BaseEntity {
     @Prop({ required: true })
     size: number;
 
-    @IsBoolean()
-    @Prop({ required: true })
-    isPublic: boolean;
+    // @IsBoolean()
+    // @Prop({ required: true })
+    // isPublic: boolean;
+
+    @IsEnum(FileScope)
+    @IsOptional()
+    @Prop({ default: FileScope.PUBLIC })
+    scope: FileScope;
 
     @IsEnum(FileStorageType)
     @Prop({
