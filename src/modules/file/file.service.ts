@@ -1,7 +1,6 @@
 import { Sentry } from "@common/constant";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
-import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { FileRepository } from "@module/file/repository/file-repository.interface";
 import { InjectMinioClient, MinioClient } from "@module/minio/minio.provider";
 import { Entity } from "@module/repository";
@@ -9,17 +8,17 @@ import { CreateDocument } from "@module/repository/common/base-repository.interf
 import { InjectRepository } from "@module/repository/common/repository";
 import { SettingKey } from "@module/setting/common/constant";
 import { SettingService } from "@module/setting/setting.service";
+import { SsoService } from "@module/sso/sso.service";
 import { User } from "@module/user/entities/user.entity";
 import {
     Injectable,
     Logger,
     NotImplementedException,
     OnApplicationBootstrap,
-    UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { JwtService } from "@nestjs/jwt";
 import { NextFunction, Request, Response } from "express";
+import { JWTPayload } from "jose";
 import { extname } from "path";
 import { v4 } from "uuid";
 import { FileScope, FileStorageType } from "./common/constant";
@@ -36,7 +35,7 @@ export class FileService implements OnApplicationBootstrap {
         private readonly minioClient: MinioClient,
         private readonly configService: ConfigService<Configuration>,
         private readonly settingService: SettingService,
-        private readonly jwtService: JwtService,
+        private readonly ssoService: SsoService,
     ) {}
 
     async onApplicationBootstrap() {
@@ -117,33 +116,19 @@ export class FileService implements OnApplicationBootstrap {
         return { file: resFile, url };
     }
 
-    private validateJwt(bearerToken: string): AccessSsoJwtPayload {
-        const secret = this.configService.get("jwt.secret", {
-            infer: true,
-        });
-        if (bearerToken?.substring(0, 7)?.toLowerCase() === "bearer ") {
-            const jwt = bearerToken.substring(7);
-            try {
-                return this.jwtService.verify(jwt, { secret });
-            } catch (err) {
-                throw new UnauthorizedException();
-            }
-        } else {
-            throw new UnauthorizedException();
-        }
-    }
-
     private async accessFile(id: string, req: Request) {
         // TODO: Phân quyền đọc file
         const file = await this.fileRepository.getById(id);
         if (!file) {
             throw ApiError.NotFound("error-file-not-found");
         }
-        let payload: AccessSsoJwtPayload;
+        let payload: JWTPayload;
         switch (file.scope) {
             case FileScope.INTERNAL: {
                 try {
-                    payload = this.validateJwt(req.headers.authorization);
+                    payload = await this.ssoService.verify(
+                        req.headers.authorization,
+                    );
                 } catch (err) {
                     Sentry.captureException(err);
                     throw ApiError.NotFound("error-file-not-found");
@@ -152,7 +137,9 @@ export class FileService implements OnApplicationBootstrap {
             }
             case FileScope.PRIVATE: {
                 try {
-                    payload = this.validateJwt(req.headers.authorization);
+                    payload = await this.ssoService.verify(
+                        req.headers.authorization,
+                    );
                 } catch (err) {
                     Sentry.captureException(err);
                     throw ApiError.NotFound("error-file-not-found");
@@ -165,7 +152,9 @@ export class FileService implements OnApplicationBootstrap {
             case FileScope.PUBLIC:
             default: {
                 try {
-                    payload = this.validateJwt(req.headers.authorization);
+                    payload = await this.ssoService.verify(
+                        req.headers.authorization,
+                    );
                 } catch (err) {
                     payload = null;
                 }
