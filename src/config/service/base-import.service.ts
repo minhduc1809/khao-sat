@@ -339,7 +339,7 @@ export class BaseImportService<
                     const currentFields = fields.concat(key);
                     const currentKey = currentFields.join("/");
                     if (!setKeys.has(currentKey)) {
-                        return;
+                        continue;
                     }
                     const value = object[key];
 
