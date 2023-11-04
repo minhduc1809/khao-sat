@@ -8,3 +8,6 @@ export const FILE = "File";
 export const SETTING = "Setting";
 export const INCREMENT = "Increment";
 export const IMPORT_SESSION = "ImportSession";
+
+export const QUY_TAC_MA = "QuyTacMa";
+export const HAM_SINH_MA = "HamSinhMa";

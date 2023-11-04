@@ -9,6 +9,7 @@ import { OneSignalModule } from "./modules/one-signal/one-signal.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
+import { QuyTacMaModule } from "./modules/quy-tac-ma/quy-tac-ma.module";
 
 @Module({
     imports: [
@@ -22,6 +23,7 @@ import { UserModule } from "./modules/user/user.module";
         SettingModule,
         IncrementModule,
         ImportSessionModule,
+        QuyTacMaModule,
     ],
     providers: [...DefaultProviders],
 })

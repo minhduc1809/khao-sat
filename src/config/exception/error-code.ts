@@ -16,4 +16,5 @@ export type ErrorCode =
     | "error-setting-incomplete"
     | "error-file-invalid-mimetype"
     | "error-file-not-found"
-    | "error-import-transaction-empty";
+    | "error-import-transaction-empty"
+    | "error-quy-tac-not-found";
