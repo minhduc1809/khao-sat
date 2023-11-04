@@ -41,9 +41,9 @@ export class QuyTacMaService {
                         return record?.[cauHinh.thuocTinhLienKet];
                     }
                     case LoaiCauHinhMa.HAM_SINH: {
-                        const hamSinh: () => Promise<unknown> =
+                        const hamSinh: (data: unknown) => Promise<unknown> =
                             this.hamSinhMaService[cauHinh.hamSinh];
-                        return hamSinh();
+                        return hamSinh(data);
                     }
                 }
             }),
