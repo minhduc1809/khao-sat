@@ -1,10 +1,9 @@
-import { BaseEntity } from "@common/interface/base-entity.interface";
 import { IsArray, IsEnum, IsOptional, IsString } from "class-validator";
 import { OperatorType } from "../constant/constant";
 
-export class FilterItemDto<E extends BaseEntity = BaseEntity> {
+export class FilterItemDto<E = any> {
     @IsString()
-    field: keyof E | string;
+    field: keyof E;
 
     @IsEnum(OperatorType)
     @IsOptional()
