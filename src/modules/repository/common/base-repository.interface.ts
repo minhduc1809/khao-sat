@@ -104,7 +104,7 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
 
     updateMany(
         conditions: QueryCondition<E>,
-        update: any,
+        update: UpdateDocument<E>,
         query?: UpdateManyQuery<E> & BaseCommandOption<T>,
     ): Promise<UpdateManyResult>;
 
