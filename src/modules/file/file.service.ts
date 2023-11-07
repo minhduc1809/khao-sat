@@ -187,7 +187,7 @@ export class FileService implements OnApplicationBootstrap {
             case FileStorageType.DATABASE: {
                 if (file) {
                     res.setHeader("Content-Type", file.mimetype);
-                    res.end(Buffer.from(file.data, "base64"));
+                    return res.end(Buffer.from(file.data, "base64"));
                 } else {
                     return next(ApiError.NotFound("error-file-not-found"));
                 }
@@ -202,7 +202,7 @@ export class FileService implements OnApplicationBootstrap {
                         file.data,
                     );
                     res.setHeader("Content-Type", file.mimetype);
-                    stream.pipe(res);
+                    return stream.pipe(res);
                 } else {
                     return next(ApiError.NotFound("error-file-not-found"));
                 }
