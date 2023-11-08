@@ -42,9 +42,15 @@ export class FileService implements OnApplicationBootstrap {
         const setting = await this.settingService.getSettingValue(
             SettingKey.FILE_STORAGE,
         );
+        const fileStorageType = this.configService.get(
+            "server.defaultFileStorage",
+            {
+                infer: true,
+            },
+        );
         if (!setting) {
             await this.settingService.setSettingValue(SettingKey.FILE_STORAGE, {
-                type: FileStorageType.DATABASE,
+                type: fileStorageType,
             });
             Logger.verbose("File setting initialized", FileService.name);
         }

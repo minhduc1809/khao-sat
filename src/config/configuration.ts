@@ -1,3 +1,4 @@
+import { FileStorageType } from "@module/file/common/constant";
 import { Logger } from "@nestjs/common";
 import { Region } from "minio";
 
@@ -31,6 +32,7 @@ export interface Configuration {
         defaultAdminUsername: string;
         microserviceDocumentPath: string;
         defaultAdminPassword: string;
+        defaultFileStorage: FileStorageType;
     };
     microservice: {
         gRPC: {
@@ -113,6 +115,10 @@ export default (): Configuration => {
             "microservice/api",
         ),
         defaultAdminPassword: getEnv("SERVER_DEFAULT_ADMIN_PASSWORD", "admin"),
+        defaultFileStorage: getEnv(
+            "SEVER_DEFAULT_FILE_STORAGE",
+            "Database",
+        ) as FileStorageType,
     };
 
     const mongodb: Configuration["mongodb"] = {
