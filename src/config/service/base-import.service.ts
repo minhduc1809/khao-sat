@@ -207,70 +207,78 @@ export class BaseImportService<
         if (!this.property.transaction) {
             throw ApiError.BadRequest("error-import-transaction-empty");
         }
-        const { query, params } = options || {};
-        const transaction = await this.property.transaction.startTransaction();
-        const limit = pLimit(this.property?.async !== true ? 1 : 256);
         let error = false;
-        const rowDataList = dto.rows.map((row, index) => ({ row, index }));
-        const { rows, context } = await this.preprocessImport(
-            rowDataList,
-            transaction,
-            { query, params },
-        );
-        const validate: ImportResultDto["validate"] = await Promise.all(
-            rows.map((rowData, index) =>
-                limit(async () => {
-                    const [defaultErrors, { doc, errors }] = await Promise.all([
-                        this.defaultValidateRowType(rowData, RowClass),
-                        this.validateAndTransformRowData(
-                            rowData,
-                            transaction,
-                            context,
-                        ),
-                    ]);
-                    const rowErrors = [...defaultErrors, ...errors];
-                    if (rowErrors.length === 0) {
-                        try {
-                            const keys = EntityDefinition.getImportDefinition(
-                                RowClass,
-                            )
-                                .filter((item) => item.key)
-                                .map((item) => item.field);
-                            await this.insertRowData(
-                                doc,
-                                transaction,
-                                context,
-                                user,
-                                {
-                                    mode: dto.mode,
-                                    keys,
-                                },
-                            );
-                        } catch (err) {
-                            console.error(err);
-                            const dataErrors =
-                                this.repository.getRepositoryErrors(err);
-                            rowErrors.push(...dataErrors);
+        let validate: ImportResultDto["validate"];
+        const transaction = await this.property.transaction.startTransaction();
+        try {
+            const { query, params } = options || {};
+            const limit = pLimit(this.property?.async !== true ? 1 : 256);
+            const rowDataList = dto.rows.map((row, index) => ({ row, index }));
+            const { rows, context } = await this.preprocessImport(
+                rowDataList,
+                transaction,
+                { query, params },
+            );
+            validate = await Promise.all(
+                rows.map((rowData, index) =>
+                    limit(async () => {
+                        const [defaultErrors, { doc, errors }] =
+                            await Promise.all([
+                                this.defaultValidateRowType(rowData, RowClass),
+                                this.validateAndTransformRowData(
+                                    rowData,
+                                    transaction,
+                                    context,
+                                ),
+                            ]);
+                        const rowErrors = [...defaultErrors, ...errors];
+                        if (rowErrors.length === 0) {
+                            try {
+                                const keys =
+                                    EntityDefinition.getImportDefinition(
+                                        RowClass,
+                                    )
+                                        .filter((item) => item.key)
+                                        .map((item) => item.field);
+                                await this.insertRowData(
+                                    doc,
+                                    transaction,
+                                    context,
+                                    user,
+                                    {
+                                        mode: dto.mode,
+                                        keys,
+                                    },
+                                );
+                            } catch (err) {
+                                console.error(err);
+                                const dataErrors =
+                                    this.repository.getRepositoryErrors(err);
+                                rowErrors.push(...dataErrors);
+                            }
                         }
-                    }
-                    error = error || rowErrors.length > 0;
-                    return {
-                        row: rowData.row,
-                        index: rowData.index,
-                        rowErrors,
-                    };
-                }),
-            ),
-        );
-        if (options?.dryRun !== true) {
-            await this.property.transaction.commitTransaction(transaction);
-        } else {
+                        error = error || rowErrors.length > 0;
+                        return {
+                            row: rowData.row,
+                            index: rowData.index,
+                            rowErrors,
+                        };
+                    }),
+                ),
+            );
+            if (options?.dryRun !== true) {
+                await this.property.transaction.commitTransaction(transaction);
+            } else {
+                await this.property.transaction.abortTransaction(transaction);
+            }
+            return {
+                error,
+                validate,
+            };
+        } catch (err) {
             await this.property.transaction.abortTransaction(transaction);
+            throw err;
         }
-        return {
-            error,
-            validate,
-        };
     }
 
     getExportDefinition(user: User, entity: Type<E>) {
