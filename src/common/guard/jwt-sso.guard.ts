@@ -65,7 +65,7 @@ export class JwtSsoGuard implements CanActivate {
                         firstname: ssoPayload.firstName,
                         lastname: ssoPayload.lastName,
                         username: ssoPayload.username,
-                    }) as User,
+                    } as User),
             );
             req.user = requestAuthData;
         } catch (err) {
