@@ -126,7 +126,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         const [total, result] = await Promise.all([
             this.count(finalCondition),
             this.model
-                .find(finalCondition, undefined, finalCondition)
+                .find(finalCondition, undefined, mongooseOptions)
                 .populate<any>(
                     MongoUtil.getPopulate(
                         query?.population || this.option.populate?.getPage,
