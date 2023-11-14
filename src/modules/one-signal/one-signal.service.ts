@@ -4,19 +4,17 @@ import { AuthRepository } from "@module/auth/repository/auth-repository.interfac
 import { NotificationReceiverType } from "@module/notification/common/constant";
 import { Notification } from "@module/notification/entities/notification.entity";
 import { UpdateOneSignalUserDto } from "@module/one-signal/dto/update-onesignal-user.dto";
-import {
-    InjectOneSignalClient,
-    OneSignalClient,
-} from "@module/one-signal/provider/one-signal-client.provider";
 import { OneSignalUserRepository } from "@module/one-signal/repository/one-signal-user-repository.interface";
 import { Entity } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
 import { InjectRepository } from "@module/repository/common/repository";
 import { UserTopicRepository } from "@module/topic/repository/user-topic-repository.interface";
 import { User } from "@module/user/entities/user.entity";
+import { HttpService } from "@nestjs/axios";
 import { InjectQueue } from "@nestjs/bull";
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bull";
+import { OneSignalApiService } from "./one-signal-api.service";
 
 @Injectable()
 export class OneSignalService {
@@ -27,11 +25,11 @@ export class OneSignalService {
         private readonly authRepository: AuthRepository,
         @InjectRepository(Entity.USER_TOPIC)
         private readonly userTopicRepository: UserTopicRepository,
-
-        @InjectOneSignalClient()
-        private readonly oneSignalClient: OneSignalClient,
         @InjectQueue(QueueName.ONE_SIGNAL)
         private readonly oneSignalQueue: Queue,
+
+        private readonly oneSignalApiService: OneSignalApiService,
+        private readonly httpService: HttpService,
     ) {}
 
     async updateOneSignalUser(
@@ -100,11 +98,11 @@ export class OneSignalService {
     private async existPlayerId(id: string) {
         try {
             if (id) {
-                const res = await this.oneSignalClient.viewDevice(id);
+                const res = await this.oneSignalApiService.viewDevice(id);
                 if (
-                    res.statusCode === 200 &&
-                    res.body?.id === id &&
-                    res.body?.invalid_identifier !== true
+                    res.status === 200 &&
+                    res.data?.id === id &&
+                    res.data?.invalid_identifier !== true
                 ) {
                     return true;
                 }
