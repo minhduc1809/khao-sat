@@ -1,10 +1,6 @@
 import { QueueName } from "@common/constant";
 import { OneSignalSendBatchJob } from "@module/one-signal/interface/one-signal.interface";
 import {
-    InjectOneSignalClient,
-    OneSignalClient,
-} from "@module/one-signal/provider/one-signal-client.provider";
-import {
     OnQueueActive,
     OnQueueCompleted,
     OnQueueError,
@@ -14,16 +10,14 @@ import {
 } from "@nestjs/bull";
 import { Logger } from "@nestjs/common";
 import { Job } from "bull";
-import { CreateNotificationBody } from "onesignal-node/lib/types";
+import { CreatePushOneSignalNotificationDto } from "../dto/create-push-onesignal-notification.dto";
+import { OneSignalApiService } from "../one-signal-api.service";
 
 @Processor(QueueName.ONE_SIGNAL)
 export class OneSignalProcessor {
     private readonly logger = new Logger(OneSignalProcessor.name);
 
-    constructor(
-        @InjectOneSignalClient()
-        private readonly oneSignalClient: OneSignalClient,
-    ) {}
+    constructor(private readonly oneSignalApiService: OneSignalApiService) {}
 
     @OnQueueActive()
     onActive(job: Job) {
@@ -50,7 +44,7 @@ export class OneSignalProcessor {
     @Process("send-batch")
     async sendBatch(job: Job<OneSignalSendBatchJob>) {
         const { playerIds, notification } = job.data;
-        const oneSignalNotification: CreateNotificationBody = {
+        const oneSignalNotification: CreatePushOneSignalNotificationDto = {
             include_player_ids: playerIds,
             headings: { en: notification.title },
             contents: { en: notification.content },
@@ -63,9 +57,9 @@ export class OneSignalProcessor {
                 send_after: notification.createdAt.toISOString(),
             });
         }
-        const res = await this.oneSignalClient.createNotification(
+        const res = await this.oneSignalApiService.createNotification(
             oneSignalNotification,
         );
-        this.logger.verbose(`${res.statusCode} ${JSON.stringify(res.body)}`);
+        this.logger.verbose(`${res.status} ${JSON.stringify(res.data)}`);
     }
 }
