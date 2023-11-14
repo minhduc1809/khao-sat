@@ -8,9 +8,9 @@ import { UserTopicMongoRepository } from "@module/topic/repository/user-topic-mo
 import { HttpModule } from "@nestjs/axios";
 import { BullModule } from "@nestjs/bull";
 import { Module } from "@nestjs/common";
+import { OneSignalApiService } from "./one-signal-api.service";
 import { OneSignalController } from "./one-signal.controller";
 import { OneSignalService } from "./one-signal.service";
-import { OneSignalApiService } from "./one-signal-api.service";
 
 @Module({
     imports: [
@@ -22,6 +22,7 @@ import { OneSignalApiService } from "./one-signal-api.service";
     ],
     providers: [
         OneSignalService,
+        OneSignalApiService,
         OneSignalProcessor,
         RepositoryProvider(
             Entity.ONE_SIGNAL_USER,
@@ -31,6 +32,6 @@ import { OneSignalApiService } from "./one-signal-api.service";
         RepositoryProvider(Entity.AUTH, AuthMongoRepository),
     ],
     controllers: [OneSignalController],
-    exports: [OneSignalService, OneSignalApiService],
+    exports: [OneSignalService],
 })
 export class OneSignalModule {}
