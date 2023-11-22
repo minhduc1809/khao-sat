@@ -1,5 +1,6 @@
 import {
     CountQuery,
+    CreateQuery,
     DeleteManyQuery,
     DeleteManyResult,
     DeleteOneQuery,
@@ -53,7 +54,7 @@ export type BaseCommandOption<T> = {
 export interface BaseRepository<E extends BaseEntity, T = unknown> {
     create(
         document: CreateDocument<E>,
-        options?: BaseCommandOption<T>,
+        query?: CreateQuery<E> & BaseCommandOption<T>,
     ): Promise<E>;
 
     insertMany(
