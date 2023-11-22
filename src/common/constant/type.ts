@@ -1,9 +1,14 @@
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { CommonQueryDto } from "../dto/common-query.dto";
 import { BaseQueryOption } from "@module/repository/common/base-repository.interface";
+import { CommonQueryDto } from "../dto/common-query.dto";
 
 export type UpdateManyResult = { n?: number; affected: number };
 export type DeleteManyResult = { n?: number; deleted: number };
+
+export type CreateQuery<E extends BaseEntity = any> = Pick<
+    CommonQueryDto<E>,
+    "population"
+>;
 
 export type GetByIdQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import {
     CountQuery,
+    CreateQuery,
     DeleteManyQuery,
     DeleteManyResult,
     DeleteOneQuery,
@@ -49,10 +50,11 @@ export abstract class SqlRepository<E extends BaseEntity>
 
     async create(
         document: CreateDocument<E>,
-        options?: BaseCommandOption<Transaction>,
+        query?: CreateQuery<E> & BaseCommandOption<Transaction>,
     ): Promise<E> {
         const res = await this.model.create(document as any, {
-            transaction: options?.transaction,
+            transaction: query?.transaction,
+            include: SqlUtil.getIncludeable(query?.population),
         });
         return res.toJSON();
     }
