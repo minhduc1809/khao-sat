@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import {
+    CreateQuery,
     DeleteOneQuery,
     GetByIdQuery,
     GetManyQuery,
@@ -48,7 +49,11 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return this.property.importService;
     }
 
-    create(user: User, dto: Partial<E>, options?: BaseQueryOption<unknown>) {
+    create(
+        user: User,
+        dto: Partial<E>,
+        options?: CreateQuery<E> & BaseQueryOption<unknown>,
+    ) {
         return this.repository.create(dto as CreateDocument<E>, {
             transaction: options?.transaction,
         });
