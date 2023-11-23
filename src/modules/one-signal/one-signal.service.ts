@@ -14,7 +14,6 @@ import { HttpService } from "@nestjs/axios";
 import { InjectQueue } from "@nestjs/bull";
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bull";
-import moment from "moment";
 import { OneSignalApiService } from "./one-signal-api.service";
 
 @Injectable()
