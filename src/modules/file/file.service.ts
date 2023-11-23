@@ -217,6 +217,33 @@ export class FileService implements OnApplicationBootstrap {
         }
     }
 
+    async getFileBuffer(id: string) {
+        const file = await this.fileRepository.getById(id);
+
+        switch (file.storageType) {
+            case FileStorageType.DATABASE: {
+                return Buffer.from(file.data, "base64");
+            }
+            case FileStorageType.S3: {
+                if (!file) {
+                    return null;
+                }
+                const { bucket } = this.configService.get("minio", {
+                    infer: true,
+                });
+                const stream = await this.minioClient.getObject(
+                    bucket,
+                    file.data,
+                );
+                const chunks = [];
+                for await (const chunk of stream) {
+                    chunks.push(chunk);
+                }
+                return Buffer.concat(chunks);
+            }
+        }
+    }
+
     async deleteById(user: User, id: string): Promise<File> {
         // TODO: Phân quyền xóa file, Log xóa file
         const res = await this.fileRepository.deleteOne({
