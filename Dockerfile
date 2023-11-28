@@ -25,4 +25,4 @@ RUN npm set-script prepare '' && npm install -only=prod
 
 COPY --from=builder /app/dist ./dist
 
-CMD ["node", "dist/main"]
+ENTRYPOINT npx sequelize-cli db:seed:all --debug && npx sequelize-cli db:migrate --debug && node dist/main
