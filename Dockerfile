@@ -2,7 +2,8 @@ FROM node:16-alpine as builder
 
 WORKDIR /app
 
-COPY ["package.json", "package-lock.json", "tsconfig.*", "nest-cli.json", "./"]
+COPY ["package.json", "package-lock.json", "tsconfig.*", "nest-cli.json", ".sequelizerc", "./"]
+COPY ["sequelize", "./sequelize"]
 RUN npm install
 
 COPY ["src", "./src"]
