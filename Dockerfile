@@ -2,8 +2,7 @@ FROM node:16-alpine as builder
 
 WORKDIR /app
 
-COPY ["package.json", "package-lock.json", "tsconfig.*", "nest-cli.json", ".sequelizerc", "./"]
-COPY ["sequelize", "./sequelize"]
+COPY ["package.json", "package-lock.json", "tsconfig.*", "nest-cli.json", "./"]
 RUN npm install
 
 COPY ["src", "./src"]
@@ -20,6 +19,8 @@ WORKDIR /app
 #     fc-cache -f
 
 COPY --from=builder /app/package.json /app/package-lock.json ./
+COPY [".sequelizerc", "./"]
+COPY ["sequelize", "./sequelize"]
 
 # Remove prepare (husky)
 RUN npm set-script prepare '' && npm install -only=prod
