@@ -40,13 +40,43 @@ async function bootstrap() {
         .addServer(serverAddress, "Server")
         .addServer(`http://localhost:${port}`, "Local")
         .addBearerAuth()
-        .addApiKey({ type: "apiKey", name: "x-gw-api-key", in: "header" })
+        .addApiKey(
+            {
+                type: "apiKey",
+                name: "x-api-key",
+                in: "header",
+            },
+            "apiKey",
+        )
+        .addApiKey(
+            {
+                type: "apiKey",
+                name: "x-gw-api-key",
+                in: "header",
+            },
+            "gwApiKey",
+        )
         .build();
 
     const swaggerInternalConfig = new DocumentBuilder()
         .addServer(serverGwAddress || serverAddress, "Server")
         .addServer(`http://localhost:${port}`, "Local")
-        .addApiKey({ type: "apiKey", name: "x-gw-api-key", in: "header" })
+        .addApiKey(
+            {
+                type: "apiKey",
+                name: "x-api-key",
+                in: "header",
+            },
+            "apiKey",
+        )
+        .addApiKey(
+            {
+                type: "apiKey",
+                name: "x-gw-api-key",
+                in: "header",
+            },
+            "gwApiKey",
+        )
         .build();
 
     const mainDocument = SwaggerModule.createDocument(app, swaggerMainConfig);
