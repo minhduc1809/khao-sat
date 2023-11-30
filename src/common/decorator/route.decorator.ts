@@ -10,5 +10,6 @@ export const InternalController = (name: string) =>
         Controller(`internal/${name}`),
         ApiTags(`[Internal] ${name}`),
         UseGuards(GwGuard),
-        ApiSecurity("api_key"),
+        ApiSecurity("apiKey"),
+        ApiSecurity("gwApiKey"),
     );
