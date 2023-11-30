@@ -5,7 +5,11 @@ import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { GrpcOptions, TcpOptions, Transport } from "@nestjs/microservices";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import {
+    DocumentBuilder,
+    SwaggerCustomOptions,
+    SwaggerModule,
+} from "@nestjs/swagger";
 import { json, urlencoded } from "body-parser";
 import { I18nMiddleware } from "nestjs-i18n";
 import "reflect-metadata";
@@ -23,6 +27,7 @@ async function bootstrap() {
         port,
         documentPath,
         address: serverAddress,
+        gwAddress: serverGwAddress,
     } = configService.get("server", {
         infer: true,
     });
@@ -31,24 +36,33 @@ async function bootstrap() {
         infer: true,
     });
 
-    const swaggerConfig = new DocumentBuilder()
+    const swaggerMainConfig = new DocumentBuilder()
         .addServer(serverAddress, "Server")
         .addServer(`http://localhost:${port}`, "Local")
         .addBearerAuth()
-        .setVersion("0.0.1")
+        .addApiKey({ type: "apiKey", name: "x-gw-api-key", in: "header" })
         .build();
 
-    const document = SwaggerModule.createDocument(app, swaggerConfig);
-    SwaggerModule.setup(documentPath, app, document, {
+    const swaggerInternalConfig = new DocumentBuilder()
+        .addServer(serverGwAddress || serverAddress, "Server")
+        .addServer(`http://localhost:${port}`, "Local")
+        .addApiKey({ type: "apiKey", name: "x-gw-api-key", in: "header" })
+        .build();
+
+    const mainDocument = SwaggerModule.createDocument(app, swaggerMainConfig);
+    const swaggerCustomOptions: SwaggerCustomOptions = {
         swaggerOptions: {
+            docExpansion: "none",
+            defaultModelsExpandDepth: -1,
             displayRequestDuration: true,
             filter: true,
             operationsSorter: (a: any, b: any) => {
-                const order: { [field: string]: string } = {
-                    get: "0",
-                    post: "1",
-                    put: "2",
-                    delete: "3",
+                const order: { [field: string]: number } = {
+                    get: 0,
+                    post: 1,
+                    put: 2,
+                    patch: 3,
+                    delete: 4,
                 };
                 const [pathA, methodA]: [string, string] = [
                     a._root.entries[0][1],
@@ -61,7 +75,8 @@ async function bootstrap() {
                 ];
                 return (
                     `${pathA}/`.localeCompare(`${pathB}/`) ||
-                    order[methodA].localeCompare(order[methodB])
+                    order[methodA] - order[methodB] ||
+                    0
                 );
             },
             plugins: [
@@ -82,7 +97,26 @@ async function bootstrap() {
                 },
             ],
         },
-    });
+    };
+    SwaggerModule.setup(documentPath, app, mainDocument, swaggerCustomOptions);
+
+    const internalDocument = SwaggerModule.createDocument(
+        app,
+        swaggerInternalConfig,
+    );
+
+    internalDocument.paths = Object.entries(internalDocument.paths)
+        .filter((item) => item[0].startsWith("/internal/"))
+        .reduce(
+            (paths, item) => Object.assign(paths, { [item[0]]: item[1] }),
+            {},
+        );
+    SwaggerModule.setup(
+        "internal-document",
+        app,
+        internalDocument,
+        swaggerCustomOptions,
+    );
 
     app.enableCors();
     app.useGlobalPipes(
