@@ -142,7 +142,7 @@ async function bootstrap() {
             {},
         );
     SwaggerModule.setup(
-        "internal-document",
+        "internal/document",
         app,
         internalDocument,
         swaggerCustomOptions,
