@@ -31,6 +31,8 @@ export interface Configuration {
         documentPath: string;
         defaultAdminPassword: string;
         defaultFileStorage: FileStorageType;
+        gwAddress: string;
+        gwApiKey: string;
     };
     microservice: {
         gRPC: {
@@ -96,6 +98,8 @@ export default (): Configuration => {
             "SEVER_DEFAULT_FILE_STORAGE",
             "Database",
         ) as FileStorageType,
+        gwAddress: getEnv("SERVER_GW_ADDRESS"),
+        gwApiKey: getEnv("SERVER_GW_API_KEY"),
     };
 
     const microserviceGrpcHost = getEnv("MICROSERVICE_GRPC_HOST", "0.0.0.0");
