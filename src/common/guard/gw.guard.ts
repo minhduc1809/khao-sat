@@ -23,5 +23,6 @@ export class GwGuard implements CanActivate {
         if (requestType === "rpc") {
             // TODO
         }
+        return true;
     }
 }
