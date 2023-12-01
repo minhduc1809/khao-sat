@@ -12,8 +12,16 @@ export class GwGuard implements CanActivate {
     ) {}
 
     canActivate(context: ExecutionContext): boolean {
-        const request = context.switchToHttp().getRequest<Request>();
-        const { gwApiKey } = this.configService.get("server", { infer: true });
-        return request.headers["x-gw-api-key"] === gwApiKey;
+        const requestType = context.getType();
+        if (requestType === "http") {
+            const request = context.switchToHttp().getRequest<Request>();
+            const { gwApiKey } = this.configService.get("server", {
+                infer: true,
+            });
+            return request.headers["x-gw-api-key"] === gwApiKey;
+        }
+        if (requestType === "rpc") {
+            // TODO
+        }
     }
 }
