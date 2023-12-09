@@ -74,11 +74,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         query?: GetByIdQuery & BaseQueryOption<Transaction>,
     ): Promise<E> {
         const res = await this.model.findOne({
-            where: { _id: id as any },
-            attributes: SqlUtil.getAttributes(query?.select),
             include: SqlUtil.getIncludeable(
                 query?.population || this.option?.populate?.getById,
             ),
+            attributes: SqlUtil.getAttributes(query?.select),
+            where: { _id: id as any },
             transaction: query?.transaction,
         });
         return res?.toJSON() || null;
@@ -89,11 +89,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         query?: GetOneQuery & BaseQueryOption<Transaction>,
     ): Promise<E> {
         const res = await this.model.findOne({
-            where: SqlUtil.getCondition(conditions, query?.filters),
-            attributes: SqlUtil.getAttributes(query?.select),
             include: SqlUtil.getIncludeable(
                 query?.population || this.option?.populate?.getOne,
             ),
+            attributes: SqlUtil.getAttributes(query?.select),
+            where: SqlUtil.getCondition(conditions, query?.filters),
             order: SqlUtil.getOrder(query?.sort),
             transaction: query?.transaction,
         });
@@ -123,18 +123,20 @@ export abstract class SqlRepository<E extends BaseEntity>
         const [rows, count] = await Promise.all([
             await this.model
                 .findAll({
-                    where: SqlUtil.getCondition(conditions, query?.filters),
+                    include: SqlUtil.getIncludeable(
+                        query?.population || this.option?.populate?.getPage,
+                    ),
                     attributes: SqlUtil.getAttributes(query?.select),
                     offset: query?.skip,
                     limit: query?.limit,
                     order: SqlUtil.getOrder(query?.sort),
-                    include: SqlUtil.getIncludeable(
-                        query?.population || this.option?.populate?.getPage,
-                    ),
+                    where: SqlUtil.getCondition(conditions, query?.filters),
                 })
                 .then((list) => list.map((row) => row.toJSON())),
             await this.model.count({
                 where: SqlUtil.getCondition(conditions, query?.filters),
+                transaction: query?.transaction,
+                include: SqlUtil.getIncludeable(query?.population),
             }),
         ]);
         return PageableDto.create(query, count, rows as any[]);
@@ -321,6 +323,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         return this.model.count({
             where: finalCondition,
             transaction: query?.transaction,
+            include: SqlUtil.getIncludeable(query.population),
         });
     }
 
