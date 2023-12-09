@@ -7,7 +7,7 @@ type TransactionOption = {
 };
 
 export interface BaseTransaction<T = unknown> {
-    startTransaction(): Promise<T>;
+    startTransaction(options?: TransactionOption): Promise<T>;
     commitTransaction(transaction: T): Promise<T>;
     abortTransaction(transaction: T): Promise<T>;
 }
