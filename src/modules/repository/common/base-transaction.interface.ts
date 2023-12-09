@@ -1,4 +1,4 @@
-type TransactionOption<T = unknown> = {
+export type TransactionOption<T = unknown> = {
     isolationLevel?:
         | "READ_UNCOMMITTED"
         | "READ_COMMITTED"
