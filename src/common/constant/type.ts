@@ -43,7 +43,7 @@ export type ExistQuery<E extends BaseEntity = any> = Pick<
     BaseQueryOption<unknown>;
 export type CountQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "filters"
+    "filters" | "population"
 > &
     BaseQueryOption<unknown>;
 

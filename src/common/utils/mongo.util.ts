@@ -48,11 +48,17 @@ class MongoUtilLoader {
         }
         const res: { $and: any[] } = { $and: [condition].filter(Boolean) };
         filters.forEach((item) => {
+            const field =
+                typeof item.field === "string"
+                    ? item.field
+                    : Array.isArray(item.field)
+                    ? `${item.field.join(".")}`
+                    : item.field.toString();
             let component: any;
             switch (item.operator) {
                 case OperatorType.CONTAIN: {
                     component = {
-                        [item.field]: {
+                        [field]: {
                             $regex: item.values?.[0],
                             $options: "i",
                         },
@@ -61,7 +67,7 @@ class MongoUtilLoader {
                 }
                 case OperatorType.NOT_CONTAIN: {
                     component = {
-                        [item.field]: {
+                        [field]: {
                             $not: { $regex: item.values?.[0], $options: "i" },
                         },
                     };
@@ -69,7 +75,7 @@ class MongoUtilLoader {
                 }
                 case OperatorType.START_WITH: {
                     component = {
-                        [item.field]: {
+                        [field]: {
                             $regex: `^${item.values?.[0]?.toString()}`,
                             $options: "i",
                         },
@@ -78,7 +84,7 @@ class MongoUtilLoader {
                 }
                 case OperatorType.END_WITH: {
                     component = {
-                        [item.field]: {
+                        [field]: {
                             $regex: `${item.values?.[0]?.toString()}$`,
                             $options: "i",
                         },
@@ -86,32 +92,32 @@ class MongoUtilLoader {
                     break;
                 }
                 case OperatorType.EQUAL: {
-                    component = { [item.field]: item.values?.[0] };
+                    component = { [field]: item.values?.[0] };
                     break;
                 }
                 case OperatorType.NOT_EQUAL: {
-                    component = { [item.field]: { $ne: item.values?.[0] } };
+                    component = { [field]: { $ne: item.values?.[0] } };
                     break;
                 }
                 case OperatorType.LESS_EQUAL: {
-                    component = { [item.field]: { $lte: item.values?.[0] } };
+                    component = { [field]: { $lte: item.values?.[0] } };
                     break;
                 }
                 case OperatorType.LESS_THAN: {
-                    component = { [item.field]: { $lt: item.values?.[0] } };
+                    component = { [field]: { $lt: item.values?.[0] } };
                     break;
                 }
                 case OperatorType.GREAT_EQUAL: {
-                    component = { [item.field]: { $gte: item.values?.[0] } };
+                    component = { [field]: { $gte: item.values?.[0] } };
                     break;
                 }
                 case OperatorType.GREAT_THAN: {
-                    component = { [item.field]: { $gt: item.values?.[0] } };
+                    component = { [field]: { $gt: item.values?.[0] } };
                     break;
                 }
                 case OperatorType.BETWEEN: {
                     component = {
-                        [item.field]: {
+                        [field]: {
                             $gte: item.values?.[0],
                             $lte: item.values?.[1],
                         },
@@ -120,7 +126,7 @@ class MongoUtilLoader {
                 }
                 case OperatorType.NOT_BETWEEN: {
                     component = {
-                        [item.field]: {
+                        [field]: {
                             $not: {
                                 $gte: item.values?.[0],
                                 $lte: item.values?.[1],
@@ -131,7 +137,7 @@ class MongoUtilLoader {
                 }
                 case OperatorType.INCLUDE: {
                     component = {
-                        [item.field]: {
+                        [field]: {
                             $in: item.values,
                         },
                     };
@@ -139,7 +145,7 @@ class MongoUtilLoader {
                 }
                 case OperatorType.NOT_INCLUDE: {
                     component = {
-                        [item.field]: {
+                        [field]: {
                             $nin: item.values,
                         },
                     };
@@ -147,7 +153,7 @@ class MongoUtilLoader {
                 }
                 case OperatorType.NOT_NULL: {
                     component = {
-                        [item.field]: {
+                        [field]: {
                             $exists: true,
                         },
                     };
@@ -156,17 +162,17 @@ class MongoUtilLoader {
                     component = {
                         $or: [
                             {
-                                [item.field]: {
+                                [field]: {
                                     $exists: false,
                                 },
                             },
-                            { [item.field]: null },
+                            { [field]: null },
                         ],
                     };
                 }
                 case OperatorType.LIKE: {
                     component = {
-                        [item.field]: {
+                        [field]: {
                             $regex: item.values?.[0],
                             $options: "i",
                         },
@@ -175,7 +181,7 @@ class MongoUtilLoader {
                 }
                 case OperatorType.NOT_LIKE: {
                     component = {
-                        [item.field]: {
+                        [field]: {
                             $not: { $regex: item.values?.[0], $options: "i" },
                         },
                     };
