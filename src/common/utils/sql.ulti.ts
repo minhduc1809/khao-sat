@@ -83,7 +83,13 @@ class SqlUtilLoader {
                     break;
                 }
             }
-            res[item.field] = res[item.field] || {};
+            const field =
+                typeof item.field === "string"
+                    ? item.field
+                    : Array.isArray(item.field)
+                    ? `$${item.field.join(".")}$`
+                    : item.field.toString();
+            res[field] = res[field] || {};
             if (item.values) {
                 const regex = item.values?.[0]?.toString()
                     ? StringUtil.regexMatch(item.values?.[0]?.toString())
@@ -92,17 +98,16 @@ class SqlUtilLoader {
                     // 4 phép so sánh string thì sẽ dùng REGEX
                     case OperatorType.CONTAIN:
                     case OperatorType.NOT_CONTAIN: {
-                        res[item.field][OperatorSqlOptions[item.operator]] =
-                            regex;
+                        res[field][OperatorSqlOptions[item.operator]] = regex;
                         break;
                     }
                     case OperatorType.START_WITH: {
-                        res[item.field][OperatorSqlOptions[item.operator]] =
+                        res[field][OperatorSqlOptions[item.operator]] =
                             (regex && `^${regex}`) ?? null;
                         break;
                     }
                     case OperatorType.END_WITH: {
-                        res[item.field][OperatorSqlOptions[item.operator]] =
+                        res[field][OperatorSqlOptions[item.operator]] =
                             (regex && `${regex}$`) ?? null;
                         break;
                     }
@@ -113,7 +118,7 @@ class SqlUtilLoader {
                     case OperatorType.LESS_THAN:
                     case OperatorType.GREAT_EQUAL:
                     case OperatorType.GREAT_THAN: {
-                        res[item.field][OperatorSqlOptions[item.operator]] =
+                        res[field][OperatorSqlOptions[item.operator]] =
                             item.values[0] ?? null;
                         break;
                     }
@@ -121,35 +126,35 @@ class SqlUtilLoader {
                     case OperatorType.NOT_BETWEEN:
                     case OperatorType.INCLUDE:
                     case OperatorType.NOT_INCLUDE: {
-                        res[item.field][OperatorSqlOptions[item.operator]] =
+                        res[field][OperatorSqlOptions[item.operator]] =
                             item.values || [];
                         break;
                     }
                     case OperatorType.LIKE: {
-                        res[item.field][Op.like] = item.values[0] || null;
+                        res[field][Op.like] = item.values[0] || null;
                         break;
                     }
                     case OperatorType.NOT_LIKE: {
-                        res[item.field][Op.notLike] = item.values[0] || null;
+                        res[field][Op.notLike] = item.values[0] || null;
                         break;
                     }
                     default: {
-                        res[item.field] = item.values[0] ?? null;
+                        res[field] = item.values[0] ?? null;
                         break;
                     }
                 }
             } else {
                 switch (item.operator) {
                     case OperatorType.NOT_NULL: {
-                        res[item.field][Op.not] = null;
+                        res[field][Op.not] = null;
                         break;
                     }
                     case OperatorType.NULL: {
-                        res[item.field][Op.is] = null;
+                        res[field][Op.is] = null;
                         break;
                     }
                     default: {
-                        res[item.field] = item.values[0] ?? null;
+                        res[field] = item.values[0] ?? null;
                         break;
                     }
                 }
