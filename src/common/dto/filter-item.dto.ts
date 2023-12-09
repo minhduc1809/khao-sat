@@ -3,7 +3,7 @@ import { OperatorType } from "../constant/constant";
 
 export class FilterItemDto<E = any> {
     @IsString()
-    field: keyof E;
+    field: keyof E | Array<string>;
 
     @IsEnum(OperatorType)
     @IsOptional()
