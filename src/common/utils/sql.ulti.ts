@@ -87,8 +87,8 @@ class SqlUtilLoader {
                 typeof item.field === "string"
                     ? item.field
                     : Array.isArray(item.field)
-                    ? `$${item.field.join(".")}$`
-                    : item.field.toString();
+                      ? `$${item.field.join(".")}$`
+                      : item.field.toString();
             res[field] = res[field] || {};
             if (item.values) {
                 const regex = item.values?.[0]?.toString()
