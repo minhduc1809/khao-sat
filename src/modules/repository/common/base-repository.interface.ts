@@ -88,7 +88,11 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
         query?: GetBatchQuery<E> & BaseQueryOption<T>,
     ): AsyncGenerator<E[], E[], string>;
 
-    distinct<Type = any>(field: string, conditions?: any): Promise<Type[]>;
+    distinct<Type = any>(
+        field: string,
+        conditions?: any,
+        query?: BaseQueryOption<T>,
+    ): Promise<Type[]>;
 
     updateById(
         id: string,
