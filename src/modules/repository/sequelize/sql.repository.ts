@@ -323,7 +323,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         return this.model.count({
             where: finalCondition,
             transaction: query?.transaction,
-            include: SqlUtil.getIncludeable(query.population),
+            include: SqlUtil.getIncludeable(query?.population),
         });
     }
 
