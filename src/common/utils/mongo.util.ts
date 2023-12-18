@@ -52,8 +52,8 @@ class MongoUtilLoader {
                 typeof item.field === "string"
                     ? item.field
                     : Array.isArray(item.field)
-                    ? `${item.field.join(".")}`
-                    : item.field.toString();
+                      ? `${item.field.join(".")}`
+                      : item.field.toString();
             let component: any;
             switch (item.operator) {
                 case OperatorType.CONTAIN: {
