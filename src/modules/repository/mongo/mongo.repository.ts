@@ -174,8 +174,12 @@ export abstract class MongoRepository<E extends BaseEntity>
     async distinct<Type = any>(
         field: string,
         conditions?: any,
+        query?: BaseQueryOption<ClientSession>,
     ): Promise<Type[]> {
-        return this.model.distinct<Type>(field, conditions);
+        const { transaction } = query;
+        return this.model
+            .distinct<Type>(field, conditions)
+            .session(transaction);
     }
 
     updateById(
