@@ -3,6 +3,7 @@ import {
     DeleteManyQuery,
     DeleteManyResult,
     DeleteOneQuery,
+    DistinctQuery,
     ExistQuery,
     GetBatchQuery,
     GetByIdQuery,
@@ -90,8 +91,8 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
 
     distinct<Type = any>(
         field: string,
-        conditions?: any,
-        query?: BaseQueryOption<T>,
+        conditions?: QueryCondition<E>,
+        query?: DistinctQuery<E> & BaseQueryOption<T>,
     ): Promise<Type[]>;
 
     updateById(

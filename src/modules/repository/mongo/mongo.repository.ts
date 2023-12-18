@@ -3,6 +3,7 @@ import {
     CountQuery,
     DeleteManyQuery,
     DeleteOneQuery,
+    DistinctQuery,
     ExistQuery,
     GetBatchQuery,
     GetByIdQuery,
@@ -174,11 +175,12 @@ export abstract class MongoRepository<E extends BaseEntity>
     async distinct<Type = any>(
         field: string,
         conditions?: any,
-        query?: BaseQueryOption<ClientSession>,
+        query?: DistinctQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<Type[]> {
-        const { transaction } = query;
+        const { transaction, filters } = query || {};
+        const finalCondition = MongoUtil.getCondition(conditions, filters);
         return this.model
-            .distinct<Type>(field, conditions)
+            .distinct<Type>(field, finalCondition)
             .session(transaction);
     }
 

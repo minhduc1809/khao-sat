@@ -9,16 +9,19 @@ export type GetByIdQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
     "select" | "population"
 >;
+
 export type GetOneQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
     "select" | "sort" | "filters" | "population"
 > &
     BaseQueryOption<unknown>;
+
 export type GetManyQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
     "select" | "sort" | "filters" | "population"
 > &
     BaseQueryOption<unknown>;
+
 export type GetPageQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
     "select" | "sort" | "page" | "limit" | "skip" | "filters" | "population"
@@ -36,6 +39,12 @@ export type ExistQuery<E extends BaseEntity = any> = Pick<
     "filters"
 > &
     BaseQueryOption<unknown>;
+
+export type DistinctQuery<E extends BaseEntity = any> = Pick<
+    CommonQueryDto<E>,
+    "filters"
+>;
+
 export type CountQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
     "filters" | "population"
