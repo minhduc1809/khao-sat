@@ -5,6 +5,7 @@ import {
     DeleteManyQuery,
     DeleteManyResult,
     DeleteOneQuery,
+    DistinctQuery,
     ExistQuery,
     GetBatchQuery,
     GetByIdQuery,
@@ -29,6 +30,8 @@ import {
     Op,
     Transaction,
     ValidationError,
+    col,
+    fn,
 } from "sequelize";
 import { Model, ModelCtor } from "sequelize-typescript";
 import {
@@ -171,8 +174,20 @@ export abstract class SqlRepository<E extends BaseEntity>
         }
     }
 
-    distinct<Type = any>(field: string, conditions?: any): Promise<Type[]> {
-        throw new NotImplementedException();
+    async distinct<Type = any>(
+        field: string,
+        conditions?: QueryCondition<E>,
+        query?: DistinctQuery<E> & BaseQueryOption<Transaction>,
+    ): Promise<Type[]> {
+        const { transaction, filters } = query;
+        const finalCondition = SqlUtil.getCondition(conditions, filters);
+        return this.model
+            .findAll({
+                where: finalCondition,
+                attributes: [[fn("DISTINCT", col(field)), field]],
+                transaction,
+            })
+            .then((list) => list.map((item) => item[field]));
     }
 
     async updateById(
@@ -207,6 +222,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         }
         return null;
     }
+
     async updateOne(
         conditions: QueryCondition<E>,
         update: Partial<CreateDocument<E>>,
