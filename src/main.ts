@@ -39,7 +39,6 @@ async function bootstrap() {
     const swaggerMainConfig = new DocumentBuilder()
         .addServer(serverAddress, "Server")
         .addServer(`http://localhost:${port}`, "Local")
-        .addBearerAuth()
         .addApiKey(
             {
                 type: "apiKey",
@@ -56,6 +55,7 @@ async function bootstrap() {
             },
             "gwApiKey",
         )
+        .addBearerAuth()
         .build();
 
     const swaggerInternalConfig = new DocumentBuilder()
