@@ -265,13 +265,13 @@ export class BaseImportService<
                                     savepoint,
                                 );
                             }
-                            error = error || rowErrors.length > 0;
-                            return {
-                                row: rowData.row,
-                                index: rowData.index,
-                                rowErrors,
-                            };
                         }
+                        error = error || rowErrors.length > 0;
+                        return {
+                            row: rowData.row,
+                            index: rowData.index,
+                            rowErrors,
+                        };
                     }),
                 ),
             );
