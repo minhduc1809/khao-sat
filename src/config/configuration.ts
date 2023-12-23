@@ -72,6 +72,7 @@ export interface Configuration {
         password: string;
         schema: string;
         database: string;
+        maxPool: number;
     };
     redis: {
         host: string;
@@ -181,6 +182,7 @@ export default (): Configuration => {
         password: getEnv("SQL_PASSWORD"),
         schema: getEnv("SQL_SCHEMA"),
         database: getEnv("SQL_DB"),
+        maxPool: Number(getEnv("SQL_DB_MAX_POOL", "5")),
     };
 
     const redis: Configuration["redis"] = {

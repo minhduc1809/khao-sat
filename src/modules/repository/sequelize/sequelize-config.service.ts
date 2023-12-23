@@ -12,8 +12,16 @@ import { SequelizeModel } from "./common/sequelize-model";
 export class SequelizeConfigService implements SequelizeOptionsFactory {
     constructor(private readonly configService: ConfigService<Configuration>) {}
     createSequelizeOptions(): SequelizeModuleOptions {
-        const { type, host, port, username, password, schema, database } =
-            this.configService.get("sql", { infer: true });
+        const {
+            type,
+            host,
+            port,
+            username,
+            password,
+            schema,
+            database,
+            maxPool,
+        } = this.configService.get("sql", { infer: true });
         const environment = this.configService.get("server.env", {
             infer: true,
         });
@@ -26,6 +34,9 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             schema,
             database,
             models: SequelizeModel,
+            pool: {
+                max: maxPool,
+            },
             autoLoadModels: true,
             logging: environment !== Environment.PRODUCTION,
             // logging: true,
