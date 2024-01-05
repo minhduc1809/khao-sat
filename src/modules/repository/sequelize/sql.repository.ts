@@ -12,7 +12,6 @@ import {
     GetManyQuery,
     GetOneQuery,
     GetPageQuery,
-    UpdateByIdQuery,
     UpdateManyQuery,
     UpdateManyResult,
     UpdateOneQuery,
@@ -23,10 +22,10 @@ import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SqlUtil } from "@common/utils/sql.ulti";
-import { NotImplementedException } from "@nestjs/common";
 import {
     BaseError,
     DatabaseError,
+    FindAttributeOptions,
     Op,
     Transaction,
     ValidationError,
@@ -126,6 +125,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         const [rows, count] = await Promise.all([
             await this.model
                 .findAll({
+                    where: SqlUtil.getCondition(conditions, query?.filters),
                     include: SqlUtil.getIncludeable(
                         query?.population || this.option?.populate?.getPage,
                     ),
@@ -133,13 +133,15 @@ export abstract class SqlRepository<E extends BaseEntity>
                     offset: query?.skip,
                     limit: query?.limit,
                     order: SqlUtil.getOrder(query?.sort),
-                    where: SqlUtil.getCondition(conditions, query?.filters),
+                    // subQuery: false,
                 })
                 .then((list) => list.map((row) => row.toJSON())),
             await this.model.count({
                 where: SqlUtil.getCondition(conditions, query?.filters),
-                transaction: query?.transaction,
                 include: SqlUtil.getIncludeable(query?.population),
+                transaction: query?.transaction,
+                col: this.model.primaryKeyAttribute,
+                distinct: true,
             }),
         ]);
         return PageableDto.create(query, count, rows as any[]);
@@ -162,6 +164,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                     include: SqlUtil.getIncludeable(
                         query?.population || this.option?.populate?.getBatch,
                     ),
+                    order: [["_id", "ASC"]],
                     transaction: query?.transaction,
                 })
                 .then((list) => list.map((row) => row.toJSON()));
@@ -179,21 +182,40 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions?: QueryCondition<E>,
         query?: DistinctQuery<E> & BaseQueryOption<Transaction>,
     ): Promise<Type[]> {
-        const { transaction, filters } = query;
+        const { transaction, filters, population } = query || {};
         const finalCondition = SqlUtil.getCondition(conditions, filters);
+        const distintField = "_distinct_field";
+        const attributes: FindAttributeOptions = [
+            [fn("DISTINCT", col(field)), distintField],
+        ];
+        if (population) {
+            attributes.push(this.model.primaryKeyAttribute);
+        }
         return this.model
             .findAll({
                 where: finalCondition,
-                attributes: [[fn("DISTINCT", col(field)), field]],
                 transaction,
+                include: SqlUtil.getIncludeable(population),
+                attributes,
             })
-            .then((list) => list.map((item) => item[field]));
+            .then((list) =>
+                Array.from(
+                    new Set(
+                        list.map((item) => {
+                            return item.get(distintField) as Type;
+                        }),
+                    ),
+                ),
+            );
     }
 
     async updateById(
         id: string,
         update: Partial<CreateDocument<E>>,
-        query?: UpdateByIdQuery & BaseCommandOption<Transaction>,
+        query?: {
+            upsert?: boolean;
+            new?: boolean;
+        } & BaseCommandOption<Transaction>,
     ): Promise<E> {
         let res: Model<E, E>;
         if (query?.upsert === true) {
@@ -340,6 +362,8 @@ export abstract class SqlRepository<E extends BaseEntity>
             where: finalCondition,
             transaction: query?.transaction,
             include: SqlUtil.getIncludeable(query?.population),
+            col: this.model.primaryKeyAttribute,
+            distinct: true,
         });
     }
 

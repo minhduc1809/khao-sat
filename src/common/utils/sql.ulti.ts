@@ -56,10 +56,11 @@ class SqlUtilLoader {
     ): Includeable[] {
         if (population) {
             return population.map((p) => {
-                const include = {
+                const include: Includeable = {
                     association: p.path as string,
                     attributes: this.getAttributes(p.fields),
                     include: this.getIncludeable(p.population),
+                    // required: true,
                 };
                 if (!include.include) {
                     delete include.include;
@@ -87,8 +88,8 @@ class SqlUtilLoader {
                 typeof item.field === "string"
                     ? item.field
                     : Array.isArray(item.field)
-                      ? `$${item.field.join(".")}$`
-                      : item.field.toString();
+                    ? `$${item.field.join(".")}$`
+                    : item.field.toString();
             res[field] = res[field] || {};
             if (item.values) {
                 const regex = item.values?.[0]?.toString()
@@ -113,13 +114,19 @@ class SqlUtilLoader {
                     }
                     // LƯU Ý: Phép equal, not equal không áp dụng regex nên bắt buộc chuỗi kí tự phải chính xác theo case-sensitive
                     case OperatorType.EQUAL:
-                    case OperatorType.NOT_EQUAL:
                     case OperatorType.LESS_EQUAL:
                     case OperatorType.LESS_THAN:
                     case OperatorType.GREAT_EQUAL:
                     case OperatorType.GREAT_THAN: {
                         res[field][OperatorSqlOptions[item.operator]] =
                             item.values[0] ?? null;
+                        break;
+                    }
+                    case OperatorType.NOT_EQUAL: {
+                        res[field][Op.or] = [
+                            { [Op.ne]: item.values[0] ?? null },
+                            { [Op.eq]: null },
+                        ];
                         break;
                     }
                     case OperatorType.BETWEEN:

@@ -47,7 +47,7 @@ export type ExistQuery<E extends BaseEntity = any> = Pick<
 
 export type DistinctQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "filters"
+    "filters" | "population"
 >;
 
 export type CountQuery<E extends BaseEntity = any> = Pick<
