@@ -1,4 +1,4 @@
-import { GetManyQuery, GetPageQuery } from "@common/constant";
+import { GetManyQuery, GetOneQuery, GetPageQuery } from "@common/constant";
 import { ExportDefinitionDto } from "@common/dto/entity-definition/export-definition.dto";
 import { ImportDefinitionDto } from "@common/dto/entity-definition/import-definition.dto";
 import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
@@ -64,7 +64,7 @@ export interface BaseController<E extends BaseEntity>
 
     getById(user: User, id: string): Promise<E>;
 
-    getOne(user: User, conditions: unknown): Promise<E>;
+    getOne(user: User, conditions: unknown, query: GetOneQuery<E>): Promise<E>;
 
     updateById(user: User, id: string, dto: unknown): Promise<E>;
 

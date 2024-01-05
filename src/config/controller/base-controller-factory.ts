@@ -1,4 +1,4 @@
-import { GetManyQuery, GetPageQuery } from "@common/constant";
+import { GetManyQuery, GetOneQuery, GetPageQuery } from "@common/constant";
 import { EntityDefinition } from "@common/constant/class/entity-definition";
 import {
     ApiCondition,
@@ -35,7 +35,7 @@ import {
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
 import { Body, Next, Param, Query, Res, Type, UsePipes } from "@nestjs/common";
-import { ApiBody, PickType } from "@nestjs/swagger";
+import { ApiBody, ApiQuery, PickType } from "@nestjs/swagger";
 import { NextFunction, Response } from "express";
 
 export function BaseControllerFactory<E extends BaseEntity>(
@@ -148,11 +148,13 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @BaseRouteSetup("getOne", config, "get")
         @ApiRecordResponse(entity)
         @ApiCondition()
+        @ApiGet({ mode: "many" })
         async getOne(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
+            @RequestQuery() query: GetOneQuery<E>,
         ) {
-            return this.service.getOne(user, conditions);
+            return this.service.getOne(user, conditions, query);
         }
 
         @BaseRouteSetup("getById", config, "get")

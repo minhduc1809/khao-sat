@@ -52,8 +52,8 @@ class MongoUtilLoader {
                 typeof item.field === "string"
                     ? item.field
                     : Array.isArray(item.field)
-                      ? `${item.field.join(".")}`
-                      : item.field.toString();
+                    ? `${item.field.join(".")}`
+                    : item.field.toString();
             let component: any;
             switch (item.operator) {
                 case OperatorType.CONTAIN: {
@@ -155,8 +155,10 @@ class MongoUtilLoader {
                     component = {
                         [field]: {
                             $exists: true,
+                            $ne: null,
                         },
                     };
+                    break;
                 }
                 case OperatorType.NULL: {
                     component = {
@@ -169,6 +171,7 @@ class MongoUtilLoader {
                             { [field]: null },
                         ],
                     };
+                    break;
                 }
                 case OperatorType.LIKE: {
                     component = {
