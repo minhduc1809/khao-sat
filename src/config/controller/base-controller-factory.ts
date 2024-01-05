@@ -1,4 +1,4 @@
-import { GetManyQuery, GetPageQuery } from "@common/constant";
+import { GetManyQuery, GetOneQuery, GetPageQuery } from "@common/constant";
 import { EntityDefinition } from "@common/constant/class/entity-definition";
 import {
     ApiCondition,
@@ -148,11 +148,13 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @BaseRouteSetup("getOne", config, "get")
         @ApiRecordResponse(entity)
         @ApiCondition()
+        @ApiGet({ mode: "one" })
         async getOne(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
+            @RequestQuery() query: GetOneQuery<E>,
         ) {
-            return this.service.getOne(user, conditions);
+            return this.service.getOne(user, conditions, query);
         }
 
         @BaseRouteSetup("getById", config, "get")
