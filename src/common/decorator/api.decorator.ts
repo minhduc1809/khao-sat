@@ -137,7 +137,7 @@ export const ApiCondition = () =>
     );
 
 export const ApiGet = (
-    props: { mode: "default" | "page" | "many" } = { mode: "default" },
+    props: { mode: "default" | "page" | "many" | "one" } = { mode: "default" },
 ) => {
     const decorators: MethodDecorator[] = [];
     switch (props.mode) {
@@ -157,7 +157,8 @@ export const ApiGet = (
             );
             break;
         }
-        case "many": {
+        case "many":
+        case "one": {
             break;
         }
     }

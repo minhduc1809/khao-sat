@@ -35,7 +35,7 @@ import {
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
 import { Body, Next, Param, Query, Res, Type, UsePipes } from "@nestjs/common";
-import { ApiBody, ApiQuery, PickType } from "@nestjs/swagger";
+import { ApiBody, PickType } from "@nestjs/swagger";
 import { NextFunction, Response } from "express";
 
 export function BaseControllerFactory<E extends BaseEntity>(
@@ -148,7 +148,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @BaseRouteSetup("getOne", config, "get")
         @ApiRecordResponse(entity)
         @ApiCondition()
-        @ApiGet({ mode: "many" })
+        @ApiGet({ mode: "one" })
         async getOne(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
