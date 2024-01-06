@@ -8,3 +8,4 @@ export const FILE = "File";
 export const SETTING = "Setting";
 export const INCREMENT = "Increment";
 export const IMPORT_SESSION = "ImportSession";
+export const AUDIT_LOG = "AuditLog";

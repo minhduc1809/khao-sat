@@ -24,6 +24,7 @@ export const MAX_TOPIC_SUBSCRIPTION = 5000;
 
 export enum QueueName {
     ONE_SIGNAL = "OneSignal",
+    AUDIT_LOG = "AuditLog",
 }
 
 export enum OperatorType {

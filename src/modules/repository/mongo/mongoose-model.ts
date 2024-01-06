@@ -1,3 +1,4 @@
+import { AuditLogSchema } from "@module/audit-log/entities/audit-log.entity";
 import { FileSchema } from "@module/file/entities/file.entity";
 import { ImportSessionSchema } from "@module/import-session/entities/import-session.entity";
 import { IncrementSchema } from "@module/increment/entities/increment.entity";
@@ -19,6 +20,7 @@ const SCHEMA_LIST: Schema[] = [
     SettingSchema,
     IncrementSchema,
     ImportSessionSchema,
+    AuditLogSchema,
 ];
 
 const MongooseModel = MongooseModule.forFeature(

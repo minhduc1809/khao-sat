@@ -186,7 +186,7 @@ export const ApiGet = (
                     value: "",
                 },
                 Sort: {
-                    value: "createdAt -updatedAt",
+                    value: { createdAt: -1, updatedAt: 1 },
                 },
             },
         }),

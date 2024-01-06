@@ -6,6 +6,7 @@ import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { BaseImportDto } from "@common/interface/base-import.dto";
+import { AuditLogProps } from "@module/audit-log/common/constant";
 import { QueryCondition } from "@module/repository/common/base-repository.interface";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
@@ -101,6 +102,7 @@ export interface BaseImportControllerConfig
 export interface BaseRouteConfig {
     enable?: boolean;
     roles?: SystemRole[];
+    auditLog?: { enable: true } & AuditLogProps;
 }
 
 export type BaseRoute =

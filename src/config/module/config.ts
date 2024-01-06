@@ -1,6 +1,7 @@
 import { TransformResponseInterceptor } from "@common/interceptor/transform-response.interceptor";
 import configuration from "@config/configuration";
 import { HttpExceptionFilter } from "@config/exception/http-exception.filter";
+import { AuditLogInterceptor } from "@module/audit-log/audit-log.interceptor";
 import { MicroserviceModule } from "@module/microservice/microservice.module";
 import { MinioModule } from "@module/minio/minio.module";
 import { MongooseConfigService } from "@module/repository/mongo/mongoose-config.service";
@@ -57,11 +58,15 @@ export const DefaultModules: Array<
 
 export const DefaultProviders: Provider[] = [
     {
-        provide: APP_FILTER,
-        useClass: HttpExceptionFilter,
+        provide: APP_INTERCEPTOR,
+        useClass: AuditLogInterceptor,
     },
     {
         provide: APP_INTERCEPTOR,
         useClass: TransformResponseInterceptor,
+    },
+    {
+        provide: APP_FILTER,
+        useClass: HttpExceptionFilter,
     },
 ];

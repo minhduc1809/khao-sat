@@ -55,6 +55,7 @@ export class RequestQueryPipe
             };
             return res;
         } catch (err) {
+            console.error(err);
             throw new BadRequestException("Error parsing client query");
         }
     }
