@@ -12,6 +12,7 @@ import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
 import { QuyTacMaModule } from "./modules/quy-tac-ma/quy-tac-ma.module";
+import { AuditLogModule } from "@module/audit-log/audit-log.module";
 
 @Module({
     imports: [
@@ -28,6 +29,7 @@ import { QuyTacMaModule } from "./modules/quy-tac-ma/quy-tac-ma.module";
         IncrementModule,
         ImportSessionModule,
         QuyTacMaModule,
+        AuditLogModule,
     ],
     providers: [...DefaultProviders],
 })

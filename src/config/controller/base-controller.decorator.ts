@@ -6,11 +6,12 @@ import {
     BaseControllerConfig,
     BaseRoute,
 } from "@config/controller/base-controller.interface";
+import { UseAuditLog } from "@module/audit-log/common/constant";
 import { SystemRole } from "@module/user/common/constant";
 import { Delete, Get, Patch, Post, Put, applyDecorators } from "@nestjs/common";
 
 export const BaseControllerSetup = (config: BaseControllerConfig) => {
-    const decorators: ClassDecorator[] = [];
+    const decorators: Array<ClassDecorator> = [];
 
     const authorization = config?.authorize ?? true;
     if (authorization) {
@@ -71,6 +72,10 @@ export const BaseRouteSetup = (
         if (routeRoles) {
             decorators.push(AllowSystemRoles(...routeRoles));
         }
+    }
+
+    if (routeConfig.auditLog) {
+        decorators.push(UseAuditLog(routeConfig.auditLog));
     }
 
     const path = BaseRoutePath[route] ?? "undefined";

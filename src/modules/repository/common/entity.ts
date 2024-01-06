@@ -11,3 +11,4 @@ export const IMPORT_SESSION = "ImportSession";
 
 export const QUY_TAC_MA = "QuyTacMa";
 export const HAM_SINH_MA = "HamSinhMa";
+export const AUDIT_LOG = "AuditLog";
