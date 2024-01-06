@@ -6,6 +6,7 @@ import { UpdateUserDto } from "@module/user/dto/update-user.dto";
 import { UserConditionDto } from "@module/user/dto/user-condition.dto";
 import { Controller, Get, Req } from "@nestjs/common";
 
+import { UseAuditLog } from "@module/audit-log/common/constant";
 import { ApiTags } from "@nestjs/swagger";
 import { Request } from "express";
 import { User } from "../entities/user.entity";
@@ -30,6 +31,7 @@ export class UserController extends BaseControllerFactory<User>(
 
     @Get("me")
     @ApiRecordResponse(User)
+    @UseAuditLog()
     async getMe(@Req() req: Request) {
         const authData = req.user as RequestAuthData;
         return this.userService.getMe(authData);

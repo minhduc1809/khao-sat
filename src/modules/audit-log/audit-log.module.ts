@@ -7,12 +7,12 @@ import {
 import { BullModule } from "@nestjs/bull";
 import { Module } from "@nestjs/common";
 import { AuditLogProcessor } from "./audit-log.process";
-import { AuditLogMongoRepository } from "./repository/audit-log-mongo.repository";
+import { AuditLogSqlRepository } from "./repository/audit-log-sql.repository";
 
 @Module({
     imports: [BullModule.registerQueue({ name: QueueName.AUDIT_LOG })],
     providers: [
-        RepositoryProvider(Entity.AUDIT_LOG, AuditLogMongoRepository),
+        RepositoryProvider(Entity.AUDIT_LOG, AuditLogSqlRepository),
         AuditLogProcessor,
     ],
     exports: [RepositoryProviderName(Entity.AUDIT_LOG), BullModule],
