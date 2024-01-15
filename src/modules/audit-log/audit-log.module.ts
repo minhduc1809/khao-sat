@@ -6,6 +6,7 @@ import {
 } from "@module/repository/common/repository";
 import { BullModule } from "@nestjs/bull";
 import { Module } from "@nestjs/common";
+import { AuditLogController } from "./audit-log.controller";
 import { AuditLogProcessor } from "./audit-log.process";
 import { AuditLogSqlRepository } from "./repository/audit-log-sql.repository";
 
@@ -16,5 +17,6 @@ import { AuditLogSqlRepository } from "./repository/audit-log-sql.repository";
         AuditLogProcessor,
     ],
     exports: [RepositoryProviderName(Entity.AUDIT_LOG), BullModule],
+    controllers: [AuditLogController],
 })
 export class AuditLogModule {}
