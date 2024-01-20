@@ -18,7 +18,7 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             port,
             username,
             password,
-            schema,
+            // schema,
             database,
             maxPool,
         } = this.configService.get("sql", { infer: true });
@@ -31,7 +31,7 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             port,
             username,
             password,
-            schema,
+            // schema,
             database,
             models: SequelizeModel,
             pool: {
@@ -39,7 +39,6 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             },
             autoLoadModels: true,
             logging: environment !== Environment.PRODUCTION,
-            // logging: true,
             synchronize: environment !== Environment.PRODUCTION,
             sync: {
                 alter: true,

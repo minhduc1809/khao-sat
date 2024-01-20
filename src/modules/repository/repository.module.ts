@@ -1,7 +1,6 @@
 import { Global, Module } from "@nestjs/common";
 import { SequelizeModule } from "@nestjs/sequelize";
 import { SequelizeModel } from "./sequelize/common/sequelize-model";
-import { SequelizeService } from "./sequelize/sequelize.service";
 
 @Global()
 @Module({
@@ -11,7 +10,6 @@ import { SequelizeService } from "./sequelize/sequelize.service";
     ],
     providers: [
         // ...MongooseSchemaProvider,
-        SequelizeService,
     ],
     exports: [
         // MongooseModel,
