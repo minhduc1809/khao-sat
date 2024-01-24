@@ -1,4 +1,5 @@
 import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
+import pLimit from "p-limit";
 import { Sequelize } from "sequelize-typescript";
 
 @Injectable()
@@ -11,174 +12,124 @@ export class SequelizeService implements OnModuleInit {
     }
 
     private async removeDuplicatedForeignKeys() {
-        Logger.log("Removing duplicated foreign keys", SequelizeService.name);
-        const query = this.sequelize.getQueryInterface();
-        const tableNames = Object.values(this.sequelize.models).map(
-            (model) => model.tableName,
+        const tableNames = Object.values(this.sequelize.models).map((model) => {
+            return model.tableName;
+        });
+        Logger.verbose(
+            "Removing duplicated foreign keys",
+            SequelizeService.name,
         );
-
-        const mapConstraintOID = await this.sequelize
-            .query(
-                "SELECT oid, conname FROM pg_constraint where contype = 'f' ",
-            )
-            .then((data) =>
-                data
-                    .reduce<Array<{ oid: number; conname: string }>>(
-                        (list, item: { oid: number; conname: string }) =>
-                            list.concat(item),
-                        [],
-                    )
-                    .reduce<{ [field: string]: number }>(
-                        (map, item) =>
-                            Object.assign(map, { [item.conname]: item.oid }),
-                        {},
-                    ),
-            );
-
-        await Promise.all(
-            tableNames.map(async (table) => {
-                const foreignKeyData = await query
-                    .getForeignKeyReferencesForTable(table)
-                    .then((res) => res as unknown[]);
-                foreignKeyData.sort(
-                    (a, b) =>
-                        mapConstraintOID[a["constraintName"]] -
-                        mapConstraintOID[b["constraintName"]],
-                );
-                const removeFKMap: { [key: string]: string[] } = {};
-                foreignKeyData.forEach((item) => {
-                    const key = [
-                        "constraintSchema",
-                        "constraintCatalog",
-                        "tableName",
-                        "tableSchema",
-                        "tableCatalog",
-                        "columnName",
-                    ]
-                        .map((field) => item[field])
-                        .join();
-                    if (!(key in removeFKMap)) {
-                        removeFKMap[key] = [];
+        const limit = pLimit(16);
+        const deleteFkConnameList: string[] = await Promise.all(
+            tableNames.map((tableName) =>
+                limit(async () => {
+                    const fkList: any[] = await this.sequelize.query(
+                        `
+                        select
+                            oid,
+                            conname,
+                            conrelid::regclass AS table_name,
+                            a.attname AS column_name,
+                            contype
+                        from
+                            pg_constraint c
+                        join
+                            pg_attribute a ON a.attnum = ANY(c.conkey) AND a.attrelid = c.conrelid
+                        where
+                            contype = 'f' and conrelid::regclass = '"${tableName}"'::regclass
+                        order by oid desc, column_name asc;
+                        `,
+                        { type: "select" },
+                    );
+                    const oldFkConnameList: string[] = [];
+                    for (let i = 0; i < fkList.length; i++) {
+                        if (
+                            i > 0 &&
+                            fkList[i].column_name === fkList[i - 1].column_name
+                        ) {
+                            oldFkConnameList.push(fkList[i].conname);
+                        }
                     }
-                    removeFKMap[key].push(item["constraintName"]);
-                });
-                for (const removeFKList of Object.values(removeFKMap)) {
-                    const lastIndex = removeFKList.pop();
-                    await Promise.all(
-                        removeFKList.map((fk) =>
-                            query
-                                .removeConstraint(table, fk)
-                                .then(() => {
-                                    Logger.verbose(
-                                        `Removed duplicated foreign key: ${table} - ${fk} (${mapConstraintOID[fk]})`,
-                                        SequelizeService.name,
-                                    );
-                                })
-                                .catch((err) => {
-                                    Logger.verbose(
-                                        `Error removed duplicated foreign key ${table} - ${fk} (${mapConstraintOID[fk]}): ${err.message}`,
-                                        SequelizeService.name,
-                                    );
-                                }),
-                        ),
-                    );
-                    Logger.verbose(
-                        `Latest index: ${lastIndex} (${mapConstraintOID[lastIndex]})`,
-                        SequelizeService.name,
-                    );
-                }
-            }),
+                    return oldFkConnameList;
+                }),
+            ),
+        ).then((list) =>
+            list.reduce((previous, item) => previous.concat(item), []),
         );
+        if (deleteFkConnameList.length > 0) {
+            await this.sequelize.query(
+                `delete from pg_constraint where conname in (${deleteFkConnameList
+                    .map((item) => `'${item}'`)
+                    .join(",")})`,
+                { type: "delete" },
+            );
+            Logger.warn(
+                `Removed duplicated unique constraints: ${deleteFkConnameList.length} constraint(s)`,
+                SequelizeService.name,
+            );
+        } else {
+            Logger.verbose(`No unique constraints`, SequelizeService.name);
+        }
     }
 
     private async removeDuplicatedUniqueContraints() {
-        Logger.log(
-            "Removing duplicated unique constraint",
+        const tableNames = Object.values(this.sequelize.models).map((model) => {
+            return model.tableName;
+        });
+        Logger.verbose(
+            "Removing duplicated unique constraints",
             SequelizeService.name,
         );
-        const query = this.sequelize.getQueryInterface();
-        const tableNames = Object.values(this.sequelize.models).map(
-            (model) => model.tableName,
+        const limit = pLimit(16);
+        const deleteUConnameList: string[] = await Promise.all(
+            tableNames.map((tableName) =>
+                limit(async () => {
+                    const uList: any[] = await this.sequelize.query(
+                        `
+                        select
+                            oid,
+                            conname,
+                            conrelid::regclass AS table_name,
+                            a.attname AS column_name,
+                            contype
+                        from
+                            pg_constraint c
+                        join
+                            pg_attribute a ON a.attnum = ANY(c.conkey) AND a.attrelid = c.conrelid
+                        where
+                            contype = 'u' and conrelid::regclass = '"${tableName}"'::regclass
+                        order by oid desc, column_name asc;
+                        `,
+                        { type: "select" },
+                    );
+                    const oldUConnameList: string[] = [];
+                    for (let i = 0; i < uList.length; i++) {
+                        if (
+                            i > 0 &&
+                            uList[i].column_name === uList[i - 1].column_name
+                        ) {
+                            oldUConnameList.push(uList[i].conname);
+                        }
+                    }
+                    return oldUConnameList;
+                }),
+            ),
+        ).then((list) =>
+            list.reduce((previous, item) => previous.concat(item), []),
         );
-
-        const mapUniqueConstraintOID = await this.sequelize
-            .query("SELECT oid, conname FROM pg_constraint where contype = 'u'")
-            .then((data) => {
-                return data
-                    .reduce<Array<{ oid: number; conname: string }>>(
-                        (list, item: { oid: number; conname: string }) =>
-                            list.concat(item),
-                        [],
-                    )
-                    .reduce<{ [field: string]: number }>(
-                        (map, item) =>
-                            Object.assign(map, { [item.conname]: item.oid }),
-                        {},
-                    );
-            });
-
-        type Constraint = { table: string; item: unknown };
-        const constraintList: Array<Constraint> = [];
-        for (const table of tableNames) {
-            const indexData = await query
-                .showIndex(table)
-                .then((res: unknown[]) => res);
-            indexData.forEach((item) => {
-                constraintList.push({ table, item });
-            });
-        }
-        constraintList.sort((a, b) => {
-            return (
-                mapUniqueConstraintOID[b["name"]] -
-                mapUniqueConstraintOID[a["name"]]
+        if (deleteUConnameList.length > 0) {
+            await this.sequelize.query(
+                `delete from pg_constraint where conname in (${deleteUConnameList
+                    .map((item) => `'${item}'`)
+                    .join(",")})`,
+                { type: "delete" },
             );
-        });
-
-        const removeConstraintSet = new Set<string>();
-        const removeConstraintList: Array<Constraint> = [];
-        constraintList.forEach((constraint) => {
-            const key = String(constraint.item["definition"]).replace(
-                constraint.item["name"],
-                "UNIQUE_CONSTRAINT",
+            Logger.warn(
+                `Removed duplicated unique constraints: ${deleteUConnameList.length} constraint(s)`,
+                SequelizeService.name,
             );
-            if (!removeConstraintSet.has(key)) {
-                removeConstraintSet.add(key);
-            } else {
-                removeConstraintList.push(constraint);
-            }
-        });
-
-        for (const removeConstraint of removeConstraintList) {
-            const { table, item } = removeConstraint;
-            const fk = item["name"];
-            await this.sequelize
-                .query(`ALTER TABLE "${table}" DROP CONSTRAINT "${fk}";`)
-                .then(() => {
-                    Logger.verbose(
-                        `Removed duplicated unique constraint: ${table} - ${fk} (${mapUniqueConstraintOID[fk]})`,
-                        SequelizeService.name,
-                    );
-                })
-                .catch((err) => {
-                    Logger.error(
-                        `Error removed duplicated unique constaint ${table} - ${fk} (${mapUniqueConstraintOID[fk]}): ${err.message}`,
-                        SequelizeService.name,
-                    );
-                });
-            await query
-                .removeIndex(table, fk)
-                .then(() => {
-                    Logger.verbose(
-                        `Removed duplicated index: ${table} - ${fk} (${mapUniqueConstraintOID[fk]})`,
-                        SequelizeService.name,
-                    );
-                })
-                .catch((err) => {
-                    Logger.error(
-                        `Error removed duplicated index ${table} - ${fk} (${mapUniqueConstraintOID[fk]}): ${err.message}`,
-                        SequelizeService.name,
-                    );
-                });
+        } else {
+            Logger.verbose(`No unique constraints`, SequelizeService.name);
         }
     }
 }
