@@ -68,13 +68,22 @@ export class SequelizeService implements OnModuleInit {
             );
         if (deleteConstraintList.length > 0) {
             for (const item of deleteConstraintList) {
-                Logger.verbose(
-                    `Removing duplicated contype "${contype}": table "${item.tableName}" - constraint "${item.name}"`,
-                    SequelizeService.name,
-                );
-                await query.removeConstraint(item.tableName, item.name);
+                await query
+                    .removeConstraint(item.tableName, item.name)
+                    .catch((err) => {
+                        Logger.warn(
+                            `Error removing duplicated contype "${contype}" table "${item.tableName}" - constraint "${item.name}: ${err}"`,
+                            SequelizeService.name,
+                        );
+                    })
+                    .then(() => {
+                        Logger.verbose(
+                            `Removing duplicated contype "${contype}" table "${item.tableName}" - constraint "${item.name}"`,
+                            SequelizeService.name,
+                        );
+                    });
             }
-            Logger.warn(
+            Logger.verbose(
                 `Removed duplicated contype "${contype}": ${deleteConstraintList.length} constraint(s)`,
                 SequelizeService.name,
             );
