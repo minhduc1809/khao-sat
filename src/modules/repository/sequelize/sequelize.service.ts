@@ -64,11 +64,11 @@ export class SequelizeService implements OnModuleInit {
                 { type: "delete" },
             );
             Logger.warn(
-                `Removed duplicated unique constraints: ${deleteFkConnameList.length} constraint(s)`,
+                `Removed duplicated foreign keys: ${deleteFkConnameList.length} constraint(s)`,
                 SequelizeService.name,
             );
         } else {
-            Logger.verbose(`No unique constraints`, SequelizeService.name);
+            Logger.verbose(`No duplicated foreign keys`, SequelizeService.name);
         }
     }
 
@@ -124,12 +124,15 @@ export class SequelizeService implements OnModuleInit {
                     .join(",")})`,
                 { type: "delete" },
             );
-            Logger.warn(
+            Logger.verbose(
                 `Removed duplicated unique constraints: ${deleteUConnameList.length} constraint(s)`,
                 SequelizeService.name,
             );
         } else {
-            Logger.verbose(`No unique constraints`, SequelizeService.name);
+            Logger.verbose(
+                `No duplicated unique constraints`,
+                SequelizeService.name,
+            );
         }
     }
 }
