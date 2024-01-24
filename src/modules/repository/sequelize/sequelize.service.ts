@@ -7,11 +7,11 @@ export class SequelizeService implements OnModuleInit {
     constructor(private sequelize: Sequelize) {}
 
     async onModuleInit() {
-        await this.removeDuplicatedForeignKeys();
-        await this.removeDuplicatedUniqueContraints();
+        await this.removeDuplicatedConstraints("f");
+        await this.removeDuplicatedConstraints("u");
     }
 
-    private async removeDuplicatedForeignKeys() {
+    private async removeDuplicatedConstraints(contype: "f" | "u") {
         const tableNames = Object.values(this.sequelize.models).map((model) => {
             return model.tableName;
         });
@@ -20,11 +20,14 @@ export class SequelizeService implements OnModuleInit {
             SequelizeService.name,
         );
         const limit = pLimit(16);
-        const deleteFkConnameList: string[] = await Promise.all(
-            tableNames.map((tableName) =>
-                limit(async () => {
-                    const fkList: any[] = await this.sequelize.query(
-                        `
+        const query = this.sequelize.getQueryInterface();
+        const deleteConstraintList: Array<{ tableName: string; name: string }> =
+            await Promise.all(
+                tableNames.map((tableName) =>
+                    limit(async () => {
+                        const constraintList: any[] =
+                            await this.sequelize.query(
+                                `
                         select
                             oid,
                             conname,
@@ -36,101 +39,48 @@ export class SequelizeService implements OnModuleInit {
                         join
                             pg_attribute a ON a.attnum = ANY(c.conkey) AND a.attrelid = c.conrelid
                         where
-                            contype = 'f' and conrelid::regclass = '"${tableName}"'::regclass
+                            contype = '${contype}' and conrelid::regclass = '"${tableName}"'::regclass
                         order by oid desc, column_name asc;
                         `,
-                        { type: "select" },
-                    );
-                    const oldFkConnameList: string[] = [];
-                    for (let i = 0; i < fkList.length; i++) {
-                        if (
-                            i > 0 &&
-                            fkList[i].column_name === fkList[i - 1].column_name
-                        ) {
-                            oldFkConnameList.push(fkList[i].conname);
+                                { type: "select" },
+                            );
+                        const oldConstraintList: Array<{
+                            tableName: string;
+                            name: string;
+                        }> = [];
+                        for (let i = 0; i < constraintList.length; i++) {
+                            if (
+                                i > 0 &&
+                                constraintList[i].column_name ===
+                                    constraintList[i - 1].column_name
+                            ) {
+                                oldConstraintList.push({
+                                    tableName,
+                                    name: constraintList[i].conname,
+                                });
+                            }
                         }
-                    }
-                    return oldFkConnameList;
-                }),
-            ),
-        ).then((list) =>
-            list.reduce((previous, item) => previous.concat(item), []),
-        );
-        if (deleteFkConnameList.length > 0) {
-            await this.sequelize.query(
-                `delete from pg_constraint where conname in (${deleteFkConnameList
-                    .map((item) => `'${item}'`)
-                    .join(",")})`,
-                { type: "delete" },
+                        return oldConstraintList;
+                    }),
+                ),
+            ).then((list) =>
+                list.reduce((previous, item) => previous.concat(item), []),
             );
+        if (deleteConstraintList.length > 0) {
+            for (const item of deleteConstraintList) {
+                Logger.verbose(
+                    `Removing duplicated contype "${contype}": table "${item.tableName}" - constraint "${item.name}"`,
+                    SequelizeService.name,
+                );
+                await query.removeConstraint(item.tableName, item.name);
+            }
             Logger.warn(
-                `Removed duplicated foreign keys: ${deleteFkConnameList.length} constraint(s)`,
-                SequelizeService.name,
-            );
-        } else {
-            Logger.verbose(`No duplicated foreign keys`, SequelizeService.name);
-        }
-    }
-
-    private async removeDuplicatedUniqueContraints() {
-        const tableNames = Object.values(this.sequelize.models).map((model) => {
-            return model.tableName;
-        });
-        Logger.verbose(
-            "Removing duplicated unique constraints",
-            SequelizeService.name,
-        );
-        const limit = pLimit(16);
-        const deleteUConnameList: string[] = await Promise.all(
-            tableNames.map((tableName) =>
-                limit(async () => {
-                    const uList: any[] = await this.sequelize.query(
-                        `
-                        select
-                            oid,
-                            conname,
-                            conrelid::regclass AS table_name,
-                            a.attname AS column_name,
-                            contype
-                        from
-                            pg_constraint c
-                        join
-                            pg_attribute a ON a.attnum = ANY(c.conkey) AND a.attrelid = c.conrelid
-                        where
-                            contype = 'u' and conrelid::regclass = '"${tableName}"'::regclass
-                        order by oid desc, column_name asc;
-                        `,
-                        { type: "select" },
-                    );
-                    const oldUConnameList: string[] = [];
-                    for (let i = 0; i < uList.length; i++) {
-                        if (
-                            i > 0 &&
-                            uList[i].column_name === uList[i - 1].column_name
-                        ) {
-                            oldUConnameList.push(uList[i].conname);
-                        }
-                    }
-                    return oldUConnameList;
-                }),
-            ),
-        ).then((list) =>
-            list.reduce((previous, item) => previous.concat(item), []),
-        );
-        if (deleteUConnameList.length > 0) {
-            await this.sequelize.query(
-                `delete from pg_constraint where conname in (${deleteUConnameList
-                    .map((item) => `'${item}'`)
-                    .join(",")})`,
-                { type: "delete" },
-            );
-            Logger.verbose(
-                `Removed duplicated unique constraints: ${deleteUConnameList.length} constraint(s)`,
+                `Removed duplicated contype "${contype}": ${deleteConstraintList.length} constraint(s)`,
                 SequelizeService.name,
             );
         } else {
             Logger.verbose(
-                `No duplicated unique constraints`,
+                `No duplicated contype "${contype}"`,
                 SequelizeService.name,
             );
         }
