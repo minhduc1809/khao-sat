@@ -13,7 +13,7 @@ import {
 } from "@module/repository/common/base-repository.interface";
 import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 import { User } from "@module/user/entities/user.entity";
-import { Type } from "@nestjs/common";
+import { Logger, Type } from "@nestjs/common";
 import { plainToClass } from "class-transformer";
 import { validateSync } from "class-validator";
 import exceljs from "exceljs";
@@ -280,6 +280,7 @@ export class BaseImportService<
             } else {
                 await this.property.transaction.abortTransaction(transaction);
             }
+            Logger.debug("Import finished", RowClass.name);
             return {
                 error,
                 validate,
