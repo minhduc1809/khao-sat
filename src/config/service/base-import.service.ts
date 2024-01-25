@@ -40,7 +40,6 @@ export class BaseImportService<
         private readonly repository: R,
         private readonly property: {
             transaction: BaseTransaction;
-            async?: boolean;
         },
     ) {}
 
@@ -209,10 +208,13 @@ export class BaseImportService<
         }
         let error = false;
         let validate: ImportResultDto["validate"];
-        const transaction = await this.property.transaction.startTransaction();
+        let transaction: unknown;
+        if (options?.dryRun === true) {
+            transaction = await this.property.transaction.startTransaction();
+        }
         try {
             const { query, params } = options || {};
-            const limit = pLimit(this.property?.async !== true ? 1 : 256);
+            const limit = pLimit(1);
             const rowDataList = dto.rows.map((row, index) => ({ row, index }));
             const { rows, context } = await this.preprocessImport(
                 rowDataList,
@@ -266,9 +268,7 @@ export class BaseImportService<
                     }),
                 ),
             );
-            if (options?.dryRun !== true) {
-                await this.property.transaction.commitTransaction(transaction);
-            } else {
+            if (options?.dryRun === true) {
                 await this.property.transaction.abortTransaction(transaction);
             }
             Logger.debug("Import finished", RowClass.name);
@@ -277,7 +277,9 @@ export class BaseImportService<
                 validate,
             };
         } catch (err) {
-            await this.property.transaction.abortTransaction(transaction);
+            if (options?.dryRun === true) {
+                await this.property.transaction.abortTransaction(transaction);
+            }
             throw err;
         }
     }
