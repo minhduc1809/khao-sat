@@ -40,7 +40,7 @@ export class SequelizeService implements OnModuleInit {
                             pg_attribute a ON a.attnum = ANY(c.conkey) AND a.attrelid = c.conrelid
                         where
                             contype = '${contype}' and conrelid::regclass = '"${tableName}"'::regclass
-                        order by oid desc, column_name asc;
+                        order by column_name asc, oid desc;
                         `,
                                 { type: "select" },
                             );
