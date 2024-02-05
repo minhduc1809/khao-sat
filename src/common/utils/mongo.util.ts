@@ -7,11 +7,10 @@ import {
     BaseCommandOption,
     QueryCondition,
 } from "@module/repository/common/base-repository.interface";
-import { Session } from "@sentry/types";
 import {
+    ClientSession,
     FilterQuery,
     HydratedDocument,
-    PopulateOption,
     PopulateOptions,
     QueryOptions,
 } from "mongoose";
@@ -217,16 +216,16 @@ class MongoUtilLoader {
         return res.$and.length > 0 ? res : {};
     }
 
-    async getExportQuery<E extends BaseEntity>(
+    getExportQuery<E extends BaseEntity>(
         condition: any,
         query: CommonQueryDto,
-        exportQuery: ExportQueryDto & BaseCommandOption<Session>,
+        exportQuery: ExportQueryDto & BaseCommandOption<ClientSession>,
     ) {
-        let finalQuery: FilterQuery<E> = {};
+        let filter: FilterQuery<E> = {};
         if (exportQuery.ids) {
-            finalQuery = { where: { _id: { $in: exportQuery.ids } } };
+            filter = { _id: { $in: exportQuery.ids } };
         } else {
-            finalQuery = { where: this.getCondition(condition, query.filters) };
+            filter = this.getCondition(condition, query.filters);
         }
         const tree: {
             [field: string]: ExportTreeNode;
@@ -262,7 +261,7 @@ class MongoUtilLoader {
                 if (childNode) {
                     if (childNode.children) {
                         const populateChild: PopulateOptions = {
-                            populate: childNode.field,
+                            path: childNode.field,
                             ...dfs(childNode),
                         };
                         populate.push(populateChild);
@@ -271,17 +270,20 @@ class MongoUtilLoader {
                     }
                 }
             });
-            const res: PopulateOptions = {
-                pop
-            };
+            const res = {} as PopulateOptions;
             if (select.length > 0) {
                 res.select = select;
             }
-            if (include.length > 0) {
-                res.include = include;
+            if (populate.length > 0) {
+                res.populate = populate;
             }
             return res;
         };
+        const populate = this.getPopulate(query?.population || []);
+        const populateNodes = dfs(treeRoot);
+        populate.push(...((populateNodes.populate as PopulateOptions[]) || []));
+        const select = populateNodes.select as string[];
+        return { filter, select, populate };
     }
 }
 
