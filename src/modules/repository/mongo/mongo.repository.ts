@@ -323,15 +323,28 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     async getExport(
-        condition: any,
+        conditions: any,
         query: CommonQueryDto<E>,
         exportQuery: ExportQueryDto & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
-        // TODO: Implement mongo get export
-        return null;
+        const finalQuery = MongoUtil.getExportQuery(
+            conditions,
+            query,
+            exportQuery,
+        );
+        // console.log(JSON.stringify(finalQuery, null, 2));
+        const { filter, populate, select } = finalQuery;
+        const { transaction } = exportQuery;
+        const res = await this.model
+            .find(filter)
+            .select(select)
+            .populate(populate)
+            .session(transaction)
+            .lean<E[]>({ defaults: true, getter: true, virtual: true });
+        return res;
     }
 
     getRepositoryErrors(err: Error): string[] {
-        throw new Error("Method not implemented.");
+        return [err.message];
     }
 }

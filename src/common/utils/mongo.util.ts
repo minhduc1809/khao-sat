@@ -3,8 +3,23 @@ import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PopulationDto } from "@common/dto/population.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-import { QueryCondition } from "@module/repository/common/base-repository.interface";
-import { HydratedDocument, PopulateOptions, QueryOptions } from "mongoose";
+import {
+    BaseCommandOption,
+    QueryCondition,
+} from "@module/repository/common/base-repository.interface";
+import {
+    ClientSession,
+    FilterQuery,
+    HydratedDocument,
+    PopulateOptions,
+    QueryOptions,
+} from "mongoose";
+
+type ExportTreeNode = {
+    field: string;
+    fields: string[];
+    children?: string[];
+};
 
 class MongoUtilLoader {
     convertExportQuery<E extends BaseEntity>(
@@ -42,11 +57,11 @@ class MongoUtilLoader {
     getCondition<E extends BaseEntity>(
         condition: QueryCondition<E>,
         filters?: CommonQueryDto<E>["filters"],
-    ) {
+    ): FilterQuery<E> {
         if (!filters || filters.length === 0) {
             return condition;
         }
-        const res: { $and: any[] } = { $and: [condition].filter(Boolean) };
+        const res: FilterQuery<E> = { $and: [condition].filter(Boolean) };
         filters.forEach((item) => {
             const field =
                 typeof item.field === "string"
@@ -199,6 +214,76 @@ class MongoUtilLoader {
             }
         });
         return res.$and.length > 0 ? res : {};
+    }
+
+    getExportQuery<E extends BaseEntity>(
+        condition: any,
+        query: CommonQueryDto,
+        exportQuery: ExportQueryDto & BaseCommandOption<ClientSession>,
+    ) {
+        let filter: FilterQuery<E> = {};
+        if (exportQuery.ids) {
+            filter = { _id: { $in: exportQuery.ids } };
+        } else {
+            filter = this.getCondition(condition, query.filters);
+        }
+        const tree: {
+            [field: string]: ExportTreeNode;
+        } = {};
+        exportQuery.definitions.forEach((def) => {
+            def.fields.forEach((field, index) => {
+                const fields = def.fields.slice(0, index + 1);
+                const key = fields.join("/");
+                if (!(key in tree)) {
+                    tree[key] = { field, fields };
+                }
+
+                if (fields.length > 1) {
+                    const parentKey = fields.slice(0, -1).join("/");
+                    tree[parentKey].children = tree[parentKey].children || [];
+                    tree[parentKey].children.push(key);
+                }
+            });
+        });
+        const treeRoot: ExportTreeNode = {
+            field: null,
+            fields: [],
+            children: Object.entries(tree)
+                .filter((item) => item[1].fields.length === 1)
+                .map((item) => item[0]),
+        };
+
+        const dfs = (node: ExportTreeNode): PopulateOptions => {
+            const select: string[] = [];
+            const populate: PopulateOptions[] = [];
+            node.children.forEach((child) => {
+                const childNode = tree[child];
+                if (childNode) {
+                    if (childNode.children) {
+                        const populateChild: PopulateOptions = {
+                            path: childNode.field,
+                            ...dfs(childNode),
+                        };
+                        populate.push(populateChild);
+                    } else {
+                        select.push(childNode.field);
+                    }
+                }
+            });
+            const res = {} as PopulateOptions;
+            if (select.length > 0) {
+                res.select = select;
+            }
+            if (populate.length > 0) {
+                res.populate = populate;
+            }
+            return res;
+        };
+        const populate = this.getPopulate(query?.population || []);
+        const populateNodes = dfs(treeRoot);
+        populate.push(...((populateNodes.populate as PopulateOptions[]) || []));
+        const select = populateNodes.select as string[];
+        return { filter, select, populate };
     }
 }
 

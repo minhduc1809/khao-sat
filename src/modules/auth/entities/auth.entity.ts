@@ -47,7 +47,7 @@ export class Auth implements BaseEntity {
     @EntityDefinition.field({ label: "User ID" })
     user: string;
 
-    @EntityDefinition.field({ label: "User Info" })
+    @EntityDefinition.field({ label: "User Info", propertyTarget: User })
     userInfo?: User;
 
     @Prop()

@@ -271,6 +271,13 @@ export class BaseImportService<
                                 const dataErrors =
                                     this.repository.getRepositoryErrors(err);
                                 rowErrors.push(...dataErrors);
+                                if (options?.dryRun === true) {
+                                    await this.property.transaction.abortTransaction(
+                                        transaction,
+                                    );
+                                    transaction =
+                                        await this.property.transaction.startTransaction();
+                                }
                             }
                         }
                         error = error || rowErrors.length > 0;
