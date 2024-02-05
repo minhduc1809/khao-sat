@@ -264,7 +264,7 @@ export class BaseImportService<
                                         keys,
                                     },
                                 );
-                                if (!options.dryRun) {
+                                if (!options?.dryRun) {
                                     await this.property.transaction.commitTransaction(
                                         transaction,
                                     );
