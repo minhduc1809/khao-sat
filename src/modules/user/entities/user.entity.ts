@@ -7,10 +7,14 @@ import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsEmail, IsEnum, IsOptional, IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
 import { Gender, SystemRole } from "../common/constant";
+import { Auth } from "@module/auth/entities/auth.entity";
 
 @Schema({
     collection: Entity.USER,
     timestamps: true,
+    toJSON: {
+        virtuals: true,
+    },
 })
 export class User implements BaseEntity {
     @StrObjectId()
@@ -91,7 +95,19 @@ export class User implements BaseEntity {
     })
     @EntityDefinition.field({ label: "System role" })
     systemRole: SystemRole;
+
+    @EntityDefinition.field({
+        label: "Auth",
+        disableImport: true,
+        propertyTarget: Auth,
+    })
+    authList?: Auth[];
 }
 
 export type UserDocument = HydratedDocument<User>;
 export const UserSchema = SchemaFactory.createForClass(User);
+UserSchema.virtual("authList", {
+    ref: Entity.AUTH,
+    localField: "_id",
+    foreignField: "user",
+});

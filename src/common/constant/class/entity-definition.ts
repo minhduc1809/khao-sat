@@ -31,7 +31,7 @@ class EntityDefinitionLoader {
             const definition: EntityDefinitionDto = {
                 field: propertyKey,
                 propertyTarget,
-                type: propertyTarget.name,
+                type: propertyTarget?.name,
                 ...props,
             };
             if (definition.type === "Boolean") {
@@ -62,6 +62,9 @@ class EntityDefinitionLoader {
             labels: [],
         },
     ): ExportDefinitionDto[] {
+        if (!entity) {
+            return [];
+        }
         const definitions: EntityDefinitionDto[] =
             Reflect.getMetadata(ENTITY_DEFINITION_KEY, entity) || [];
         const res = definitions.map((definition) => {
