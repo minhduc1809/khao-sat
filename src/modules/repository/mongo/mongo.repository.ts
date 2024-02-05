@@ -332,6 +332,6 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     getRepositoryErrors(err: Error): string[] {
-        throw new Error("Method not implemented.");
+        return [err.message];
     }
 }
