@@ -43,6 +43,10 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             sync: {
                 alter: true,
             },
+            dialectOptions: {
+                useUTC: false,
+            },
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         };
     }
 }
