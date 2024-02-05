@@ -243,6 +243,9 @@ export class BaseImportService<
                                             transaction,
                                         },
                                     );
+                            } else {
+                                transaction =
+                                    await this.property.transaction.startTransaction();
                             }
                             try {
                                 const keys =
@@ -261,16 +264,25 @@ export class BaseImportService<
                                         keys,
                                     },
                                 );
+                                if (!options.dryRun) {
+                                    await this.property.transaction.commitTransaction(
+                                        transaction,
+                                    );
+                                }
                             } catch (err) {
-                                console.error(err);
-                                const dataErrors =
-                                    this.repository.getRepositoryErrors(err);
-                                rowErrors.push(...dataErrors);
                                 if (options?.dryRun === true) {
                                     await this.property.transaction.abortTransaction(
                                         savepoint,
                                     );
+                                } else {
+                                    await this.property.transaction.abortTransaction(
+                                        transaction,
+                                    );
                                 }
+                                console.error(err);
+                                const dataErrors =
+                                    this.repository.getRepositoryErrors(err);
+                                rowErrors.push(...dataErrors);
                             }
                         }
                         error = error || rowErrors.length > 0;
