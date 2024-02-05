@@ -235,7 +235,7 @@ export class BaseImportService<
                             ]);
                         const rowErrors = [...defaultErrors, ...errors];
                         if (rowErrors.length === 0) {
-                            if (!options.dryRun) {
+                            if (!options?.dryRun) {
                                 transaction =
                                     await this.property.transaction.startTransaction();
                             }
@@ -256,13 +256,13 @@ export class BaseImportService<
                                         keys,
                                     },
                                 );
-                                if (!options.dryRun) {
+                                if (!options?.dryRun) {
                                     await this.property.transaction.commitTransaction(
                                         transaction,
                                     );
                                 }
                             } catch (err) {
-                                if (!options.dryRun) {
+                                if (!options?.dryRun) {
                                     await this.property.transaction.abortTransaction(
                                         transaction,
                                     );
