@@ -88,8 +88,8 @@ class SqlUtilLoader {
                 typeof item.field === "string"
                     ? item.field
                     : Array.isArray(item.field)
-                    ? `$${item.field.join(".")}$`
-                    : item.field.toString();
+                      ? `$${item.field.join(".")}$`
+                      : item.field.toString();
             res[field] = res[field] || {};
             if (item.values) {
                 const regex = item.values?.[0]?.toString()
@@ -171,9 +171,9 @@ class SqlUtilLoader {
         // Các điều kiện trong condition sẽ quan trọng hơn, mặc định operator là Equal
         Object.entries(condition || {}).map(([key, value]) => {
             if (typeof value === "object" && Op.eq in (value || {})) {
-                res[key] = value[Op.eq];
+                res[key] = value[Op.eq] ?? null;
             } else {
-                res[key] = value;
+                res[key] = value ?? null;
             }
         });
         return res;
