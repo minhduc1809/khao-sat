@@ -1,4 +1,4 @@
-import { createUserPassword } from "@common/constant";
+import { OperatorType, createUserPassword } from "@common/constant";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
@@ -35,6 +35,62 @@ export class UserService
             notFoundCode: "error-user-not-found",
             transaction: userTransaction,
         });
+    }
+
+    async testUser() {
+        const user = await this.userRepository.getOne(
+            {
+                $and: [
+                    {
+                        username: {
+                            $eq: "admin",
+                            $not: { $like: /Admsin/ },
+                        },
+                        $and: [
+                            {
+                                username: { $like: /admin/ },
+                                __v: { $in: [0, 1, 2] },
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
+                filters: [
+                    {
+                        operator: OperatorType.OR,
+                        filters: [
+                            {
+                                field: "username",
+                                operator: OperatorType.LIKE,
+                                values: ["ADsMIN"],
+                            },
+                            {
+                                field: "username",
+                                operator: OperatorType.LIKE,
+                                values: ["admIn"],
+                            },
+                        ],
+                    },
+                    {
+                        operator: OperatorType.OR,
+                        filters: [
+                            {
+                                field: "username",
+                                operator: OperatorType.LIKE,
+                                values: ["ADsMIN"],
+                            },
+                            {
+                                field: "username",
+                                operator: OperatorType.LIKE,
+                                values: ["admIn"],
+                            },
+                        ],
+                    },
+                ],
+            },
+        );
+        return user;
     }
 
     async onApplicationBootstrap() {
