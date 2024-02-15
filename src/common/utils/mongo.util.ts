@@ -95,6 +95,7 @@ class MongoUtilLoader {
                     criteria = {
                         $not: this.getCriteria(valueCriteria),
                     };
+                    break;
                 }
             }
             return Object.assign(finalValue, criteria);
