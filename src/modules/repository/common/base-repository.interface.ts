@@ -25,11 +25,13 @@ import { BaseEntity } from "@common/interface/base-entity.interface";
 export type CreateDocument<E extends BaseEntity> = Partial<E>;
 
 export type UpdateOperator<E extends BaseEntity> = {
-    $inc?: { [P in keyof E]: number };
+    $inc?: { [P in keyof E]: number } | { [key: string]: number };
 };
 
-export type UpdateDocument<E extends BaseEntity> = Partial<CreateDocument<E>> &
-    UpdateOperator<E>;
+export type UpdateDocument<E extends BaseEntity> =
+    | Partial<CreateDocument<E>>
+    | UpdateOperator<E>
+    | object;
 
 export type ConditionCriteria<T> = {
     $in?: T[];

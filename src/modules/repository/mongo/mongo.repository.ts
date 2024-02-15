@@ -26,9 +26,10 @@ import {
     BaseRepository,
     BaseRepositoryOption,
     CreateDocument,
+    UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
 import { ClientSession } from "mongodb";
-import { FilterQuery, Model, UpdateQuery } from "mongoose";
+import { FilterQuery, Model } from "mongoose";
 
 export abstract class MongoRepository<E extends BaseEntity>
     implements BaseRepository<E, ClientSession>
@@ -186,26 +187,31 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     updateById(
         id: string,
-        update: UpdateQuery<E>,
+        update: UpdateDocument<E>,
         query?: UpdateByIdQuery & BaseCommandOption<ClientSession>,
     ): Promise<E> {
         const { transaction, ...options } = query || {};
+        options.new = options.new ?? true;
         return this.model
-            .findByIdAndUpdate(id, update, { ...options, session: transaction })
+            .findByIdAndUpdate(id, MongoUtil.getUpdate(update), {
+                ...options,
+                session: transaction,
+            })
             .lean<E>({ defaults: true, getter: true, virtual: true })
             .exec();
     }
 
     updateOne(
         conditions: FilterQuery<E>,
-        update: UpdateQuery<E>,
+        update: UpdateDocument<E>,
         query?: UpdateOneQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<E> {
         const { transaction, ...options } = query || {};
+        options.new = options.new ?? true;
         return this.model
             .findOneAndUpdate(
                 MongoUtil.getCondition(conditions, query?.filters),
-                update,
+                MongoUtil.getUpdate(update),
                 {
                     ...options,
                     session: transaction,
@@ -217,13 +223,14 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     async updateMany(
         conditions: FilterQuery<E>,
-        update: UpdateQuery<E>,
+        update: UpdateDocument<E>,
         query?: UpdateManyQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<{ n?: number; affected: number }> {
         const { transaction, ...options } = query || {};
+        options.new = options.new ?? true;
         const res = await this.model.updateMany(
             MongoUtil.getCondition(conditions, query?.filters),
-            update,
+            MongoUtil.getUpdate(update),
             {
                 ...options,
                 session: transaction,

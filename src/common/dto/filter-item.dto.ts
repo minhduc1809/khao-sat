@@ -1,7 +1,7 @@
 import { IsArray, IsEnum, IsOptional, IsString } from "class-validator";
 import { OperatorType } from "../constant/constant";
 
-export class FilterItemDto<E = any> {
+export class FilterItemDto<E> {
     @IsString()
     @IsOptional()
     field?: keyof E | Array<string>;

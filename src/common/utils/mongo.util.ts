@@ -9,6 +9,8 @@ import {
     ConditionCriteria,
     QueryCondition,
     QueryOperator,
+    UpdateDocument,
+    UpdateOperator,
 } from "@module/repository/common/base-repository.interface";
 import {
     ClientSession,
@@ -16,6 +18,7 @@ import {
     HydratedDocument,
     PopulateOptions,
     QueryOptions,
+    UpdateQuery,
 } from "mongoose";
 import { ObjectUtil } from "./object.util";
 
@@ -46,9 +49,7 @@ class MongoUtilLoader {
         };
     }
 
-    getPopulate<E extends BaseEntity = BaseEntity>(
-        population: PopulationDto<E>[],
-    ): PopulateOptions[] {
+    getPopulate<E>(population: PopulationDto<E>[]): PopulateOptions[] {
         if (population) {
             return population.map((option) => ({
                 path: option.path as string,
@@ -339,6 +340,28 @@ class MongoUtilLoader {
             res = { $and: filterList };
         }
         // console.log(JSON.stringify(res, null, 2));
+        return res;
+    }
+
+    getUpdate<E extends BaseEntity>(update: UpdateDocument<E>): UpdateQuery<E> {
+        const res = Object.keys(update).reduce<UpdateQuery<E>>(
+            (finalUpdate, key) => {
+                const updateValue = update[key];
+                let updateOperator: unknown;
+                switch (key as keyof UpdateOperator<E>) {
+                    case "$inc": {
+                        updateOperator = { $inc: updateValue };
+                        break;
+                    }
+                    default: {
+                        updateOperator = { [key]: updateValue };
+                        break;
+                    }
+                }
+                return Object.assign(finalUpdate, updateOperator);
+            },
+            {},
+        );
         return res;
     }
 

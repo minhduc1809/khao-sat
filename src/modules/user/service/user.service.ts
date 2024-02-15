@@ -1,4 +1,4 @@
-import { OperatorType, createUserPassword } from "@common/constant";
+import { createUserPassword } from "@common/constant";
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { Configuration } from "@config/configuration";
 import { BaseService } from "@config/service/base.service";
@@ -35,56 +35,13 @@ export class UserService
     }
 
     async testUser() {
-        const user = await this.userRepository.getOne(
+        const user = await this.userRepository.updateOne(
             {
-                $and: [
-                    {
-                        username: {
-                            $eq: "admin",
-                            $not: { $like: /Admsin/ },
-                        },
-                        $and: [
-                            {
-                                username: { $like: /admin/ },
-                                __v: { $in: [0, 1, 2] },
-                            },
-                        ],
-                    },
-                ],
+                username: "admin",
             },
             {
-                filters: [
-                    {
-                        operator: OperatorType.OR,
-                        filters: [
-                            {
-                                field: "username",
-                                operator: OperatorType.LIKE,
-                                values: ["ADsMIN"],
-                            },
-                            {
-                                field: "username",
-                                operator: OperatorType.LIKE,
-                                values: ["admIn"],
-                            },
-                        ],
-                    },
-                    {
-                        operator: OperatorType.OR,
-                        filters: [
-                            {
-                                field: "username",
-                                operator: OperatorType.LIKE,
-                                values: ["ADsMIN"],
-                            },
-                            {
-                                field: "username",
-                                operator: OperatorType.LIKE,
-                                values: ["admIn"],
-                            },
-                        ],
-                    },
-                ],
+                $inc: { __v: -1 },
+                fullname: 1,
             },
         );
         return user;
