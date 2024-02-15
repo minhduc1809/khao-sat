@@ -25,11 +25,13 @@ export type CreateDocument<E extends BaseEntity> = Partial<Pick<E, "_id">> &
     Omit<E, "_id">;
 
 export type UpdateOperator<E extends BaseEntity> = {
-    $inc?: { [P in keyof E]: number };
+    $inc?: { [P in keyof E]: number } | { [key: string]: number };
 };
 
-export type UpdateDocument<E extends BaseEntity> = Partial<CreateDocument<E>> &
-    UpdateOperator<E>;
+export type UpdateDocument<E extends BaseEntity> =
+    | Partial<CreateDocument<E>>
+    | UpdateOperator<E>
+    | object;
 
 export type ConditionCriteria<T> = {
     $in?: T[];

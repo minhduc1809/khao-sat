@@ -7,7 +7,7 @@ import {
     ValidateNested,
 } from "class-validator";
 
-export class PopulationDto<E = any> {
+export class PopulationDto<E> {
     @IsString()
     @ApiProperty({ type: String })
     path: keyof E;
@@ -21,5 +21,5 @@ export class PopulationDto<E = any> {
     @Type(() => PopulationDto)
     @IsOptional()
     @ApiProperty({ type: [PopulationDto] })
-    population?: PopulationDto<any>[];
+    population?: PopulationDto<E[keyof E]>[];
 }
