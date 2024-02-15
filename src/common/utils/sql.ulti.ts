@@ -1,12 +1,16 @@
-import { OperatorSqlOptions, OperatorType } from "@common/constant";
+import { OperatorType } from "@common/constant";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ExportDefinitionQueryDto } from "@common/dto/entity-definition/export-definition-query.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
+import { FilterItemDto } from "@common/dto/filter-item.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import {
     BaseCommandOption,
+    ConditionCriteria,
     QueryCondition,
+    QueryOperator,
 } from "@module/repository/common/base-repository.interface";
+import { FilterQuery } from "mongoose";
 import {
     FindOptions,
     IncludeOptions,
@@ -16,6 +20,7 @@ import {
     Transaction,
     WhereOptions,
 } from "sequelize";
+import { ObjectUtil } from "./object.util";
 import { StringUtil } from "./string.util";
 
 type ExportTreeNode = {
@@ -51,7 +56,7 @@ class SqlUtilLoader {
         return res;
     }
 
-    getIncludeable<E extends BaseEntity = BaseEntity>(
+    getIncludeable<E>(
         population: CommonQueryDto<E>["population"],
     ): Includeable[] {
         if (population) {
@@ -60,7 +65,6 @@ class SqlUtilLoader {
                     association: p.path as string,
                     attributes: this.getAttributes(p.fields),
                     include: this.getIncludeable(p.population),
-                    // required: true,
                 };
                 if (!include.include) {
                     delete include.include;
@@ -70,112 +74,334 @@ class SqlUtilLoader {
         }
     }
 
+    private getCriteria(value: unknown) {
+        return Object.keys(value).reduce((finalValue, keyCriteria) => {
+            const valueCriteria = value[keyCriteria];
+            let criteria: unknown;
+            switch (keyCriteria as keyof ConditionCriteria<unknown>) {
+                case "$in": {
+                    criteria = {
+                        [Op.in]: valueCriteria,
+                    };
+                    break;
+                }
+                case "$nin": {
+                    criteria = {
+                        [Op.notIn]: valueCriteria,
+                    };
+                    break;
+                }
+                case "$eq": {
+                    criteria = {
+                        [Op.eq]: valueCriteria,
+                    };
+                    break;
+                }
+                case "$ne": {
+                    criteria = {
+                        [Op.ne]: valueCriteria,
+                    };
+                    break;
+                }
+                case "$gt": {
+                    criteria = {
+                        [Op.gt]: valueCriteria,
+                    };
+                    break;
+                }
+                case "$gte": {
+                    criteria = {
+                        [Op.gte]: valueCriteria,
+                    };
+                    break;
+                }
+                case "$lt": {
+                    criteria = {
+                        [Op.lt]: valueCriteria,
+                    };
+                    break;
+                }
+                case "$lte": {
+                    criteria = {
+                        [Op.lte]: valueCriteria,
+                    };
+                    break;
+                }
+                default: {
+                    criteria = {
+                        [keyCriteria]: valueCriteria,
+                    };
+                    break;
+                }
+                case "$exist": {
+                    if (valueCriteria) {
+                        criteria = {
+                            [Op.not]: null,
+                        };
+                    } else {
+                        criteria = {
+                            [Op.is]: null,
+                        };
+                    }
+                    break;
+                }
+                case "$like": {
+                    criteria = {
+                        [Op.like]: valueCriteria,
+                    };
+                    break;
+                }
+                case "$not": {
+                    criteria = {
+                        [Op.not]: this.getCriteria(valueCriteria),
+                    };
+                    break;
+                }
+            }
+            return Object.assign(finalValue, criteria);
+        }, {});
+    }
+
+    private transformCondition<E extends BaseEntity>(
+        condition: QueryCondition<E>,
+    ): FilterQuery<E> {
+        const res = Object.keys(condition).reduce<FilterQuery<E>>(
+            (finalCondition, key) => {
+                const value = condition[key];
+                switch (key as keyof QueryOperator<E>) {
+                    case "$and": {
+                        Object.assign(finalCondition, {
+                            [Op.and]: Array.from(
+                                value as QueryCondition<E>[],
+                            ).map((item) => this.transformCondition(item)),
+                        });
+                        break;
+                    }
+                    case "$or": {
+                        Object.assign(finalCondition, {
+                            [Op.or]: Array.from(
+                                value as QueryCondition<E>[],
+                            ).map((item) => this.transformCondition(item)),
+                        });
+                        break;
+                    }
+                    default: {
+                        const valueType = typeof value;
+                        if (
+                            valueType === "boolean" ||
+                            valueType === "number" ||
+                            valueType === "bigint" ||
+                            valueType === "string" ||
+                            value instanceof Date
+                        ) {
+                            Object.assign(finalCondition, { [key]: value });
+                        } else {
+                            Object.assign(finalCondition, {
+                                [key]: this.getCriteria(value),
+                            });
+                        }
+                    }
+                }
+                return finalCondition;
+            },
+            {},
+        );
+        return res;
+    }
+
+    private transformFilter<E extends BaseEntity>(
+        filters: FilterItemDto<E>[],
+    ): WhereOptions<E>[] {
+        const res = filters
+            .map((item) => {
+                const field =
+                    typeof item.field === "string"
+                        ? item.field
+                        : Array.isArray(item.field)
+                          ? `${item.field?.join(".")}`
+                          : item.field?.toString();
+                let component: any;
+                const firstValue = item.values?.[0] ?? null;
+                const values = item.values || [];
+                const regex = firstValue?.toString()
+                    ? StringUtil.regexMatch(firstValue?.toString())
+                    : item.values?.[0]?.toString();
+
+                switch (item.operator) {
+                    case OperatorType.CONTAIN: {
+                        component = {
+                            [field]: {
+                                [Op.iRegexp]: regex,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NOT_CONTAIN: {
+                        component = {
+                            [field]: {
+                                [Op.notIRegexp]: regex,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.START_WITH: {
+                        component = {
+                            [field]: {
+                                [Op.iRegexp]: (regex && `^${regex}`) ?? null,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.END_WITH: {
+                        component = {
+                            [field]: {
+                                [Op.iRegexp]: (regex && `${regex}$`) ?? null,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.EQUAL: {
+                        component = { [field]: { [Op.eq]: firstValue } };
+                        break;
+                    }
+                    case OperatorType.NOT_EQUAL: {
+                        component = { [field]: { [Op.ne]: firstValue } };
+                        break;
+                    }
+                    case OperatorType.LESS_EQUAL: {
+                        component = { [field]: { [Op.lte]: firstValue } };
+                        break;
+                    }
+                    case OperatorType.LESS_THAN: {
+                        component = { [field]: { [Op.lt]: firstValue } };
+                        break;
+                    }
+                    case OperatorType.GREAT_EQUAL: {
+                        component = { [field]: { [Op.gte]: firstValue } };
+                        break;
+                    }
+                    case OperatorType.GREAT_THAN: {
+                        component = { [field]: { [Op.gt]: firstValue } };
+                        break;
+                    }
+                    case OperatorType.BETWEEN: {
+                        component = {
+                            [field]: {
+                                [Op.between]: values,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NOT_BETWEEN: {
+                        component = {
+                            [field]: {
+                                [Op.notBetween]: values,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.INCLUDE: {
+                        component = {
+                            [field]: {
+                                [Op.in]: values,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NOT_INCLUDE: {
+                        component = {
+                            [field]: {
+                                [Op.notIn]: values,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NOT_NULL: {
+                        component = {
+                            [field]: {
+                                [Op.not]: null,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NULL: {
+                        component = {
+                            [field]: {
+                                [Op.is]: null,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.LIKE: {
+                        component = {
+                            [field]: {
+                                [Op.like]: firstValue,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NOT_LIKE: {
+                        component = {
+                            [field]: {
+                                [Op.notLike]: firstValue,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.AND: {
+                        const nestedFilters = this.transformFilter(
+                            item.filters,
+                        );
+                        if (nestedFilters.length > 0) {
+                            component = {
+                                [Op.and]: nestedFilters,
+                            };
+                        }
+                        break;
+                    }
+                    case OperatorType.OR: {
+                        const nestedFilters = this.transformFilter(
+                            item.filters,
+                        );
+                        if (nestedFilters.length > 0) {
+                            component = {
+                                [Op.or]: nestedFilters,
+                            };
+                        }
+                        break;
+                    }
+                    default: {
+                        component = {
+                            [field]: firstValue,
+                        };
+                        break;
+                    }
+                }
+                return component;
+            })
+            .filter(Boolean);
+        return res;
+    }
+
     // TODO: Update base;
     getCondition<E extends BaseEntity>(
         condition: QueryCondition<E>,
         filters: CommonQueryDto["filters"],
     ): WhereOptions<E> {
-        const res = {};
-        filters?.forEach((item) => {
-            switch (item.operator) {
-                case OperatorType.NOT_NULL:
-                case OperatorType.NULL: {
-                    item.values = undefined;
-                    break;
-                }
-            }
-            const field =
-                typeof item.field === "string"
-                    ? item.field
-                    : Array.isArray(item.field)
-                      ? `$${item.field.join(".")}$`
-                      : item.field.toString();
-            res[field] = res[field] || {};
-            if (item.values) {
-                const regex = item.values?.[0]?.toString()
-                    ? StringUtil.regexMatch(item.values?.[0]?.toString())
-                    : item.values?.[0]?.toString();
-                switch (item.operator) {
-                    // 4 phép so sánh string thì sẽ dùng REGEX
-                    case OperatorType.CONTAIN:
-                    case OperatorType.NOT_CONTAIN: {
-                        res[field][OperatorSqlOptions[item.operator]] = regex;
-                        break;
-                    }
-                    case OperatorType.START_WITH: {
-                        res[field][OperatorSqlOptions[item.operator]] =
-                            (regex && `^${regex}`) ?? null;
-                        break;
-                    }
-                    case OperatorType.END_WITH: {
-                        res[field][OperatorSqlOptions[item.operator]] =
-                            (regex && `${regex}$`) ?? null;
-                        break;
-                    }
-                    // LƯU Ý: Phép equal, not equal không áp dụng regex nên bắt buộc chuỗi kí tự phải chính xác theo case-sensitive
-                    case OperatorType.EQUAL:
-                    case OperatorType.LESS_EQUAL:
-                    case OperatorType.LESS_THAN:
-                    case OperatorType.GREAT_EQUAL:
-                    case OperatorType.GREAT_THAN: {
-                        res[field][OperatorSqlOptions[item.operator]] =
-                            item.values[0] ?? null;
-                        break;
-                    }
-                    case OperatorType.NOT_EQUAL: {
-                        res[field][Op.or] = [
-                            { [Op.ne]: item.values[0] ?? null },
-                            { [Op.eq]: null },
-                        ];
-                        break;
-                    }
-                    case OperatorType.BETWEEN:
-                    case OperatorType.NOT_BETWEEN:
-                    case OperatorType.INCLUDE:
-                    case OperatorType.NOT_INCLUDE: {
-                        res[field][OperatorSqlOptions[item.operator]] =
-                            item.values || [];
-                        break;
-                    }
-                    case OperatorType.LIKE: {
-                        res[field][Op.like] = item.values[0] || null;
-                        break;
-                    }
-                    case OperatorType.NOT_LIKE: {
-                        res[field][Op.notLike] = item.values[0] || null;
-                        break;
-                    }
-                    default: {
-                        res[field] = item.values[0] ?? null;
-                        break;
-                    }
-                }
-            } else {
-                switch (item.operator) {
-                    case OperatorType.NOT_NULL: {
-                        res[field][Op.not] = null;
-                        break;
-                    }
-                    case OperatorType.NULL: {
-                        res[field][Op.is] = null;
-                        break;
-                    }
-                    default: {
-                        res[field] = item.values[0] ?? null;
-                        break;
-                    }
-                }
-            }
-        });
-
-        // Các điều kiện trong condition sẽ quan trọng hơn, mặc định operator là Equal
-        Object.entries(condition || {}).map(([key, value]) => {
-            if (typeof value === "object" && Op.eq in (value || {})) {
-                res[key] = value[Op.eq] ?? null;
-            } else {
-                res[key] = value ?? null;
-            }
-        });
+        const transformCondition = this.transformCondition(condition || {});
+        const transformFilter = this.transformFilter(filters || []);
+        const filterList = [transformCondition, ...transformFilter].filter(
+            (item) => !ObjectUtil.isEmptyObject(item),
+        );
+        let res: FilterQuery<E>;
+        if (filterList.length === 0) {
+            res = {};
+        } else if (filterList.length === 1) {
+            res = filterList[0];
+        } else {
+            res = { [Op.and]: filterList };
+        }
+        // console.log(JSON.stringify(res, null, 2));
         return res;
     }
 
