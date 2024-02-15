@@ -3,7 +3,8 @@ import { OperatorType } from "../constant/constant";
 
 export class FilterItemDto<E = any> {
     @IsString()
-    field: keyof E | Array<string>;
+    @IsOptional()
+    field?: keyof E | Array<string>;
 
     @IsEnum(OperatorType)
     @IsOptional()
@@ -12,4 +13,8 @@ export class FilterItemDto<E = any> {
     @IsArray()
     @IsOptional()
     values?: Array<string | number | Date | boolean | symbol>;
+
+    @IsArray()
+    @IsOptional()
+    filters?: FilterItemDto<E>[];
 }

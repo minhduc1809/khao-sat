@@ -1,11 +1,14 @@
 import { OperatorType } from "@common/constant";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
+import { FilterItemDto } from "@common/dto/filter-item.dto";
 import { PopulationDto } from "@common/dto/population.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import {
     BaseCommandOption,
+    ConditionCriteria,
     QueryCondition,
+    QueryOperator,
 } from "@module/repository/common/base-repository.interface";
 import {
     ClientSession,
@@ -14,6 +17,7 @@ import {
     PopulateOptions,
     QueryOptions,
 } from "mongoose";
+import { ObjectUtil } from "./object.util";
 
 type ExportTreeNode = {
     field: string;
@@ -54,166 +58,288 @@ class MongoUtilLoader {
         }
     }
 
+    private getCriteria(value: unknown) {
+        return Object.keys(value).reduce((finalValue, keyCriteria) => {
+            const valueCriteria = value[keyCriteria];
+            let criteria: unknown;
+            switch (keyCriteria as keyof ConditionCriteria<unknown>) {
+                case "$in":
+                case "$nin":
+                case "$eq":
+                case "$ne":
+                case "$gt":
+                case "$gte":
+                case "$lt":
+                case "$lte":
+                default: {
+                    criteria = {
+                        [keyCriteria]: valueCriteria,
+                    };
+                    break;
+                }
+                case "$exist": {
+                    criteria = {
+                        $exists: valueCriteria,
+                    };
+                    break;
+                }
+                case "$like": {
+                    criteria = {
+                        $regex: valueCriteria,
+                        $options: "i",
+                    };
+                    break;
+                }
+                case "$not": {
+                    criteria = {
+                        $not: this.getCriteria(valueCriteria),
+                    };
+                }
+            }
+            return Object.assign(finalValue, criteria);
+        }, {});
+    }
+
+    private transformCondition<E extends BaseEntity>(
+        condition: QueryCondition<E>,
+    ): FilterQuery<E> {
+        const res = Object.keys(condition).reduce<FilterQuery<E>>(
+            (finalCondition, key) => {
+                const value = condition[key];
+                const operatorKey = key as keyof QueryOperator<E>;
+                if (operatorKey === "$and" || operatorKey === "$or") {
+                    Object.assign(finalCondition, {
+                        [key]: Array.from(value as QueryCondition<E>[]).map(
+                            (item) => this.transformCondition(item),
+                        ),
+                    });
+                } else {
+                    const valueType = typeof value;
+                    if (
+                        valueType === "boolean" ||
+                        valueType === "number" ||
+                        valueType === "bigint" ||
+                        valueType === "string" ||
+                        value instanceof Date
+                    ) {
+                        Object.assign(finalCondition, { [key]: value });
+                    } else {
+                        Object.assign(finalCondition, {
+                            [key]: this.getCriteria(value),
+                        });
+                    }
+                }
+                return finalCondition;
+            },
+            {},
+        );
+        return res;
+    }
+
+    private transformFilter<E extends BaseEntity>(
+        filters: FilterItemDto<E>[],
+    ): FilterQuery<E>[] {
+        const res = filters
+            .map((filter) => {
+                const field =
+                    typeof filter.field === "string"
+                        ? filter.field
+                        : Array.isArray(filter.field)
+                          ? `${filter.field?.join(".")}`
+                          : filter.field?.toString();
+                let component: any;
+                switch (filter.operator) {
+                    case OperatorType.CONTAIN: {
+                        component = {
+                            [field]: {
+                                $regex: filter.values?.[0],
+                                $options: "i",
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NOT_CONTAIN: {
+                        component = {
+                            [field]: {
+                                $not: {
+                                    $regex: filter.values?.[0],
+                                    $options: "i",
+                                },
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.START_WITH: {
+                        component = {
+                            [field]: {
+                                $regex: `^${filter.values?.[0]?.toString()}`,
+                                $options: "i",
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.END_WITH: {
+                        component = {
+                            [field]: {
+                                $regex: `${filter.values?.[0]?.toString()}$`,
+                                $options: "i",
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.EQUAL: {
+                        component = { [field]: filter.values?.[0] };
+                        break;
+                    }
+                    case OperatorType.NOT_EQUAL: {
+                        component = { [field]: { $ne: filter.values?.[0] } };
+                        break;
+                    }
+                    case OperatorType.LESS_EQUAL: {
+                        component = { [field]: { $lte: filter.values?.[0] } };
+                        break;
+                    }
+                    case OperatorType.LESS_THAN: {
+                        component = { [field]: { $lt: filter.values?.[0] } };
+                        break;
+                    }
+                    case OperatorType.GREAT_EQUAL: {
+                        component = { [field]: { $gte: filter.values?.[0] } };
+                        break;
+                    }
+                    case OperatorType.GREAT_THAN: {
+                        component = { [field]: { $gt: filter.values?.[0] } };
+                        break;
+                    }
+                    case OperatorType.BETWEEN: {
+                        component = {
+                            [field]: {
+                                $gte: filter.values?.[0],
+                                $lte: filter.values?.[1],
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NOT_BETWEEN: {
+                        component = {
+                            [field]: {
+                                $not: {
+                                    $gte: filter.values?.[0],
+                                    $lte: filter.values?.[1],
+                                },
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.INCLUDE: {
+                        component = {
+                            [field]: {
+                                $in: filter.values,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NOT_INCLUDE: {
+                        component = {
+                            [field]: {
+                                $nin: filter.values,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NOT_NULL: {
+                        component = {
+                            [field]: {
+                                $exists: true,
+                                $ne: null,
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NULL: {
+                        component = {
+                            $or: [
+                                {
+                                    [field]: {
+                                        $exists: false,
+                                    },
+                                },
+                                { [field]: null },
+                            ],
+                        };
+                        break;
+                    }
+                    case OperatorType.LIKE: {
+                        component = {
+                            [field]: {
+                                $regex: filter.values?.[0],
+                                $options: "i",
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.NOT_LIKE: {
+                        component = {
+                            [field]: {
+                                $not: {
+                                    $regex: filter.values?.[0],
+                                    $options: "i",
+                                },
+                            },
+                        };
+                        break;
+                    }
+                    case OperatorType.AND: {
+                        const nestedFilters = this.transformFilter(
+                            filter.filters,
+                        );
+                        if (nestedFilters.length > 0) {
+                            component = {
+                                $and: nestedFilters,
+                            };
+                        }
+                        break;
+                    }
+                    case OperatorType.OR: {
+                        const nestedFilters = this.transformFilter(
+                            filter.filters,
+                        );
+                        if (nestedFilters.length > 0) {
+                            component = {
+                                $or: nestedFilters,
+                            };
+                        }
+                        break;
+                    }
+                    default: {
+                        break;
+                    }
+                }
+                return component;
+            })
+            .filter(Boolean);
+        return res;
+    }
+
     getCondition<E extends BaseEntity>(
         condition: QueryCondition<E>,
         filters?: CommonQueryDto<E>["filters"],
     ): FilterQuery<E> {
-        if (!filters || filters.length === 0) {
-            return condition;
+        const transformCondition = this.transformCondition(condition || {});
+        const transformFilter = this.transformFilter(filters || []);
+        const filterList = [transformCondition, ...transformFilter].filter(
+            (item) => !ObjectUtil.isEmptyObject(item),
+        );
+        let res: FilterQuery<E>;
+        if (filterList.length === 0) {
+            res = {};
+        } else if (filterList.length === 1) {
+            res = filterList[0];
+        } else {
+            res = { $and: filterList };
         }
-        const res: FilterQuery<E> = { $and: [condition].filter(Boolean) };
-        filters.forEach((item) => {
-            const field =
-                typeof item.field === "string"
-                    ? item.field
-                    : Array.isArray(item.field)
-                      ? `${item.field.join(".")}`
-                      : item.field.toString();
-            let component: any;
-            switch (item.operator) {
-                case OperatorType.CONTAIN: {
-                    component = {
-                        [field]: {
-                            $regex: item.values?.[0],
-                            $options: "i",
-                        },
-                    };
-                    break;
-                }
-                case OperatorType.NOT_CONTAIN: {
-                    component = {
-                        [field]: {
-                            $not: { $regex: item.values?.[0], $options: "i" },
-                        },
-                    };
-                    break;
-                }
-                case OperatorType.START_WITH: {
-                    component = {
-                        [field]: {
-                            $regex: `^${item.values?.[0]?.toString()}`,
-                            $options: "i",
-                        },
-                    };
-                    break;
-                }
-                case OperatorType.END_WITH: {
-                    component = {
-                        [field]: {
-                            $regex: `${item.values?.[0]?.toString()}$`,
-                            $options: "i",
-                        },
-                    };
-                    break;
-                }
-                case OperatorType.EQUAL: {
-                    component = { [field]: item.values?.[0] };
-                    break;
-                }
-                case OperatorType.NOT_EQUAL: {
-                    component = { [field]: { $ne: item.values?.[0] } };
-                    break;
-                }
-                case OperatorType.LESS_EQUAL: {
-                    component = { [field]: { $lte: item.values?.[0] } };
-                    break;
-                }
-                case OperatorType.LESS_THAN: {
-                    component = { [field]: { $lt: item.values?.[0] } };
-                    break;
-                }
-                case OperatorType.GREAT_EQUAL: {
-                    component = { [field]: { $gte: item.values?.[0] } };
-                    break;
-                }
-                case OperatorType.GREAT_THAN: {
-                    component = { [field]: { $gt: item.values?.[0] } };
-                    break;
-                }
-                case OperatorType.BETWEEN: {
-                    component = {
-                        [field]: {
-                            $gte: item.values?.[0],
-                            $lte: item.values?.[1],
-                        },
-                    };
-                    break;
-                }
-                case OperatorType.NOT_BETWEEN: {
-                    component = {
-                        [field]: {
-                            $not: {
-                                $gte: item.values?.[0],
-                                $lte: item.values?.[1],
-                            },
-                        },
-                    };
-                    break;
-                }
-                case OperatorType.INCLUDE: {
-                    component = {
-                        [field]: {
-                            $in: item.values,
-                        },
-                    };
-                    break;
-                }
-                case OperatorType.NOT_INCLUDE: {
-                    component = {
-                        [field]: {
-                            $nin: item.values,
-                        },
-                    };
-                    break;
-                }
-                case OperatorType.NOT_NULL: {
-                    component = {
-                        [field]: {
-                            $exists: true,
-                            $ne: null,
-                        },
-                    };
-                    break;
-                }
-                case OperatorType.NULL: {
-                    component = {
-                        $or: [
-                            {
-                                [field]: {
-                                    $exists: false,
-                                },
-                            },
-                            { [field]: null },
-                        ],
-                    };
-                    break;
-                }
-                case OperatorType.LIKE: {
-                    component = {
-                        [field]: {
-                            $regex: item.values?.[0],
-                            $options: "i",
-                        },
-                    };
-                    break;
-                }
-                case OperatorType.NOT_LIKE: {
-                    component = {
-                        [field]: {
-                            $not: { $regex: item.values?.[0], $options: "i" },
-                        },
-                    };
-                    break;
-                }
-                default: {
-                    break;
-                }
-            }
-            if (component) {
-                res.$and.push(component);
-            }
-        });
-        return res.$and.length > 0 ? res : {};
+        // console.log(JSON.stringify(res, null, 2));
+        return res;
     }
 
     getExportQuery<E extends BaseEntity>(

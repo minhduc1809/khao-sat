@@ -23,11 +23,53 @@ import { PopulationDto } from "@common/dto/population.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 
 export type CreateDocument<E extends BaseEntity> = Partial<E>;
-export type UpdateDocument<E extends BaseEntity> = Partial<CreateDocument<E>>;
 
-export type QueryCondition<E extends BaseEntity> = {
-    [P in keyof E]?: boolean | number | bigint | string | Date | object;
-} & { [key: string]: boolean | number | bigint | string | Date | object };
+export type UpdateOperator<E extends BaseEntity> = {
+    $inc?: { [P in keyof E]: number };
+};
+
+export type UpdateDocument<E extends BaseEntity> = Partial<CreateDocument<E>> &
+    UpdateOperator<E>;
+
+export type ConditionCriteria<T> = {
+    $in?: T[];
+    $nin?: T[];
+    $eq?: T;
+    $ne?: T;
+    $gt?: T;
+    $gte?: T;
+    $lt?: T;
+    $lte?: T;
+    $exist?: boolean;
+    $like?: string | RegExp;
+    $not?: ConditionCriteria<T>;
+};
+
+export type QueryOperator<E extends BaseEntity> = {
+    $or?: QueryCondition<E>[];
+    $and?: QueryCondition<E>[];
+};
+
+export type QueryCondition<E extends BaseEntity> =
+    | {
+          [P in keyof E]?:
+              | boolean
+              | number
+              | bigint
+              | string
+              | Date
+              | ConditionCriteria<E[P]>;
+      }
+    | {
+          [key: string]:
+              | boolean
+              | number
+              | bigint
+              | string
+              | Date
+              | ConditionCriteria<unknown>;
+      }
+    | QueryOperator<E>;
 
 type BasePopulateKey =
     | "getById"

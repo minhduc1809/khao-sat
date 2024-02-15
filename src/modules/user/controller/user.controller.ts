@@ -41,5 +41,9 @@ export class UserController extends BaseControllerFactory<User>(
     // @ApiRecordResponse(User)
     // async changePasswordMe(@Body() dto: ChangePasswordDto) {
     //     return this.userService.changePasswordMe(null, dto);
+
+    // @Get("test")
+    // async test() {
+    //     return this.userService.testUser();
     // }
 }
