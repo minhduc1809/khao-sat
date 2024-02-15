@@ -1,15 +1,8 @@
 import { StrObjectId } from "@common/constant";
-import { Auth } from "@module/auth/entities/auth.entity";
 import { Entity } from "@module/repository";
 import { Gender, SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
-import {
-    BelongsTo,
-    Column,
-    DataType,
-    Model,
-    Table,
-} from "sequelize-typescript";
+import { Column, DataType, Model, Table } from "sequelize-typescript";
 
 @Table({ tableName: Entity.USER })
 export class UserModel extends Model implements User {

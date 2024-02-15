@@ -9,6 +9,7 @@ import {
     ConditionCriteria,
     QueryCondition,
     QueryOperator,
+    UpdateOperator,
 } from "@module/repository/common/base-repository.interface";
 import { FilterQuery } from "mongoose";
 import {
@@ -416,6 +417,25 @@ class SqlUtilLoader {
         res.include = [this.convertInclude(definition, index + 1)].filter(
             Boolean,
         );
+        return res;
+    }
+
+    getUpdate<E extends BaseEntity>(update: unknown): unknown {
+        const res = Object.keys(update).reduce((finalUpdate, key) => {
+            const updateValue = update[key];
+            let updateOperator: unknown;
+            switch (key as keyof UpdateOperator<E>) {
+                case "$inc": {
+                    updateOperator = { $inc: updateValue };
+                    break;
+                }
+                default: {
+                    updateOperator = { [key]: updateValue };
+                    break;
+                }
+            }
+            return Object.assign(finalUpdate, updateOperator);
+        }, {});
         return res;
     }
 
