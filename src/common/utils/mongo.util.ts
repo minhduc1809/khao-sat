@@ -338,7 +338,7 @@ class MongoUtilLoader {
         } else {
             res = { $and: filterList };
         }
-        console.log(JSON.stringify(res, null, 2));
+        // console.log(JSON.stringify(res, null, 2));
         return res;
     }
 
