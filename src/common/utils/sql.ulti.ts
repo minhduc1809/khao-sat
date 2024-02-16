@@ -220,7 +220,7 @@ class SqlUtilLoader {
                     typeof item.field === "string"
                         ? item.field
                         : Array.isArray(item.field)
-                          ? `$${item.field?.join(".")}$`
+                          ? `$${item.field.join(".")}$`
                           : item.field?.toString();
                 let component: any;
                 const firstValue = item.values?.[0] ?? null;
