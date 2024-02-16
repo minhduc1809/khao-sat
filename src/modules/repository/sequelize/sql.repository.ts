@@ -217,8 +217,11 @@ export abstract class SqlRepository<E extends BaseEntity>
             new?: boolean;
         } & BaseCommandOption<Transaction>,
     ): Promise<E> {
+        query = query || {};
+        query.new = query.new ?? true;
+        update = SqlUtil.getUpdate(update);
         let res: Model<E, E>;
-        if (query?.upsert === true) {
+        if (query.upsert === true) {
             const doc = Object.assign<any, Partial<CreateDocument<E>>>(
                 { _id: id },
                 update,
@@ -226,21 +229,21 @@ export abstract class SqlRepository<E extends BaseEntity>
             [res] = await this.model.upsert(doc, {
                 conflictFields: ["_id"],
                 conflictWhere: { _id: id } as any,
-                transaction: query?.transaction,
+                transaction: query.transaction,
             });
         } else {
             const doc = await this.model.findOne({
                 where: { _id: id as any },
-                transaction: query?.transaction,
+                transaction: query.transaction,
             });
             if (doc) {
                 res = await doc.update(update, {
-                    transaction: query?.transaction,
+                    transaction: query.transaction,
                 });
             }
         }
         if (res) {
-            return query?.new === true ? res.toJSON() : (res.toJSON() as E);
+            return query.new === true ? res.toJSON() : (res.toJSON() as E);
         }
         return null;
     }
@@ -250,29 +253,32 @@ export abstract class SqlRepository<E extends BaseEntity>
         update: Partial<CreateDocument<E>>,
         query?: UpdateOneQuery & BaseCommandOption<Transaction>,
     ): Promise<E> {
+        query = query || {};
+        query.new = query.new ?? true;
+        update = SqlUtil.getUpdate(update);
         let res: Model<E, E>;
-        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
-        if (query?.upsert === true) {
+        const finalCondition = SqlUtil.getCondition(conditions, query.filters);
+        if (query.upsert === true) {
             const doc = Object.assign({}, finalCondition, update) as any;
             [res] = await this.model.upsert(doc as any, {
                 conflictFields: Object.keys(finalCondition) as Array<keyof E>,
                 conflictWhere: finalCondition,
-                transaction: query?.transaction,
+                transaction: query.transaction,
             });
         } else {
             const doc = await this.model.findOne({
                 where: finalCondition,
-                transaction: query?.transaction,
-                order: SqlUtil.getOrder(query?.sort),
+                transaction: query.transaction,
+                order: SqlUtil.getOrder(query.sort),
             });
             if (doc) {
                 res = await doc.update(update, {
-                    transaction: query?.transaction,
+                    transaction: query.transaction,
                 });
             }
         }
         if (res) {
-            return query?.new === true ? res.toJSON() : (res.toJSON() as E);
+            return query.new === true ? res.toJSON() : (res.toJSON() as E);
         }
         return null;
     }
@@ -283,10 +289,13 @@ export abstract class SqlRepository<E extends BaseEntity>
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         query?: UpdateManyQuery & BaseCommandOption<Transaction>,
     ): Promise<UpdateManyResult> {
-        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
+        query = query || {};
+        query.new = query.new ?? true;
+        update = SqlUtil.getUpdate(update);
+        const finalCondition = SqlUtil.getCondition(conditions, query.filters);
         const res = await this.model.update(update, {
             where: finalCondition,
-            transaction: query?.transaction,
+            transaction: query.transaction,
         });
         return { n: res.length, affected: res.length };
     }

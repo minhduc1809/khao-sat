@@ -1,4 +1,4 @@
-import { compareUserPassword } from "@common/constant";
+import { OperatorType, compareUserPassword } from "@common/constant";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
@@ -14,10 +14,10 @@ import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 
 import { LogoutDto } from "@module/auth/dto/logout.dto";
+import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
+import { InjectTransaction } from "@module/repository/common/transaction";
 import { User } from "@module/user/entities/user.entity";
 import { UAParser } from "ua-parser-js";
-import { InjectTransaction } from "@module/repository/common/transaction";
-import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 
 @Injectable()
 export class AuthService extends BaseService<Auth, AuthRepository> {
@@ -198,5 +198,45 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
             }
         }
         throw ApiError.Unauthorized("error-unauthorized");
+    }
+
+    async testAuth() {
+        const auth = await this.authRepository.getOne(
+            {
+                $and: [
+                    {
+                        $or: [{ ip: "a" }, { ip: { $in: ["d", "c"] } }],
+                        ip: "c",
+                    },
+                    {
+                        ip: "c",
+                    },
+                ],
+            },
+            {
+                filters: [
+                    {
+                        operator: OperatorType.OR,
+                        filters: [
+                            {
+                                field: "ip",
+                                operator: OperatorType.EQUAL,
+                                values: ["d"],
+                            },
+                            {
+                                field: "ip",
+                                operator: OperatorType.EQUAL,
+                                values: ["c"],
+                            },
+                        ],
+                    },
+                ],
+            },
+        );
+        // return auth;
+        return this.authRepository.updateById(auth._id, {
+            userAgent: { x: 1 },
+            $inc: { exp: -1, test: 1 },
+        });
     }
 }

@@ -24,4 +24,9 @@ export class AuthPublicController {
     // async refreshToken(@Body() dto: RefreshTokenDto) {
     //     return this.authService.refreshTokens(dto);
     // }
+
+    // @Get()
+    // async test() {
+    //     return this.authService.testAuth();
+    // }
 }

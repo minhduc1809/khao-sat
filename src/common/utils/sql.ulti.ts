@@ -20,8 +20,8 @@ import {
     Order,
     Transaction,
     WhereOptions,
+    literal,
 } from "sequelize";
-import { ObjectUtil } from "./object.util";
 import { StringUtil } from "./string.util";
 
 type ExportTreeNode = {
@@ -391,9 +391,7 @@ class SqlUtilLoader {
     ): WhereOptions<E> {
         const transformCondition = this.transformCondition(condition || {});
         const transformFilter = this.transformFilter(filters || []);
-        const filterList = [transformCondition, ...transformFilter].filter(
-            (item) => !ObjectUtil.isEmptyObject(item),
-        );
+        const filterList = [transformCondition, ...transformFilter];
         let res: FilterQuery<E>;
         if (filterList.length === 0) {
             res = {};
@@ -420,13 +418,21 @@ class SqlUtilLoader {
         return res;
     }
 
-    getUpdate<E extends BaseEntity>(update: unknown): unknown {
+    getUpdate<E extends BaseEntity>(update: unknown) {
         const res = Object.keys(update).reduce((finalUpdate, key) => {
             const updateValue = update[key];
             let updateOperator: unknown;
             switch (key as keyof UpdateOperator<E>) {
                 case "$inc": {
-                    updateOperator = { $inc: updateValue };
+                    updateOperator = Object.keys(updateValue).reduce(
+                        (op, field) => {
+                            op[field] = literal(
+                                `"${field}" + ${updateValue[field]}`,
+                            );
+                            return op;
+                        },
+                        {},
+                    );
                     break;
                 }
                 default: {

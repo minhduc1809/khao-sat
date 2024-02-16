@@ -42,4 +42,10 @@ export class AuthModel extends Model implements Auth {
 
     @Column
     exp?: number;
+
+    @Column({ type: DataType.DATE })
+    createdAt?: Date;
+
+    @Column({ defaultValue: 0 })
+    test: number;
 }
