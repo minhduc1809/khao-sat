@@ -121,7 +121,8 @@ class MongoUtilLoader {
                         valueType === "number" ||
                         valueType === "bigint" ||
                         valueType === "string" ||
-                        value instanceof Date
+                        value instanceof Date ||
+                        value == null
                     ) {
                         Object.assign(finalCondition, { [key]: value });
                     } else {
