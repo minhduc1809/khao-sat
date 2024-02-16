@@ -8,11 +8,18 @@ export class RequestConditionPipe implements PipeTransform {
     async transform(value: string) {
         try {
             const plain = JSON.parse(value ?? "{}");
+            let _id: string;
+            if (typeof plain._id === "string") {
+                _id = plain._id;
+            }
             const condition: any = plainToClass(this.schema, plain);
             await validateOrReject(condition, {
                 whitelist: true,
                 stopAtFirstError: true,
             });
+            if (_id) {
+                Object.assign(condition, { _id });
+            }
             return condition;
         } catch (err) {
             throw new BadRequestException("Error parsing condition");
