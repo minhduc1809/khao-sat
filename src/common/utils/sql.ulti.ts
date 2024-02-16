@@ -168,7 +168,7 @@ class SqlUtilLoader {
     ): FilterQuery<E> {
         const res = Object.keys(condition).reduce<FilterQuery<E>>(
             (finalCondition, key) => {
-                const value = condition[key];
+                const value = condition[key] ?? null;
                 switch (key as keyof QueryOperator<E>) {
                     case "$and": {
                         Object.assign(finalCondition, {
@@ -193,7 +193,8 @@ class SqlUtilLoader {
                             valueType === "number" ||
                             valueType === "bigint" ||
                             valueType === "string" ||
-                            value instanceof Date
+                            value instanceof Date ||
+                            value == null
                         ) {
                             Object.assign(finalCondition, { [key]: value });
                         } else {
