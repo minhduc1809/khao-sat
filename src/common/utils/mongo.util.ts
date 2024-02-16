@@ -20,7 +20,6 @@ import {
     QueryOptions,
     UpdateQuery,
 } from "mongoose";
-import { ObjectUtil } from "./object.util";
 
 type ExportTreeNode = {
     field: string;
@@ -329,9 +328,7 @@ class MongoUtilLoader {
     ): FilterQuery<E> {
         const transformCondition = this.transformCondition(condition || {});
         const transformFilter = this.transformFilter(filters || []);
-        const filterList = [transformCondition, ...transformFilter].filter(
-            (item) => !ObjectUtil.isEmptyObject(item),
-        );
+        const filterList = [transformCondition, ...transformFilter];
         let res: FilterQuery<E>;
         if (filterList.length === 0) {
             res = {};
