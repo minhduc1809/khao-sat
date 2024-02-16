@@ -52,26 +52,25 @@ export type QueryOperator<E extends BaseEntity> = {
     $and?: QueryCondition<E>[];
 };
 
-export type QueryCondition<E extends BaseEntity> =
-    | {
-          [P in keyof E]?:
-              | boolean
-              | number
-              | bigint
-              | string
-              | Date
-              | ConditionCriteria<E[P]>;
-      }
-    | {
-          [key: string]:
-              | boolean
-              | number
-              | bigint
-              | string
-              | Date
-              | ConditionCriteria<unknown>;
-      }
-    | QueryOperator<E>;
+export type QueryCondition<E extends BaseEntity> = {
+    [P in keyof E]?:
+        | boolean
+        | number
+        | bigint
+        | string
+        | Date
+        | ConditionCriteria<E[P]>
+        | object;
+} & {
+    [key: string]:
+        | boolean
+        | number
+        | bigint
+        | string
+        | Date
+        | ConditionCriteria<unknown>
+        | object;
+} & QueryOperator<E>;
 
 type BasePopulateKey =
     | "getById"
