@@ -23,6 +23,7 @@ export class UserController extends BaseControllerFactory<User>(
         import: {
             enable: false,
         },
+        authorize: false,
     },
 ) {
     constructor(private readonly userService: UserService) {
