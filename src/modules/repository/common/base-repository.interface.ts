@@ -20,7 +20,6 @@ import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { PopulationDto } from "@common/dto/population.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
-
 export type CreateDocument<E extends BaseEntity> = Partial<Pick<E, "_id">> &
     Omit<E, "_id">;
 
@@ -131,7 +130,7 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
         query?: GetBatchQuery<E> & BaseQueryOption<T>,
     ): AsyncGenerator<E[], E[], string>;
 
-    distinct<Type = any>(
+    distinct<Type extends string = string>(
         field: string,
         conditions?: QueryCondition<E>,
         query?: DistinctQuery<E> & BaseQueryOption<T>,

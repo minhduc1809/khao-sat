@@ -24,7 +24,7 @@ export class RabbitMQConfigService
             exchanges: [
                 { type: "fanout", name: RabbitMQExchange.DEFAULT_FANOUT },
             ],
-            connectionInitOptions: { wait: !!rabbitMQ.url },
+            connectionInitOptions: { wait: false },
         };
     }
 }

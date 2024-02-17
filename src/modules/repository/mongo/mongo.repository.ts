@@ -173,16 +173,17 @@ export abstract class MongoRepository<E extends BaseEntity>
         }
     }
 
-    async distinct<Type = any>(
+    async distinct<Type extends string = string>(
         field: string,
         conditions?: any,
         query?: DistinctQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<Type[]> {
         const { transaction, filters } = query || {};
         const finalCondition = MongoUtil.getCondition(conditions, filters);
-        return this.model
-            .distinct<Type>(field, finalCondition)
+        const res = await this.model
+            .distinct(field as string, finalCondition)
             .session(transaction);
+        return res as Type[];
     }
 
     updateById(
