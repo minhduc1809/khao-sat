@@ -1,4 +1,4 @@
-FROM node:16-alpine as builder
+FROM node:18-alpine as builder
 
 WORKDIR /app
 
@@ -8,7 +8,7 @@ RUN npm install
 COPY ["src", "./src"]
 RUN npm run build-bundle
 
-FROM node:16-alpine
+FROM node:18-alpine
 ENV TZ=Asia/Ho_Chi_Minh
 
 WORKDIR /app
