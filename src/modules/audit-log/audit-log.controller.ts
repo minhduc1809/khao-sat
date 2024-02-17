@@ -13,9 +13,9 @@ export class AuditLogController extends BaseControllerFactory(
     OmitType(PartialType(AuditLog), ["_id"]),
     {
         routes: {
-            create: {
-                enable: false,
-            },
+            // create: {
+            //     enable: false,
+            // },
             updateById: {
                 enable: false,
             },
@@ -26,6 +26,7 @@ export class AuditLogController extends BaseControllerFactory(
         import: {
             enable: false,
         },
+        authorize: false,
     },
 ) {
     constructor(private readonly auditLogService: AuditLogService) {
