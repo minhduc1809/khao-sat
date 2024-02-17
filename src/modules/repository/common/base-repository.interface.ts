@@ -131,7 +131,7 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
         query?: GetBatchQuery<E> & BaseQueryOption<T>,
     ): AsyncGenerator<E[], E[], string>;
 
-    distinct<Type = any>(
+    distinct<Type extends string = string>(
         field: string,
         conditions?: QueryCondition<E>,
         query?: DistinctQuery<E> & BaseQueryOption<T>,
