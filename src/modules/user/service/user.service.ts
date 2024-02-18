@@ -35,6 +35,7 @@ export class UserService
     }
 
     async testUser() {
+        await this.userRepository.distinct("", { asd: 1 });
         const user = await this.userRepository.updateOne(
             {
                 username: "admin",

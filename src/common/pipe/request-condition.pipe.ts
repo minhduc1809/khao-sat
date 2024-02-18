@@ -21,7 +21,9 @@ export class RequestConditionPipe implements PipeTransform {
                 whitelist: true,
                 stopAtFirstError: true,
             });
-            const res = instanceToPlain(condition);
+            const res = instanceToPlain(condition, {
+                exposeUnsetFields: false,
+            });
             if (_id) {
                 Object.assign(res, { _id });
             }
