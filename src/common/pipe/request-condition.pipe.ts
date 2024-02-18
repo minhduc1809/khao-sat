@@ -1,4 +1,6 @@
+import { ClientCommonCondition } from "@common/constant/class/client-common-condition";
 import { BadRequestException, PipeTransform } from "@nestjs/common";
+import { IntersectionType } from "@nestjs/swagger";
 import {
     ClassConstructor,
     instanceToPlain,
@@ -12,19 +14,17 @@ export class RequestConditionPipe implements PipeTransform {
     async transform(value: string) {
         try {
             const plain = JSON.parse(value ?? "{}");
-            let _id: string;
-            if (typeof plain._id === "string") {
-                _id = plain._id;
-            }
-            const condition: any = plainToClass(this.schema, plain);
+            const condition: any = plainToClass(
+                IntersectionType(this.schema, ClientCommonCondition),
+                plain,
+            );
             await validateOrReject(condition, {
                 whitelist: true,
                 stopAtFirstError: true,
             });
-            const res = instanceToPlain(condition);
-            if (_id) {
-                Object.assign(res, { _id });
-            }
+            const res = instanceToPlain(condition, {
+                exposeUnsetFields: false,
+            });
             return res;
         } catch (err) {
             throw new BadRequestException("Error parsing condition");
