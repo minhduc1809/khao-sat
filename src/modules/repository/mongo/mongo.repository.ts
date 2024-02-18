@@ -43,6 +43,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         document: CreateDocument<E>,
         options?: BaseCommandOption<ClientSession>,
     ): Promise<E> {
+        console.log(document);
         if (!options?.transaction) {
             return this.model.create(document);
         } else {
@@ -104,6 +105,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: GetManyQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
         const mongooseOptions = this.getMongooseOption(query);
+        console.log("???", MongoUtil.getCondition(conditions, query?.filters));
         return this.model
             .find(MongoUtil.getCondition(conditions, query?.filters))
             .populate<any>(
@@ -173,16 +175,17 @@ export abstract class MongoRepository<E extends BaseEntity>
         }
     }
 
-    async distinct<Type = any>(
+    async distinct<Type extends string = string>(
         field: string,
         conditions?: any,
         query?: DistinctQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<Type[]> {
         const { transaction, filters } = query || {};
         const finalCondition = MongoUtil.getCondition(conditions, filters);
-        return this.model
-            .distinct<Type>(field, finalCondition)
+        const res = await this.model
+            .distinct(field, finalCondition)
             .session(transaction);
+        return res as Type[];
     }
 
     updateById(
