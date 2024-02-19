@@ -1,6 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import {
+    IsBoolean,
     IsObject,
     IsOptional,
     IsString,
@@ -22,4 +23,8 @@ export class PopulationDto<E = any> {
     @IsOptional()
     @ApiProperty({ type: [PopulationDto] })
     population?: PopulationDto<any>[];
+
+    @IsOptional()
+    @IsBoolean()
+    hasMany?: boolean;
 }
