@@ -66,6 +66,7 @@ class SqlUtilLoader {
                     association: p.path as string,
                     attributes: this.getAttributes(p.fields),
                     include: this.getIncludeable(p.population),
+                    separate: p.hasMany,
                 };
                 if (!include.include) {
                     delete include.include;
