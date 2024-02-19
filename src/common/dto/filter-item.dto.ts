@@ -16,5 +16,5 @@ export class FilterItemDto<E = any> {
 
     @IsArray()
     @IsOptional()
-    filters?: FilterItemDto<E>[];
+    filters?: FilterItemDto<E | unknown>[];
 }
