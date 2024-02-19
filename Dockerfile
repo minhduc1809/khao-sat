@@ -21,7 +21,7 @@ WORKDIR /app
 COPY --from=builder /app/package.json /app/package-lock.json ./
 
 # Remove prepare (husky)
-RUN npm pkg set scripts.prepare='' && npm install -only=prod
+RUN npm pkg delete scripts.prepare && npm install -only=prod
 
 COPY --from=builder /app/dist ./dist
 
