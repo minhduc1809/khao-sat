@@ -23,7 +23,7 @@ COPY [".sequelizerc", "./"]
 COPY ["sequelize", "./sequelize"]
 
 # Remove prepare (husky)
-RUN npm set-script prepare '' && npm install -only=prod
+RUN npm pkg set scripts.prepare='' && npm install -only=prod
 
 COPY --from=builder /app/dist ./dist
 
