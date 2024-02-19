@@ -23,6 +23,7 @@
     "noImplicitAny": false,
     "strictBindCallApply": false,
     "forceConsistentCasingInFileNames": false,
+    "useDefineForClassFields": false,
     "noFallthroughCasesInSwitch": false
   }
 }
