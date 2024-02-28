@@ -399,7 +399,9 @@ export class BaseImportService<
                     ) {
                         row[currentKey] = value;
                     } else if (value instanceof Date) {
-                        row[currentKey] = moment(value, "YYYY/MM/DD HH:mm:ss");
+                        row[currentKey] = moment(value).format(
+                            "YYYY/MM/DD HH:mm:ss",
+                        );
                     } else {
                         const isArray = Array.isArray(value);
                         if (!isArray) {
@@ -419,8 +421,7 @@ export class BaseImportService<
                                 ) {
                                     currentRow[currentKey] = value;
                                 } else if (item instanceof Date) {
-                                    row[currentKey] = moment(
-                                        item,
+                                    row[currentKey] = moment(item).format(
                                         "YYYY/MM/DD HH:mm:ss",
                                     );
                                 } else {
