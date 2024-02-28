@@ -55,10 +55,10 @@ export class AuditLogInterceptor implements NestInterceptor {
                         user = req.user as User;
                     }
                     log = {
-                        uId: auditLogProps.uId || user._id,
-                        uCode: auditLogProps.uCode || user.username,
-                        uName: auditLogProps.uName || user.fullname,
-                        uEmail: auditLogProps.uEmail || user.email,
+                        uId: auditLogProps.uId || user?._id,
+                        uCode: auditLogProps.uCode || user?.username,
+                        uName: auditLogProps.uName || user?.fullname,
+                        uEmail: auditLogProps.uEmail || user?.email,
                         requestType,
                         action:
                             auditLogProps?.action ||

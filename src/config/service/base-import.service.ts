@@ -327,14 +327,28 @@ export class BaseImportService<
     ): ExportTransformedData[] {
         const type = typeof object;
         let result: ExportTransformedData[] = [];
-        if (type === "object") {
+        if (
+            type === "bigint" ||
+            type === "boolean" ||
+            type === "number" ||
+            type === "string" ||
+            type === "symbol" ||
+            type === "undefined"
+        ) {
+            return [{ fields: parendFields, value: object }];
+        } else if (object instanceof Date) {
+            return [
+                {
+                    fields: parendFields,
+                    value: moment(object).format("YYYY/MM/DD HH:mm:ss"),
+                },
+            ];
+        } else {
             _.forOwn(document, (value, key) => {
                 const fields = parendFields.concat(key);
                 const childResult = this.transformExportData(value, fields);
                 result = result.concat(...childResult);
             });
-        } else {
-            return [{ fields: parendFields, value: object }];
         }
         return result;
     }
