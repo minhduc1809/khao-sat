@@ -400,9 +400,18 @@ export class BaseImportService<
                         continue;
                     }
                     const value = object[key];
-
-                    if (typeof value !== "object") {
+                    const valueType = typeof value;
+                    if (
+                        valueType === "bigint" ||
+                        valueType === "boolean" ||
+                        valueType === "number" ||
+                        valueType === "string" ||
+                        valueType === "symbol" ||
+                        valueType === "undefined"
+                    ) {
                         row[currentKey] = value;
+                    } else if (value instanceof Date) {
+                        row[currentKey] = moment(value, "YYYY/MM/DD HH:mm:ss");
                     } else {
                         const isArray = Array.isArray(value);
                         if (!isArray) {
@@ -411,8 +420,21 @@ export class BaseImportService<
                             value.forEach((item, index) => {
                                 const currentRow =
                                     index > 0 ? getNewRow() : row;
-                                if (typeof item !== "object") {
+                                const itemType = typeof item;
+                                if (
+                                    itemType === "bigint" ||
+                                    itemType === "boolean" ||
+                                    itemType === "number" ||
+                                    itemType === "string" ||
+                                    itemType === "symbol" ||
+                                    itemType === "undefined"
+                                ) {
                                     currentRow[currentKey] = value;
+                                } else if (item instanceof Date) {
+                                    row[currentKey] = moment(
+                                        item,
+                                        "YYYY/MM/DD HH:mm:ss",
+                                    );
                                 } else {
                                     dfs(item, currentRow, currentFields);
                                 }
