@@ -41,4 +41,7 @@ export class AuditLogModel extends Model implements AuditLog {
 
     @Column({ type: DataType.JSONB })
     ua?: IResult;
+
+    @Column({ type: DataType.TEXT })
+    userAgent?: string;
 }
