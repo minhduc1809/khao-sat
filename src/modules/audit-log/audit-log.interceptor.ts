@@ -15,7 +15,7 @@ import {
 import { Reflector } from "@nestjs/core";
 import { Queue } from "bull";
 import { Request } from "express";
-import parser from "ua-parser-js";
+import { catchError, map } from "rxjs";
 import { AuditLogProps } from "./common/constant";
 import { AuditLog } from "./entities/audit-log.entity";
 import { AuditLogRepository } from "./repository/audit-log-repository.interface";
@@ -67,7 +67,8 @@ export class AuditLogInterceptor implements NestInterceptor {
                         data: req.body,
                         query: req.query,
                         param: req.params,
-                        ua: parser(req.headers["user-agent"]),
+                        // ua: parser(req.headers["user-agent"]),
+                        userAgent: req.headers["user-agent"],
                     };
                     break;
                 }
@@ -90,12 +91,23 @@ export class AuditLogInterceptor implements NestInterceptor {
                     break;
                 }
             }
-
-            if (log) {
-                await this.auditLogQueue.add("emit-log", { log });
+            if (log && auditLogProps.logBody) {
+                return next.handle().pipe(
+                    map((data) => {
+                        log.response = data;
+                        this.auditLogQueue.add("emit-log", { log });
+                        return data;
+                    }),
+                    catchError((err) => {
+                        log.response = err;
+                        this.auditLogQueue.add("emit-log", { log });
+                        throw err;
+                    }),
+                );
+            } else {
+                this.auditLogQueue.add("emit-log", { log });
+                return next.handle();
             }
         }
-
-        return next.handle();
     }
 }

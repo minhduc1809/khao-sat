@@ -43,7 +43,6 @@ export abstract class MongoRepository<E extends BaseEntity>
         document: CreateDocument<E>,
         options?: BaseCommandOption<ClientSession>,
     ): Promise<E> {
-        console.log(document);
         if (!options?.transaction) {
             return this.model.create(document);
         } else {
@@ -105,7 +104,6 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: GetManyQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
         const mongooseOptions = this.getMongooseOption(query);
-        console.log("???", MongoUtil.getCondition(conditions, query?.filters));
         return this.model
             .find(MongoUtil.getCondition(conditions, query?.filters))
             .populate<any>(

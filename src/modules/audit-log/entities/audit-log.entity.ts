@@ -37,6 +37,10 @@ export class AuditLog implements BaseEntity {
 
     @Allow()
     @Prop()
+    logBody?: boolean;
+
+    @Allow()
+    @Prop()
     ip?: string;
 
     @Allow()
@@ -54,6 +58,14 @@ export class AuditLog implements BaseEntity {
     @Allow()
     @Prop({ type: mongoose.Schema.Types.Mixed })
     ua?: IResult;
+
+    @Allow()
+    @Prop()
+    userAgent?: string;
+
+    @Allow()
+    @Prop({ type: mongoose.Schema.Types.Mixed })
+    response?: unknown;
 
     @Prop({ default: Date.now, index: true })
     createdAt?: Date;
