@@ -38,9 +38,9 @@ export class AuditLogInterceptor implements NestInterceptor {
             ) ||
             this.reflector.get<AuditLogProps>("audit-log", context.getClass());
 
+        let log: CreateDocument<AuditLog>;
         if (auditLogProps) {
             const requestType = context.getType();
-            let log: CreateDocument<AuditLog>;
             switch (requestType) {
                 case "http": {
                     const req = context.switchToHttp().getRequest<Request>();
@@ -91,26 +91,26 @@ export class AuditLogInterceptor implements NestInterceptor {
                     break;
                 }
             }
-            if (!log) {
-                return next.handle();
-            }
-            if (auditLogProps.logResponse) {
-                return next.handle().pipe(
-                    map((data) => {
-                        log.response = data;
-                        this.auditLogQueue.add("emit-log", { log });
-                        return data;
-                    }),
-                    catchError((err) => {
-                        log.response = err;
-                        this.auditLogQueue.add("emit-log", { log });
-                        throw err;
-                    }),
-                );
-            } else {
-                this.auditLogQueue.add("emit-log", { log });
-                return next.handle();
-            }
+        }
+        if (!log) {
+            return next.handle();
+        }
+        if (auditLogProps.logResponse) {
+            return next.handle().pipe(
+                map((data) => {
+                    log.response = data;
+                    this.auditLogQueue.add("emit-log", { log });
+                    return data;
+                }),
+                catchError((err) => {
+                    log.response = err;
+                    this.auditLogQueue.add("emit-log", { log });
+                    throw err;
+                }),
+            );
+        } else {
+            this.auditLogQueue.add("emit-log", { log });
+            return next.handle();
         }
     }
 }
