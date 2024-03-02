@@ -91,7 +91,10 @@ export class AuditLogInterceptor implements NestInterceptor {
                     break;
                 }
             }
-            if (log && auditLogProps.logResponse) {
+            if (!log) {
+                return next.handle();
+            }
+            if (auditLogProps.logResponse) {
                 return next.handle().pipe(
                     map((data) => {
                         log.response = data;
