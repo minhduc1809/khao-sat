@@ -10,7 +10,7 @@ export class AuditLogController extends BaseControllerFactory(
     AuditLog,
     PartialType(AuditLog),
     OmitType(AuditLog, ["_id"]),
-    OmitType(PartialType(AuditLog), ["_id"]),
+    PartialType(OmitType(AuditLog, ["_id"])),
     {
         routes: {
             create: {
