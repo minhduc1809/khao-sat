@@ -147,8 +147,8 @@ class MongoUtilLoader {
                     typeof filter.field === "string"
                         ? filter.field
                         : Array.isArray(filter.field)
-                          ? `${filter.field?.join(".")}`
-                          : filter.field?.toString();
+                        ? `${filter.field?.join(".")}`
+                        : filter.field?.toString();
                 let component: any;
                 switch (filter.operator) {
                     case OperatorType.CONTAIN: {
