@@ -16,15 +16,15 @@ export class MongooseConfigService implements MongooseOptionsFactory {
 
     createMongooseOptions(): MongooseModuleOptions {
         const uri = this.configService.get("database.uri", { infer: true });
+        mongoose.plugin(mongooseLeanDefaults);
+        mongoose.plugin(mongooseLeanGetters);
+        mongoose.plugin(mongooseLeanVirtuals);
         if (uri) {
             return {
                 uri,
                 retryDelay: 5000,
             };
         } else {
-            mongoose.plugin(mongooseLeanDefaults);
-            mongoose.plugin(mongooseLeanGetters);
-            mongoose.plugin(mongooseLeanVirtuals);
             const { host, port, name, username, password } =
                 this.configService.get("database", { infer: true });
             return {
