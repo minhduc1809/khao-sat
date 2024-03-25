@@ -381,6 +381,8 @@ export abstract class SqlRepository<E extends BaseEntity>
         query: CommonQueryDto,
         exportQuery: ExportQueryDto & BaseQueryOption<Transaction>,
     ): Promise<E[]> {
+        query = query || {};
+        query.population = query.population || this.option.populate.getMany;
         const finalQuery = SqlUtil.getExportQuery(
             conditions,
             query,
