@@ -481,7 +481,7 @@ export class BaseImportService<
             };
 
             getWorkSheet("FULL_DATA", fullRowList);
-            getWorkSheet("PARTIAL_DATA", fullRowList);
+            getWorkSheet("PARTIAL_DATA", partialRowList);
 
             const buffer = xlsx.write(wb, {
                 type: "buffer",
