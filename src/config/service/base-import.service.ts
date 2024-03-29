@@ -370,13 +370,6 @@ export class BaseImportService<
                 exportQuery,
             );
 
-            const rowList: Record<string, unknown>[] = [];
-            const getNewRow = () => {
-                const newRow = {};
-                rowList.push(newRow);
-                return newRow;
-            };
-
             const setKeys = exportQuery.definitions.reduce<Set<string>>(
                 (set, def) => {
                     for (let i = 1; i <= def.fields.length; i++) {
@@ -388,86 +381,109 @@ export class BaseImportService<
                 new Set<string>(),
             );
 
-            const dfs = (
-                object: object,
-                row: Record<string, unknown>,
-                fields: string[],
+            const getData = (
+                rowList: Record<string, unknown>[],
+                type: "full" | "partial",
             ) => {
-                for (const key in object) {
-                    const currentFields = fields.concat(key);
-                    const currentKey = currentFields.join("/");
-                    if (!setKeys.has(currentKey)) {
-                        continue;
-                    }
-                    const value = object[key];
-                    const valueType = typeof value;
-                    if (
-                        valueType === "bigint" ||
-                        valueType === "boolean" ||
-                        valueType === "number" ||
-                        valueType === "string" ||
-                        valueType === "symbol" ||
-                        valueType === "undefined"
-                    ) {
-                        row[currentKey] = value;
-                    } else if (value instanceof Date) {
-                        row[currentKey] = moment(value).format(
-                            "YYYY/MM/DD HH:mm:ss",
-                        );
-                    } else {
-                        const isArray = Array.isArray(value);
-                        if (!isArray) {
-                            dfs(value, row, currentFields);
+                const getNewRow = () => {
+                    const newRow = {};
+                    rowList.push(newRow);
+                    return newRow;
+                };
+                const dfs = (
+                    object: object,
+                    row: Record<string, unknown>,
+                    fields: string[],
+                ) => {
+                    for (const key in object) {
+                        const currentFields = fields.concat(key);
+                        const currentKey = currentFields.join("/");
+                        if (!setKeys.has(currentKey)) {
+                            continue;
+                        }
+                        const value = object[key];
+                        const valueType = typeof value;
+                        if (
+                            valueType === "bigint" ||
+                            valueType === "boolean" ||
+                            valueType === "number" ||
+                            valueType === "string" ||
+                            valueType === "symbol" ||
+                            valueType === "undefined"
+                        ) {
+                            row[currentKey] = value;
+                        } else if (value instanceof Date) {
+                            row[currentKey] = moment(value).format(
+                                "YYYY/MM/DD HH:mm:ss",
+                            );
                         } else {
-                            value.forEach((item, index) => {
-                                const currentRow =
-                                    index > 0 ? getNewRow() : row;
-                                const itemType = typeof item;
-                                if (
-                                    itemType === "bigint" ||
-                                    itemType === "boolean" ||
-                                    itemType === "number" ||
-                                    itemType === "string" ||
-                                    itemType === "symbol" ||
-                                    itemType === "undefined"
-                                ) {
-                                    currentRow[currentKey] = value;
-                                } else if (item instanceof Date) {
-                                    row[currentKey] = moment(item).format(
-                                        "YYYY/MM/DD HH:mm:ss",
-                                    );
-                                } else {
-                                    dfs(item, currentRow, currentFields);
-                                }
-                            });
+                            const isArray = Array.isArray(value);
+                            if (!isArray) {
+                                dfs(value, row, currentFields);
+                            } else {
+                                value.forEach((item, index) => {
+                                    const currentRow =
+                                        index > 0 && type === "partial"
+                                            ? getNewRow()
+                                            : row;
+                                    const itemType = typeof item;
+                                    if (
+                                        itemType === "bigint" ||
+                                        itemType === "boolean" ||
+                                        itemType === "number" ||
+                                        itemType === "string" ||
+                                        itemType === "symbol" ||
+                                        itemType === "undefined"
+                                    ) {
+                                        currentRow[currentKey] = value;
+                                    } else if (item instanceof Date) {
+                                        row[currentKey] = moment(item).format(
+                                            "YYYY/MM/DD HH:mm:ss",
+                                        );
+                                    } else {
+                                        dfs(item, currentRow, currentFields);
+                                    }
+                                });
+                            }
                         }
                     }
-                }
+                };
+                data.forEach((item) => dfs(item, getNewRow(), []));
             };
 
-            data.forEach((item) => dfs(item, getNewRow(), []));
+            const fullRowList: Record<string, unknown>[] = [];
+            const partialRowList: Record<string, unknown>[] = [];
+
+            getData(fullRowList, "full");
+            getData(partialRowList, "partial");
+            const wb = xlsx.utils.book_new();
             const headers = exportQuery.definitions.reduce<string[]>(
                 (list, def) => list.concat(def.labels.join("/")),
                 [],
             );
-            const result = rowList.map((item) => {
-                const rowArray: unknown[] = [];
-                exportQuery.definitions.forEach((def) => {
-                    const key = def.fields.join("/");
-                    const value = item[key];
-                    rowArray.push(
-                        typeof value === "object"
-                            ? JSON.stringify(value)
-                            : value,
-                    );
+            const getWorkSheet = (sheetName: string, rowList: any[]) => {
+                const result = rowList.map((item) => {
+                    const rowArray: unknown[] = [];
+                    exportQuery.definitions.forEach((def) => {
+                        const key = def.fields.join("/");
+                        const value = item[key];
+                        rowArray.push(
+                            typeof value === "object"
+                                ? JSON.stringify(value)
+                                : value,
+                        );
+                    });
+                    return rowArray;
                 });
-                return rowArray;
-            });
 
-            const wb = xlsx.utils.book_new();
-            wb.SheetNames.push("Data");
-            const ws = xlsx.utils.aoa_to_sheet([headers, ...result]);
-            wb.Sheets[wb.SheetNames[0]] = ws;
+                wb.SheetNames.push(sheetName);
+                const ws = xlsx.utils.aoa_to_sheet([headers, ...result]);
+                wb.Sheets[wb.SheetNames[wb.SheetNames.length - 1]] = ws;
+            };
+
+            getWorkSheet("FULL_DATA", fullRowList);
+            getWorkSheet("PARTIAL_DATA", fullRowList);
+
             const buffer = xlsx.write(wb, {
                 type: "buffer",
                 compression: true,
