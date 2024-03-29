@@ -60,20 +60,19 @@ class SqlUtilLoader {
     getIncludeable<E>(
         population: CommonQueryDto<E>["population"],
     ): Includeable[] {
-        if (population) {
-            return population.map((p) => {
-                const include: Includeable = {
-                    association: p.path as string,
-                    attributes: this.getAttributes(p.fields),
-                    include: this.getIncludeable(p.population),
-                    separate: p.hasMany,
-                };
-                if (!include.include) {
-                    delete include.include;
-                }
-                return include;
-            });
-        }
+        population = population || [];
+        return population.map((p) => {
+            const include: Includeable = {
+                association: p.path as string,
+                attributes: this.getAttributes(p.fields),
+                include: this.getIncludeable(p.population),
+                separate: p.hasMany,
+            };
+            if (!include.include) {
+                delete include.include;
+            }
+            return include;
+        });
     }
 
     private getCriteria(value: unknown) {
@@ -447,6 +446,94 @@ class SqlUtilLoader {
         return res;
     }
 
+    private getRawValue(value: unknown) {
+        if (value == null) {
+            return "NULL";
+        }
+        switch (typeof value) {
+            case "bigint":
+            case "boolean":
+            case "number": {
+                return value.toString();
+            }
+            case "string":
+            case "symbol": {
+                return `'${String(value)}'`;
+            }
+            case "object": {
+                if (Array.isArray(value)) {
+                    return `(${value.map((item) => this.getRawValue(item))})`;
+                }
+                return "NULL";
+            }
+            default: {
+                return "NULL";
+            }
+        }
+    }
+
+    conditionToListRawQuery(condition: unknown) {
+        condition = condition || {};
+        return Object.keys(condition).map(
+            (map, key) => `"${key}" = ${this.getRawValue(condition[key])}`,
+        );
+    }
+
+    filterToListRawQuery(filter: FilterItemDto[]) {
+        filter = filter || [];
+        return filter
+            .map((item) => {
+                switch (item.operator) {
+                    case OperatorType.START_WITH: {
+                        return `"${String(item.field)}" ilike ${this.getRawValue(`${String(item.values?.[0])}%`)}`;
+                    }
+                    case OperatorType.END_WITH: {
+                        return `"${String(item.field)}" ilike ${this.getRawValue(`%${String(item.values?.[0])}`)}`;
+                    }
+                    case OperatorType.CONTAIN: {
+                        return `"${String(item.field)}" ilike ${this.getRawValue(`%${String(item.values?.[0])}%`)}`;
+                    }
+                    case OperatorType.NOT_CONTAIN: {
+                        return `"${String(item.field)}" not ilike ${this.getRawValue(`%${String(item.values?.[0])}%`)}`;
+                    }
+                    case OperatorType.EQUAL: {
+                        return `"${String(item.field)}" = ${this.getRawValue(item.values?.[0])}`;
+                    }
+                    case OperatorType.NOT_EQUAL: {
+                        return `"${String(item.field)}" != ${this.getRawValue(item.values?.[0])}`;
+                    }
+                    case OperatorType.LESS_EQUAL: {
+                        return `"${String(item.field)}" <= ${this.getRawValue(item.values?.[0])}`;
+                    }
+                    case OperatorType.LESS_THAN: {
+                        return `"${String(item.field)}" < ${this.getRawValue(item.values?.[0])}`;
+                    }
+                    case OperatorType.GREAT_EQUAL: {
+                        return `"${String(item.field)}" >= ${this.getRawValue(item.values?.[0])}`;
+                    }
+                    case OperatorType.GREAT_THAN: {
+                        return `"${String(item.field)}" > ${this.getRawValue(item.values?.[0])}`;
+                    }
+                    case OperatorType.INCLUDE: {
+                        return `"${String(item.field)}" in ${this.getRawValue(item.values)}`;
+                    }
+                    case OperatorType.NOT_INCLUDE: {
+                        return `"${String(item.field)}" not in ${this.getRawValue(item.values)}`;
+                    }
+                    case OperatorType.NULL: {
+                        return `"${String(item.field)}" is null`;
+                    }
+                    case OperatorType.NOT_NULL: {
+                        return `"${String(item.field)}" is not null`;
+                    }
+                    default: {
+                        return null;
+                    }
+                }
+            })
+            .filter(Boolean);
+    }
+
     getExportQuery<E extends BaseEntity>(
         condition: any,
         query: CommonQueryDto,
@@ -513,6 +600,8 @@ class SqlUtilLoader {
         };
 
         const includeNodes = dfs(treeRoot);
+        includeNodes.include = includeNodes.include || [];
+        includeNodes.include.push(...SqlUtil.getIncludeable(query?.population));
         Object.assign(finalQuery, includeNodes);
         finalQuery.transaction = exportQuery?.transaction;
         return finalQuery;
