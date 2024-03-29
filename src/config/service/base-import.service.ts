@@ -380,13 +380,14 @@ export class BaseImportService<
                 },
                 new Set<string>(),
             );
-
+            type DataType = "full" | "partial";
             const getData = (
                 rowList: Record<string, unknown>[],
-                type: "full" | "partial",
+                type: DataType,
             ) => {
-                const getNewRow = () => {
-                    const newRow = {};
+                const getNewRow = (row: unknown, dataType: DataType) => {
+                    const newRow =
+                        dataType === "partial" ? {} : _.cloneDeep<any>(row);
                     rowList.push(newRow);
                     return newRow;
                 };
@@ -424,7 +425,7 @@ export class BaseImportService<
                                 value.forEach((item, index) => {
                                     const currentRow =
                                         index > 0 && type === "partial"
-                                            ? getNewRow()
+                                            ? getNewRow(row, type)
                                             : row;
                                     const itemType = typeof item;
                                     if (
@@ -448,7 +449,7 @@ export class BaseImportService<
                         }
                     }
                 };
-                data.forEach((item) => dfs(item, getNewRow(), []));
+                data.forEach((item) => dfs(item, getNewRow({}, type), []));
             };
 
             const fullRowList: Record<string, unknown>[] = [];
