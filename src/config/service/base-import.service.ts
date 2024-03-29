@@ -424,9 +424,7 @@ export class BaseImportService<
                             } else {
                                 value.forEach((item, index) => {
                                     const currentRow =
-                                        index > 0 && type === "partial"
-                                            ? getNewRow(row, type)
-                                            : row;
+                                        index > 0 ? getNewRow(row, type) : row;
                                     const itemType = typeof item;
                                     if (
                                         itemType === "bigint" ||
