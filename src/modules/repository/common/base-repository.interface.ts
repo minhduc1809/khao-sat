@@ -77,7 +77,8 @@ type BasePopulateKey =
     | "getOne"
     | "getMany"
     | "getPage"
-    | "getBatch";
+    | "getBatch"
+    | "getExport";
 
 type BasePopulateOption<E extends BaseEntity> = {
     [key in BasePopulateKey]?: PopulationDto<E>[];
