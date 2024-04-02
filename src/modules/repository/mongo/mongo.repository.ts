@@ -336,7 +336,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         exportQuery: ExportQueryDto & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
         query = query || {};
-        query.population = query.population || this.option.populate?.getMany;
+        query.population = query.population || this.option.populate?.getExport;
         const finalQuery = MongoUtil.getExportQuery(
             conditions,
             query,
