@@ -454,7 +454,10 @@ export class BaseImportService<
             const partialRowList: Record<string, unknown>[] = [];
 
             getData(fullRowList, "full");
-            getData(partialRowList, "partial");
+            const needPartial = fullRowList.length > data.length;
+            if (needPartial) {
+                getData(partialRowList, "partial");
+            }
             const wb = xlsx.utils.book_new();
             const headers = exportQuery.definitions.reduce<string[]>(
                 (list, def) => list.concat(def.labels.join("/")),
@@ -481,7 +484,9 @@ export class BaseImportService<
             };
 
             getWorkSheet("FULL_DATA", fullRowList);
-            getWorkSheet("PARTIAL_DATA", partialRowList);
+            if (needPartial) {
+                getWorkSheet("PARTIAL_DATA", partialRowList);
+            }
 
             const buffer = xlsx.write(wb, {
                 type: "buffer",
