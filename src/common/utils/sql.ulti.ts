@@ -600,6 +600,7 @@ class SqlUtilLoader {
         };
 
         const includeNodes = dfs(treeRoot);
+        finalQuery.attributes = includeNodes.attributes;
         includeNodes.include = includeNodes.include || [];
         includeNodes.include.push(...SqlUtil.getIncludeable(query?.population));
         Object.assign(finalQuery, includeNodes);
