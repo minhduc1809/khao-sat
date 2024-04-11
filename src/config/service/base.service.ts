@@ -49,9 +49,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     }
 
     create(user: User, dto: Partial<E>, options?: BaseQueryOption<unknown>) {
-        return this.repository.create(dto as CreateDocument<E>, {
-            transaction: options?.transaction,
-        });
+        return this.repository.create(dto as CreateDocument<E>, options);
     }
 
     insertMany(
@@ -159,8 +157,9 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
 
     deleteMany(
         user: User,
-        conditions: QueryCondition<E> & BaseQueryOption<unknown>,
+        conditions: QueryCondition<E>,
+        query: BaseQueryOption<unknown>,
     ) {
-        return this.repository.deleteMany(conditions);
+        return this.repository.deleteMany(conditions, query);
     }
 }
