@@ -99,9 +99,20 @@ class SqlUtilLoader {
                     break;
                 }
                 case "$ne": {
-                    criteria = {
-                        [Op.ne]: valueCriteria,
-                    };
+                    switch (typeof valueCriteria) {
+                        case "boolean": {
+                            criteria = {
+                                [Op.not]: valueCriteria,
+                            };
+                            break;
+                        }
+                        default: {
+                            criteria = {
+                                [Op.ne]: valueCriteria,
+                            };
+                            break;
+                        }
+                    }
                     break;
                 }
                 case "$gt": {
@@ -267,7 +278,20 @@ class SqlUtilLoader {
                         break;
                     }
                     case OperatorType.NOT_EQUAL: {
-                        component = { [field]: { [Op.ne]: firstValue } };
+                        switch (typeof firstValue) {
+                            case "boolean": {
+                                component = {
+                                    [field]: { [Op.not]: firstValue },
+                                };
+                                break;
+                            }
+                            default: {
+                                component = {
+                                    [field]: { [Op.ne]: firstValue },
+                                };
+                                break;
+                            }
+                        }
                         break;
                     }
                     case OperatorType.LESS_EQUAL: {
