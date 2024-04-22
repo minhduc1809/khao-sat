@@ -49,7 +49,7 @@ class EntityDefinitionLoader {
             .map((item, index) => ({ item, index }))
             .sort(
                 (a, b) =>
-                    (b.item.order || 0) - (a.item.order || 0) ||
+                    (a.item.order || 0) - (b.item.order || 0) ||
                     a.index ||
                     b.index,
             )
