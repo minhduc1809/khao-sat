@@ -46,6 +46,14 @@ class EntityDefinitionLoader {
             Reflect.getMetadata(ENTITY_DEFINITION_KEY, entity) || [];
         return res
             .filter((definition) => definition.disableImport !== true)
+            .map((item, index) => ({ item, index }))
+            .sort(
+                (a, b) =>
+                    (b.item.order || 0) - (a.item.order || 0) ||
+                    a.index ||
+                    b.index,
+            )
+            .map((item) => item.item)
             .map((definition) => {
                 const { disableImport, propertyTarget, ...importDefinition } =
                     definition;
