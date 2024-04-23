@@ -47,6 +47,12 @@ export class BaseImportService<
         return EntityDefinition.getImportDefinition(entity);
     }
 
+    async getImportTemplateData(entity: Type<E>) {
+        const definition = EntityDefinition.getImportDefinition(entity);
+        const example = definition.map((d) => d.example ?? null);
+        return example;
+    }
+
     async getImportTemplate(
         user: User,
         entity: Type<E>,
@@ -56,7 +62,7 @@ export class BaseImportService<
         try {
             const definition = EntityDefinition.getImportDefinition(entity);
             const header = definition.map((d) => d.label);
-            const example = definition.map((d) => d.example ?? null);
+            const example = await this.getImportTemplateData(entity);
             const wb = new exceljs.Workbook();
             const dataSheet = wb.addWorksheet("Data", {
                 properties: {
