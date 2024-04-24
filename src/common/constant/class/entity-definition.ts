@@ -11,7 +11,7 @@ type EntityDefinitionFieldProps = Omit<
 >;
 
 class EntityDefinitionLoader {
-    private addDefinition = (target: any, definition: EntityDefinitionDto) => {
+    addDefinition = (target: any, definition: EntityDefinitionDto) => {
         const importList: EntityDefinitionDto[] =
             Reflect.getMetadata(ENTITY_DEFINITION_KEY, target.constructor) ||
             [];
