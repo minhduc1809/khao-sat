@@ -15,5 +15,5 @@ export const MAP_SETTING_ENTITY: { [key in SettingKey]?: Type<unknown> } = {
 export type SettingValue<T> = T extends SettingKey.INIT_DATA
     ? SettingInitData
     : T extends SettingKey.FILE_STORAGE
-    ? SettingFileStorage
-    : Record<string, unknown>;
+      ? SettingFileStorage
+      : Record<string, unknown>;

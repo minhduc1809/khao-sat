@@ -2,6 +2,7 @@
 import { ExportType, exportFileHelper } from "@common/constant";
 import { EntityDefinition } from "@common/constant/class/entity-definition";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
+import { ImportDefinitionDto } from "@common/dto/entity-definition/import-definition.dto";
 import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
@@ -47,7 +48,7 @@ export class BaseImportService<
         return EntityDefinition.getImportDefinition(entity);
     }
 
-    async getImportTemplateData(entity: Type<E>) {
+    private async getImportTemplateData(entity: Type<E>) {
         const definition = EntityDefinition.getImportDefinition(entity);
         const example = definition.map((d) => d.example ?? null);
         return example;
@@ -58,11 +59,29 @@ export class BaseImportService<
         entity: Type<E>,
         res: Response,
         next: NextFunction,
+        options?: {
+            definition?: ImportDefinitionDto[];
+            exampleData?: unknown[];
+        },
     ) {
+        options = options || {};
         try {
-            const definition = EntityDefinition.getImportDefinition(entity);
+            let { exampleData, definition } = options;
+            exampleData =
+                exampleData || (await this.getImportTemplateData(entity));
+            definition = (
+                definition || (await this.getImportDefinition(user, entity))
+            )
+                .map((item, index) => ({ item, index }))
+                .sort(
+                    (a, b) =>
+                        (a.item.order || 0) - (b.item.order || 0) ||
+                        a.index ||
+                        b.index,
+                )
+                .map((item) => item.item);
+            console.log(definition);
             const header = definition.map((d) => d.label);
-            const example = await this.getImportTemplateData(entity);
             const wb = new exceljs.Workbook();
             const dataSheet = wb.addWorksheet("Data", {
                 properties: {
@@ -70,7 +89,7 @@ export class BaseImportService<
                 },
             });
             const headerRow = dataSheet.addRow(header);
-            dataSheet.addRows([example]);
+            dataSheet.addRows(exampleData);
 
             // Validation
             headerRow.eachCell((cell, index) => {
@@ -192,6 +211,7 @@ export class BaseImportService<
     ): Promise<string[]> {
         const rowClass = plainToClass(RowClass, rowData.row);
         const errorData = validateSync(rowClass);
+        console.log(rowData.row, errorData);
         const defaultErrors = errorData.reduce(
             (list, e) => list.concat(Object.values(e.constraints)),
             [],
@@ -254,12 +274,14 @@ export class BaseImportService<
                                     await this.property.transaction.startTransaction();
                             }
                             try {
-                                const keys =
-                                    EntityDefinition.getImportDefinition(
-                                        RowClass,
-                                    )
+                                const keys = await this.getImportDefinition(
+                                    user,
+                                    RowClass,
+                                ).then((list) =>
+                                    list
                                         .filter((item) => item.key)
-                                        .map((item) => item.field);
+                                        .map((item) => item.field),
+                                );
                                 await this.insertRowData(
                                     doc,
                                     transaction,

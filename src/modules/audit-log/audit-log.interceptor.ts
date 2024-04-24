@@ -64,7 +64,7 @@ export class AuditLogInterceptor implements NestInterceptor {
                             auditLogProps?.action ||
                             `${req.method}${req.baseUrl}${req.route.path}`.toLowerCase(),
                         ip:
-                            req.headers["x-forwarded-for"].toString() ||
+                            req.headers["x-forwarded-for"]?.toString() ||
                             req.socket.remoteAddress ||
                             req.ip,
                         data: req.body,
