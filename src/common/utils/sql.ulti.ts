@@ -108,7 +108,9 @@ class SqlUtilLoader {
                         }
                         default: {
                             criteria = {
-                                [Op.ne]: valueCriteria,
+                                [Op.is]: literal(
+                                    `distinct from ${this.getRawValue(valueCriteria)}`,
+                                ),
                             };
                             break;
                         }
@@ -287,7 +289,11 @@ class SqlUtilLoader {
                             }
                             default: {
                                 component = {
-                                    [field]: { [Op.ne]: firstValue },
+                                    [field]: {
+                                        [Op.is]: literal(
+                                            `distinct from ${this.getRawValue(firstValue)}`,
+                                        ),
+                                    },
                                 };
                                 break;
                             }
@@ -524,7 +530,7 @@ class SqlUtilLoader {
                         return `"${String(item.field)}" = ${this.getRawValue(item.values?.[0])}`;
                     }
                     case OperatorType.NOT_EQUAL: {
-                        return `"${String(item.field)}" != ${this.getRawValue(item.values?.[0])}`;
+                        return `"${String(item.field)}" is distinct from ${this.getRawValue(item.values?.[0])}`;
                     }
                     case OperatorType.LESS_EQUAL: {
                         return `"${String(item.field)}" <= ${this.getRawValue(item.values?.[0])}`;
