@@ -1,8 +1,5 @@
-import { Global, Module } from "@nestjs/common";
-import { SequelizeModule } from "@nestjs/sequelize";
-import { SequelizeModel } from "./sequelize/common/sequelize-model";
-import { SequelizeService } from "./sequelize/sequelize.service";
 import MongooseSchemaProvider from "@module/repository/mongo/mongoose-model-provider";
+import { Global, Module } from "@nestjs/common";
 
 import MongooseModel from "./mongo/mongoose-model";
 
