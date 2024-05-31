@@ -235,7 +235,6 @@ export function BaseControllerFactory<E extends BaseEntity>(
 
         @BaseRouteSetup("updateByIds", config, "put")
         @ApiBody({ type: updateManyIdsDto })
-        @ApiRecordResponse(entity)
         @UsePipes(updateManyByIdsPipe)
         async updateManyByIds(
             @ReqUser() user: User,
@@ -252,11 +251,10 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("deleteByIds", config, "delete")
-        @ApiRecordResponse(entity)
         @UsePipes(deleteManyByIdsPipe)
         async deleteManyByIds(
             @ReqUser() user: User,
-            dto: DeleteManyByIdsDto,
+            @Body() dto: DeleteManyByIdsDto,
             @RequestQuery() query: DeleteManyQuery,
         ) {
             return this.service.deleteManyByIds(user, dto, query);

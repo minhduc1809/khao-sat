@@ -147,7 +147,6 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         dto: { ids: string[]; update: UpdateDocument<E> },
         query?: UpdateManyQuery<E>,
     ) {
-        console.log("???", dto);
         return this.repository.updateMany(
             { _id: { $in: dto.ids } },
             dto.update,
