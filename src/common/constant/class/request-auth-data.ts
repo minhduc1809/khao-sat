@@ -1,9 +1,12 @@
-import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
+import {
+    AccessJwtPayload,
+    AccessSsoJwtPayload,
+} from "@module/auth/auth.interface";
 import { User } from "@module/user/entities/user.entity";
 
 export class RequestAuthData {
     constructor(
-        private payload: AccessSsoJwtPayload,
+        private payload: AccessJwtPayload | AccessSsoJwtPayload,
         private userQuery: () => Promise<User>,
         private user: User = undefined,
     ) {}

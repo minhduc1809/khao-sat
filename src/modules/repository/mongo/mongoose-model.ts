@@ -4,6 +4,8 @@ import { ImportSessionSchema } from "@module/import-session/entities/import-sess
 import { IncrementSchema } from "@module/increment/entities/increment.entity";
 import { NotificationSchema } from "@module/notification/entities/notification.entity";
 import { OneSignalUserSchema } from "@module/one-signal/entities/one-signal-user.entity";
+import { HamSinhMaSchema } from "@module/quy-tac-ma/entities/ham-sinh-ma.entity";
+import { QuyTacMaSchema } from "@module/quy-tac-ma/entities/quy-tac-ma.entity";
 import { SettingSchema } from "@module/setting/entities/setting.entity";
 import { TopicSchema } from "@module/topic/entities/topic.entity";
 import { UserTopicSchema } from "@module/topic/entities/user-topic.entity";
@@ -21,6 +23,8 @@ const SCHEMA_LIST: Schema[] = [
     IncrementSchema,
     ImportSessionSchema,
     AuditLogSchema,
+    HamSinhMaSchema,
+    QuyTacMaSchema,
 ];
 
 const MongooseModel = MongooseModule.forFeature(

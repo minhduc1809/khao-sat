@@ -1,7 +1,9 @@
 import { Entity } from "@module/repository";
 import { IsEnum, IsIn, IsOptional, IsString } from "class-validator";
 import { LoaiCauHinhMa } from "../common/constant";
+import { Schema, SchemaFactory } from "@nestjs/mongoose";
 
+@Schema({ _id: false })
 export class CauHinhMa {
     @IsEnum(LoaiCauHinhMa)
     loai: LoaiCauHinhMa;
@@ -30,3 +32,5 @@ export class CauHinhMa {
     @IsOptional()
     hamSinh?: string;
 }
+
+export const CauHinhMaSchema = SchemaFactory.createForClass(CauHinhMa);

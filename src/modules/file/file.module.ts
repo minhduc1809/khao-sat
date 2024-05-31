@@ -8,7 +8,7 @@ import { MulterConfigService } from "./common/multer-config.service";
 import { FilePublicController } from "./file-public.controller";
 import { FileController } from "./file.controller";
 import { FileService } from "./file.service";
-import { FileSqlRepository } from "./repository/file-sql.repository";
+import { FileMongoRepository } from "./repository/file-mongo.repository";
 
 @Module({
     imports: [
@@ -20,7 +20,7 @@ import { FileSqlRepository } from "./repository/file-sql.repository";
     ],
     providers: [
         FileService,
-        RepositoryProvider(Entity.FILE, FileSqlRepository),
+        RepositoryProvider(Entity.FILE, FileMongoRepository),
     ],
     controllers: [FileController, FilePublicController],
 })

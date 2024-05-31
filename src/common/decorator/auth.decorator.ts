@@ -1,5 +1,6 @@
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
-import { JwtSsoGuard } from "@common/guard/jwt-sso.guard";
+import { JwtAuthGuard } from "@common/guard/jwt-auth.guard";
+import { SystemRoleGuard } from "@common/guard/system-role.guard";
 import { ApiError } from "@config/exception/api-error";
 import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { SystemRole } from "@module/user/common/constant";
@@ -21,9 +22,9 @@ export const AllowSystemRoles = (...systemRoles: SystemRole[]) => {
 export const Authorization = () =>
     applyDecorators(
         UseGuards(
-            // JwtAuthGuard,
-            JwtSsoGuard,
-            // SystemRoleGuard,
+            JwtAuthGuard,
+            // JwtSsoGuard,
+            SystemRoleGuard,
         ),
         ApiBearerAuth(),
     );

@@ -4,8 +4,8 @@ import { HttpExceptionFilter } from "@config/exception/http-exception.filter";
 import { AuditLogInterceptor } from "@module/audit-log/audit-log.interceptor";
 import { MicroserviceModule } from "@module/microservice/microservice.module";
 import { MinioModule } from "@module/minio/minio.module";
+import { MongooseConfigService } from "@module/repository/mongo/mongoose-config.service";
 import { RepositoryModule } from "@module/repository/repository.module";
-import { SequelizeConfigService } from "@module/repository/sequelize/sequelize-config.service";
 import { BullModule } from "@nestjs/bull";
 import {
     DynamicModule,
@@ -15,7 +15,7 @@ import {
 } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
-import { SequelizeModule } from "@nestjs/sequelize";
+import { MongooseModule } from "@nestjs/mongoose";
 import { AcceptLanguageResolver, I18nModule, QueryResolver } from "nestjs-i18n";
 import path from "path";
 
@@ -47,14 +47,14 @@ export const DefaultModules: Array<
         load: [configuration],
         isGlobal: true,
     }),
-    // MongooseModule.forRootAsync({
-    //     useClass: MongooseConfigService,
-    //     inject: [ConfigService],
-    // }),
-    SequelizeModule.forRootAsync({
-        useClass: SequelizeConfigService,
+    MongooseModule.forRootAsync({
+        useClass: MongooseConfigService,
         inject: [ConfigService],
     }),
+    // SequelizeModule.forRootAsync({
+    //     useClass: SequelizeConfigService,
+    //     inject: [ConfigService],
+    // }),
     RepositoryModule,
     MicroserviceModule,
     MinioModule,
