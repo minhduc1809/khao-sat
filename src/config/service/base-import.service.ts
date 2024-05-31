@@ -250,6 +250,9 @@ export class BaseImportService<
             validate = await Promise.all(
                 rows.map((rowData, index) =>
                     limit(async () => {
+                        Logger.debug(
+                            `Importing row ${index + 1} / ${rows.length}`,
+                        );
                         const [defaultErrors, { doc, errors }] =
                             await Promise.all([
                                 this.defaultValidateRowType(rowData, RowClass),
