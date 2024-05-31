@@ -335,7 +335,10 @@ export class BaseImportService<
             if (options?.dryRun === true) {
                 await this.property.transaction.abortTransaction(transaction);
             }
-            Logger.debug("Import finished", RowClass.name);
+            Logger.debug(
+                `Import finished (${options.dryRun ? "Validate" : "Insert"})`,
+                RowClass.name,
+            );
             return {
                 error,
                 validate,
