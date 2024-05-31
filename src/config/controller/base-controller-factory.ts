@@ -1,4 +1,11 @@
-import { GetManyQuery, GetOneQuery, GetPageQuery } from "@common/constant";
+/* eslint-disable max-classes-per-file */
+import {
+    DeleteManyQuery,
+    GetManyQuery,
+    GetOneQuery,
+    GetPageQuery,
+    UpdateManyQuery,
+} from "@common/constant";
 import { EntityDefinition } from "@common/constant/class/entity-definition";
 import {
     ApiCondition,
@@ -12,6 +19,7 @@ import {
     RequestCondition,
     RequestQuery,
 } from "@common/decorator/query.decorator";
+import { DeleteManyByIdsDto } from "@common/dto/delete-many-by-ids.dto";
 import { EntityDefinitionDto } from "@common/dto/entity-definition/entity-definition.dto";
 import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
@@ -34,15 +42,28 @@ import {
 } from "@module/repository/common/base-repository.interface";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
-import { Body, Next, Param, Query, Res, Type, UsePipes } from "@nestjs/common";
-import { ApiBody, PickType } from "@nestjs/swagger";
+import {
+    Body,
+    Type as ClassType,
+    Next,
+    Param,
+    Query,
+    Res,
+    UsePipes,
+} from "@nestjs/common";
+import { ApiBody, ApiProperty, PartialType, PickType } from "@nestjs/swagger";
+import { Type } from "class-transformer";
+import { IsString, ValidateNested } from "class-validator";
 import { NextFunction, Response } from "express";
 
+const ClassName = (name: string, cls: ClassType) =>
+    ({ [name]: class extends cls {} })[name];
+
 export function BaseControllerFactory<E extends BaseEntity>(
-    entity: Type<E>,
-    conditionDto: Type<unknown>,
-    createDto: Type<unknown>,
-    updateDto: Type<unknown>,
+    entity: ClassType<E>,
+    conditionDto: ClassType<unknown>,
+    createDto: ClassType<unknown>,
+    updateDto: ClassType<unknown>,
     config: BaseControllerConfig = {
         authorize: true,
         routes: {
@@ -64,7 +85,13 @@ export function BaseControllerFactory<E extends BaseEntity>(
             updateById: {
                 roles: [SystemRole.ADMIN],
             },
+            updateByIds: {
+                roles: [SystemRole.ADMIN],
+            },
             deleteById: {
+                roles: [SystemRole.ADMIN],
+            },
+            deleteByIds: {
                 roles: [SystemRole.ADMIN],
             },
             importDefinition: {
@@ -93,6 +120,29 @@ export function BaseControllerFactory<E extends BaseEntity>(
 ): new (
     service: BaseService<E, BaseRepository<E, unknown>>,
 ) => BaseController<E> {
+    conditionDto = conditionDto || PartialType(entity);
+    createDto =
+        createDto || ClassName(`Create${entity.name}DefaultDto`, entity);
+    updateDto =
+        updateDto ||
+        ClassName(`Update${entity.name}DefaultDto`, PartialType(entity));
+
+    class UpdateManyByIdsDto {
+        @IsString({ each: true })
+        @ApiProperty({ type: [String] })
+        ids: string[];
+
+        @ApiProperty({ type: updateDto })
+        @ValidateNested()
+        @Type(() => updateDto)
+        update: UpdateDocument<E>;
+    }
+
+    const updateManyIdsDto = ClassName(
+        `UpdateMany${entity.name}IdsDto`,
+        UpdateManyByIdsDto,
+    );
+
     const createPipe = new AbstractValidationPipe(
         { whitelist: true },
         { body: createDto },
@@ -100,6 +150,14 @@ export function BaseControllerFactory<E extends BaseEntity>(
     const updatePipe = new AbstractValidationPipe(
         { whitelist: true },
         { body: updateDto },
+    );
+    const updateManyByIdsPipe = new AbstractValidationPipe(
+        { whitelist: true },
+        { body: UpdateManyByIdsDto },
+    );
+    const deleteManyByIdsPipe = new AbstractValidationPipe(
+        { whitelist: true },
+        { body: DeleteManyByIdsDto },
     );
 
     @BaseControllerSetup(config)
@@ -175,10 +233,33 @@ export function BaseControllerFactory<E extends BaseEntity>(
             return this.service.updateById(user, id, dto);
         }
 
+        @BaseRouteSetup("updateByIds", config, "put")
+        @ApiBody({ type: updateManyIdsDto })
+        @ApiRecordResponse(entity)
+        @UsePipes(updateManyByIdsPipe)
+        async updateManyByIds(
+            @ReqUser() user: User,
+            @Body() dto: UpdateManyByIdsDto,
+            @RequestQuery() query: UpdateManyQuery,
+        ) {
+            return this.service.updateManyByIds(user, dto, query);
+        }
+
         @BaseRouteSetup("deleteById", config, "delete")
         @ApiRecordResponse(entity)
         async deleteById(@ReqUser() user: User, @Param("id") id: string) {
             return this.service.deleteById(user, id);
+        }
+
+        @BaseRouteSetup("deleteByIds", config, "delete")
+        @ApiRecordResponse(entity)
+        @UsePipes(deleteManyByIdsPipe)
+        async deleteManyByIds(
+            @ReqUser() user: User,
+            dto: DeleteManyByIdsDto,
+            @RequestQuery() query: DeleteManyQuery,
+        ) {
+            return this.service.deleteManyByIds(user, dto, query);
         }
 
         @BaseRouteSetup("importDefinition", config, "get")

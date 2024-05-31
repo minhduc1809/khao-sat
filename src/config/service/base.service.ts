@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import {
     CreateQuery,
+    DeleteManyQuery,
     DeleteOneQuery,
     GetByIdQuery,
     GetManyQuery,
@@ -10,6 +11,7 @@ import {
     UpdateManyQuery,
     UpdateOneQuery,
 } from "@common/constant";
+import { DeleteManyByIdsDto } from "@common/dto/delete-many-by-ids.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ApiError } from "@config/exception/api-error";
 import { ErrorCode } from "@config/exception/error-code";
@@ -140,6 +142,19 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return this.repository.updateMany(conditions, update, query);
     }
 
+    updateManyByIds(
+        user: User,
+        dto: { ids: string[]; update: UpdateDocument<E> },
+        query?: UpdateManyQuery<E>,
+    ) {
+        console.log("???", dto);
+        return this.repository.updateMany(
+            { _id: { $in: dto.ids } },
+            dto.update,
+            query,
+        );
+    }
+
     async deleteById(user: User, id: string, query?: BaseQueryOption<unknown>) {
         const res = await this.repository.deleteById(id, query);
         if (!res && this.property.notFoundCode) {
@@ -148,10 +163,18 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         return res;
     }
 
+    async deleteManyByIds(
+        user: User,
+        dto: DeleteManyByIdsDto,
+        query?: DeleteManyQuery<E>,
+    ) {
+        return this.repository.deleteMany({ _id: { $in: dto.ids } }, query);
+    }
+
     async deleteOne(
         user: User,
         conditions: QueryCondition<E>,
-        query?: DeleteOneQuery<E> & BaseQueryOption<unknown>,
+        query?: DeleteOneQuery<E>,
     ) {
         const res = await this.repository.deleteOne(conditions, query);
         if (!res && this.property.notFoundCode) {

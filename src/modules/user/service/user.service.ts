@@ -14,6 +14,9 @@ import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { SystemRole } from "../common/constant";
 import { User } from "../entities/user.entity";
+import { ApiError } from "@config/exception/api-error";
+import { ChangePasswordDto } from "../dto/change-password.dto";
+import bcrypt from "bcryptjs";
 
 @Injectable()
 export class UserService
@@ -98,22 +101,22 @@ export class UserService
         }
     }
 
-    // async changePasswordMe(user: User, dto: ChangePasswordDto) {
-    //     const correctOldPassword = await this.comparePassword(
-    //         user,
-    //         dto.oldPass,
-    //     );
-    //     if (!correctOldPassword) {
-    //         throw ApiError.BadRequest("error-old-password-wrong");
-    //     }
-    //     user.password = await createUserPassword(dto.newPass);
-    //     const res = await this.userRepository.updateById(user._id, {
-    //         password: dto.oldPass,
-    //     });
-    //     return res;
-    // }
+    async changePasswordMe(user: User, dto: ChangePasswordDto) {
+        const correctOldPassword = await this.comparePassword(
+            user,
+            dto.oldPass,
+        );
+        if (!correctOldPassword) {
+            throw ApiError.BadRequest("error-old-password-wrong");
+        }
+        user.password = await createUserPassword(dto.newPass);
+        const res = await this.userRepository.updateById(user._id, {
+            password: dto.oldPass,
+        });
+        return res;
+    }
 
-    // async comparePassword(user: User, password: string) {
-    //     return bcrypt.compare(password, user.password);
-    // }
+    async comparePassword(user: User, password: string) {
+        return bcrypt.compare(password, user.password);
+    }
 }
