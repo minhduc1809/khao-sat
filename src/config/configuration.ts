@@ -129,7 +129,7 @@ export default (): Configuration => {
     };
 
     const mongodb: Configuration["mongodb"] = {
-        uri: getEnv("MONGODB_URI"),
+        uri: getEnv("DB_URI"),
     };
     const microserviceGrpcHost = getEnv("MICROSERVICE_GRPC_HOST", "0.0.0.0");
     const microserviceGrpcPort = getEnv("MICROSERVICE_GRPC_PORT", "3001");
