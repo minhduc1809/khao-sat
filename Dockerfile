@@ -27,4 +27,4 @@ RUN npm pkg delete scripts.prepare && npm install -only=prod
 
 COPY --from=builder /app/dist ./dist
 
-ENTRYPOINT npx sequelize-cli db:seed:all --debug && npx sequelize-cli db:migrate --debug && node dist/main
+ENTRYPOINT node dist/main
