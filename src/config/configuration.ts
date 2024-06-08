@@ -128,9 +128,6 @@ export default (): Configuration => {
         master: getEnv("SERVER_MASTER", "0"),
     };
 
-    const mongodb: Configuration["mongodb"] = {
-        uri: getEnv("DB_URI"),
-    };
     const microserviceGrpcHost = getEnv("MICROSERVICE_GRPC_HOST", "0.0.0.0");
     const microserviceGrpcPort = getEnv("MICROSERVICE_GRPC_PORT", "3001");
 
@@ -168,6 +165,9 @@ export default (): Configuration => {
         refreshExp: Number(getEnv("JWT_REFRESH_EXP")) || undefined,
     };
 
+    const mongodb: Configuration["mongodb"] = {
+        uri: getEnv("MONGODB_URI") || getEnv("DB_URI"),
+    };
     if (!mongodb.uri) {
         mongodb.host = getEnv("MONGODB_HOST", "localhost");
         mongodb.port = Number(getEnv("MONGODB_PORT"));
