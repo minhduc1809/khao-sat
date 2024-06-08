@@ -41,6 +41,7 @@ import {
     CreateDocument,
     QueryCondition,
 } from "../common/base-repository.interface";
+import { Type } from "@nestjs/common";
 
 export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E, Transaction>
@@ -377,6 +378,7 @@ export abstract class SqlRepository<E extends BaseEntity>
     }
 
     async getExport(
+        entity: Type<E>,
         conditions: QueryCondition<E>,
         query: CommonQueryDto,
         exportQuery: ExportQueryDto & BaseQueryOption<Transaction>,
@@ -384,6 +386,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         query = query || {};
         query.population = query.population || this.option.populate?.getExport;
         const finalQuery = SqlUtil.getExportQuery(
+            entity,
             conditions,
             query,
             exportQuery,

@@ -21,6 +21,7 @@ import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { PopulationDto } from "@common/dto/population.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { Type } from "@nestjs/common";
 
 export type CreateDocument<E extends BaseEntity> = Partial<E>;
 
@@ -177,6 +178,7 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
     ): Promise<number>;
 
     getExport(
+        entity: Type<E>,
         conditions: any,
         query: CommonQueryDto<E> & BaseQueryOption<T>,
         exportQuery: ExportQueryDto,

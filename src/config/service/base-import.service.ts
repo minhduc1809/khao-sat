@@ -80,7 +80,6 @@ export class BaseImportService<
                         b.index,
                 )
                 .map((item) => item.item);
-            console.log(definition);
             const header = definition.map((d) => d.label);
             const wb = new exceljs.Workbook();
             const dataSheet = wb.addWorksheet("Data", {
@@ -211,7 +210,6 @@ export class BaseImportService<
     ): Promise<string[]> {
         const rowClass = plainToClass(RowClass, rowData.row);
         const errorData = validateSync(rowClass);
-        console.log(rowData.row, errorData);
         const defaultErrors = errorData.reduce(
             (list, e) => list.concat(Object.values(e.constraints)),
             [],
@@ -285,6 +283,7 @@ export class BaseImportService<
                                         .filter((item) => item.key)
                                         .map((item) => item.field),
                                 );
+                                Logger.debug(`${index + 1} / ${rows.length}`);
                                 await this.insertRowData(
                                     doc,
                                     transaction,
@@ -399,6 +398,7 @@ export class BaseImportService<
         try {
             const now = moment().format("YYYY-MM-DD_HH-mm-ss");
             const data = await this.repository.getExport(
+                entity,
                 conditions,
                 query,
                 exportQuery,

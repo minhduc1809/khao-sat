@@ -8,5 +8,7 @@ export class EntityDefinitionDto {
     required?: boolean;
     example?: string | number | boolean;
     disableImport?: boolean;
+    disableExport?: boolean;
+    object?: boolean;
     order?: number;
 }

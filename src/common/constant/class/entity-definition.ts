@@ -65,7 +65,10 @@ class EntityDefinitionLoader {
 
     getExportDefinition(
         entity: Type,
-        parentData: Pick<ExportDefinitionDto, "fields" | "labels"> = {
+        parentData: Pick<
+            ExportDefinitionDto,
+            "fields" | "labels" | "object"
+        > = {
             fields: [],
             labels: [],
         },
@@ -83,12 +86,13 @@ class EntityDefinitionLoader {
                 propertyTarget,
                 type,
                 disableImport,
+                object,
             } = definition;
             const fields = parentData.fields.concat(field);
             const labels = parentData.labels.concat(label);
             const children: ExportDefinitionDto[] = this.getExportDefinition(
                 propertyTarget,
-                { fields, labels },
+                { fields, labels, object },
             );
             const exportDefinition: ExportDefinitionDto = {
                 // field,
@@ -99,6 +103,7 @@ class EntityDefinitionLoader {
                 type,
                 children,
                 disableImport,
+                object,
             };
             return exportDefinition;
         });
