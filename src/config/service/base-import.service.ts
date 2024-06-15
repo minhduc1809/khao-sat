@@ -41,6 +41,8 @@ export class BaseImportService<
         private readonly repository: R,
         private readonly property: {
             transaction: BaseTransaction;
+            useTransactionInsert?: boolean;
+            useSavepoint?: boolean;
         },
     ) {}
 
@@ -233,6 +235,11 @@ export class BaseImportService<
         let error = false;
         let validate: ImportResultDto["validate"];
         let transaction: unknown;
+
+        let { useSavepoint, useTransactionInsert } = this.property;
+        useSavepoint = useSavepoint ?? true;
+        useTransactionInsert = useTransactionInsert ?? true;
+
         if (options?.dryRun === true) {
             transaction = await this.property.transaction.startTransaction();
         }
@@ -264,15 +271,19 @@ export class BaseImportService<
                         if (rowErrors.length === 0) {
                             let savepoint: unknown;
                             if (options?.dryRun === true) {
-                                savepoint =
-                                    await this.property.transaction.startTransaction(
-                                        {
-                                            transaction,
-                                        },
-                                    );
+                                if (useSavepoint) {
+                                    savepoint =
+                                        await this.property.transaction.startTransaction(
+                                            {
+                                                transaction,
+                                            },
+                                        );
+                                }
                             } else {
-                                transaction =
-                                    await this.property.transaction.startTransaction();
+                                if (useTransactionInsert) {
+                                    transaction =
+                                        await this.property.transaction.startTransaction();
+                                }
                             }
                             try {
                                 const keys = await this.getImportDefinition(
@@ -295,31 +306,36 @@ export class BaseImportService<
                                     },
                                 );
                                 if (!options?.dryRun) {
-                                    await this.property.transaction.commitTransaction(
-                                        transaction,
-                                    );
+                                    if (useTransactionInsert) {
+                                        await this.property.transaction.commitTransaction(
+                                            transaction,
+                                        );
+                                    }
                                 }
                             } catch (err) {
                                 if (options?.dryRun === true) {
-                                    await this.property.transaction.abortTransaction(
-                                        savepoint,
-                                    );
+                                    if (useSavepoint) {
+                                        await this.property.transaction.abortTransaction(
+                                            savepoint,
+                                        );
+                                    } else {
+                                        await this.property.transaction.abortTransaction(
+                                            transaction,
+                                        );
+                                        transaction =
+                                            await this.property.transaction.startTransaction();
+                                    }
                                 } else {
-                                    await this.property.transaction.abortTransaction(
-                                        transaction,
-                                    );
+                                    if (useTransactionInsert) {
+                                        await this.property.transaction.abortTransaction(
+                                            transaction,
+                                        );
+                                    }
                                 }
                                 console.error(err);
                                 const dataErrors =
                                     this.repository.getRepositoryErrors(err);
                                 rowErrors.push(...dataErrors);
-                                if (options?.dryRun === true) {
-                                    await this.property.transaction.abortTransaction(
-                                        transaction,
-                                    );
-                                    transaction =
-                                        await this.property.transaction.startTransaction();
-                                }
                             }
                         }
                         error = error || rowErrors.length > 0;
@@ -343,8 +359,16 @@ export class BaseImportService<
                 validate,
             };
         } catch (err) {
+            console.error("Error validate", err);
             if (options?.dryRun === true) {
-                await this.property.transaction.abortTransaction(transaction);
+                await this.property.transaction
+                    .abortTransaction(transaction)
+                    .catch((errTransaction) => {
+                        console.error(
+                            "Error aborting transaction validate",
+                            errTransaction,
+                        );
+                    });
             }
             throw err;
         }
