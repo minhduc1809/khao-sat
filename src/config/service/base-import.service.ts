@@ -43,6 +43,7 @@ export class BaseImportService<
             transaction: BaseTransaction;
             useTransactionInsert?: boolean;
             useSavepoint?: boolean;
+            concurentInsert?: number;
         },
     ) {}
 
@@ -236,16 +237,18 @@ export class BaseImportService<
         let validate: ImportResultDto["validate"];
         let transaction: unknown;
 
-        let { useSavepoint, useTransactionInsert } = this.property;
+        let { useSavepoint, useTransactionInsert, concurentInsert } =
+            this.property;
         useSavepoint = useSavepoint ?? true;
         useTransactionInsert = useTransactionInsert ?? true;
+        concurentInsert = concurentInsert ?? 1;
 
         if (options?.dryRun === true) {
             transaction = await this.property.transaction.startTransaction();
         }
         try {
             const { query, params } = options || {};
-            const limit = pLimit(1);
+            const limit = pLimit(options?.dryRun ? 1 : concurentInsert);
             const rowDataList = dto.rows.map((row, index) => ({ row, index }));
             const { rows, context } = await this.preprocessImport(
                 rowDataList,
