@@ -85,9 +85,15 @@ export class FileService implements OnApplicationBootstrap {
                 data = `${Date.now()}_${v4()}${extname(
                     file.originalname,
                 ).toLowerCase()}`;
-                await this.minioClient.putObject(bucket, data, file.buffer, {
-                    filename: encodeURIComponent(filename),
-                });
+                await this.minioClient.putObject(
+                    bucket,
+                    data,
+                    file.buffer,
+                    file.size,
+                    {
+                        filename: encodeURIComponent(filename),
+                    },
+                );
                 break;
             }
             default: {
