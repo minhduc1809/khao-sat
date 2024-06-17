@@ -38,12 +38,18 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
             notFoundCode?: ErrorCode;
             transaction?: BaseTransaction;
             importService?: BaseImportService<E, R>;
+            useTransactionInsert?: boolean;
+            useSavepoint?: boolean;
+            concurentInsert?: number;
         } = {},
     ) {
         this.property.importService =
             this.property.importService ||
             new BaseImportService(repository, {
                 transaction: this.property.transaction,
+                useTransactionInsert: this.property.useTransactionInsert,
+                useSavepoint: this.property.useSavepoint,
+                concurentInsert: this.property.concurentInsert,
             });
     }
 
