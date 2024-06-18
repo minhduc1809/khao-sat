@@ -22,6 +22,7 @@ import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { SqlUtil } from "@common/utils/sql.ulti";
+import { Type } from "@nestjs/common";
 import {
     BaseError,
     DatabaseError,
@@ -41,7 +42,6 @@ import {
     CreateDocument,
     QueryCondition,
 } from "../common/base-repository.interface";
-import { Type } from "@nestjs/common";
 
 export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E, Transaction>
@@ -123,13 +123,12 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: GetPageQuery & BaseQueryOption<Transaction>,
     ): Promise<PageableDto<E>> {
+        const populate = query?.population || this.option?.populate?.getPage;
         const [rows, count] = await Promise.all([
             await this.model
                 .findAll({
                     where: SqlUtil.getCondition(conditions, query?.filters),
-                    include: SqlUtil.getIncludeable(
-                        query?.population || this.option?.populate?.getPage,
-                    ),
+                    include: SqlUtil.getIncludeable(populate),
                     attributes: SqlUtil.getAttributes(query?.select),
                     offset: query?.skip,
                     limit: query?.limit,
@@ -139,7 +138,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                 .then((list) => list.map((row) => row.toJSON())),
             await this.model.count({
                 where: SqlUtil.getCondition(conditions, query?.filters),
-                include: SqlUtil.getIncludeable(query?.population),
+                include: SqlUtil.getIncludeable(populate),
                 transaction: query?.transaction,
                 col: this.model.primaryKeyAttribute,
                 distinct: true,
