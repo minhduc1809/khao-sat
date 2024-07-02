@@ -4,6 +4,7 @@ import { applyDecorators, Controller, HttpStatus, Type } from "@nestjs/common";
 import {
     ApiExtraModels,
     ApiOperation,
+    ApiParam,
     ApiQuery,
     ApiResponse,
     ApiResponseOptions,
@@ -23,6 +24,12 @@ function generateDocument(
     const decorators: MethodDecorator[] = [];
     if (document?.operator) {
         decorators.push(ApiOperation(document.operator));
+    }
+    if (document?.param) {
+        decorators.push(...document.param.map((item) => ApiParam(item)));
+    }
+    if (document?.query) {
+        decorators.push(...document.query.map((item) => ApiQuery(item)));
     }
     let responseOptions: ApiResponseOptions = {
         status: document?.response?.status ?? HttpStatus.OK,

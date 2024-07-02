@@ -12,7 +12,12 @@ import { QueryCondition } from "@module/repository/common/base-repository.interf
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
 import { HttpStatus, Type } from "@nestjs/common";
-import { ApiOperationOptions, ApiResponseOptions } from "@nestjs/swagger";
+import {
+    ApiOperationOptions,
+    ApiParamOptions,
+    ApiQueryOptions,
+    ApiResponseOptions,
+} from "@nestjs/swagger";
 import { NextFunction, Response } from "express";
 
 export interface BaseImportController<E extends BaseEntity> {
@@ -102,6 +107,8 @@ export interface BaseRouteConfig {
     auditLog?: { enable: true } & AuditLogProps;
     document?: {
         operator?: ApiOperationOptions;
+        param?: Array<ApiParamOptions>;
+        query?: Array<ApiQueryOptions>;
         response?: ApiResponseOptions;
         errorResponses?: Array<{ statusCode: HttpStatus; errors: ErrorData[] }>;
     };
