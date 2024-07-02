@@ -91,13 +91,8 @@ export interface BaseImportControllerConfig
     import?: {
         dto?: Type<any>;
     };
-    path?: {
-        importDefinition?: string;
-        importXlsxTemplate?: string;
-        importValidate?: string;
-        importInsert?: string;
-        exportDefinition?: string;
-        exportXlsx?: string;
+    routes?: {
+        [key in BaseImportRoute]?: BaseRouteConfig;
     };
 }
 
@@ -112,6 +107,14 @@ export interface BaseRouteConfig {
     };
 }
 
+export type BaseImportRoute =
+    | "importDefinition"
+    | "importXlsxTemplate"
+    | "importValidate"
+    | "importInsert"
+    | "exportDefinition"
+    | "exportXlsx";
+
 export type BaseRoute =
     | "create"
     | "getMany"
@@ -122,9 +125,4 @@ export type BaseRoute =
     | "updateByIds"
     | "deleteById"
     | "deleteByIds"
-    | "importDefinition"
-    | "importXlsxTemplate"
-    | "importValidate"
-    | "importInsert"
-    | "exportDefinition"
-    | "exportXlsx";
+    | BaseImportRoute;

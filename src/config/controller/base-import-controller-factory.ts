@@ -6,7 +6,7 @@ import {
     ApiListResponse,
     ApiRecordResponse,
 } from "@common/decorator/api.decorator";
-import { AllowSystemRoles, ReqUser } from "@common/decorator/auth.decorator";
+import { ReqUser } from "@common/decorator/auth.decorator";
 import {
     RequestCondition,
     RequestQuery,
@@ -16,7 +16,10 @@ import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { BaseImportDto } from "@common/interface/base-import.dto";
-import { BaseControllerSetup } from "@config/controller/base-controller.decorator";
+import {
+    BaseControllerSetup,
+    BaseRouteSetup,
+} from "@config/controller/base-controller.decorator";
 import {
     BaseImportController,
     BaseImportControllerConfig,
@@ -28,7 +31,7 @@ import {
 } from "@module/repository/common/base-repository.interface";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
-import { Body, Get, Next, Param, Post, Query, Res, Type } from "@nestjs/common";
+import { Body, Next, Param, Query, Res, Type } from "@nestjs/common";
 import { ApiTags, PickType } from "@nestjs/swagger";
 import { NextFunction, Response } from "express";
 
@@ -56,9 +59,11 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             this.service = service;
         }
 
-        @AllowSystemRoles(...config.roles)
-        @Get(config.path?.importDefinition || "import/definition")
-        @ApiListResponse(EntityDefinitionDto)
+        @BaseRouteSetup("importDefinition", config, "get")
+        @ApiListResponse(
+            EntityDefinitionDto,
+            config?.routes?.importDefinition?.document,
+        )
         async getImportDefinition(@ReqUser() user: User) {
             return this.service.getImportDefinition(
                 user,
@@ -66,8 +71,8 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             );
         }
 
-        @AllowSystemRoles(...config.roles)
-        @Get(config.path?.importXlsxTemplate || "import/template/xlsx")
+        @BaseRouteSetup("importXlsxTemplate", config, "get")
+        @ApiRecordResponse(Object, config.routes?.importXlsxTemplate?.document)
         async getImportXlsxTemplate(
             @ReqUser() user: User,
             @Res() res: Response,
@@ -81,9 +86,11 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             );
         }
 
-        @AllowSystemRoles(...config.roles)
-        @Post(config.path?.importValidate || "import/validate")
-        @ApiRecordResponse(ImportResultDto)
+        @BaseRouteSetup("importValidate", config, "post")
+        @ApiRecordResponse(
+            ImportResultDto,
+            config.routes?.importValidate?.document,
+        )
         async importValidate(
             @ReqUser() user: User,
             @Body() dto: BaseImportDto,
@@ -104,9 +111,11 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             });
         }
 
-        @AllowSystemRoles(...config.roles)
-        @Post(config.path?.importInsert || "import/insert")
-        @ApiRecordResponse(ImportResultDto)
+        @BaseRouteSetup("importInsert", config, "post")
+        @ApiRecordResponse(
+            ImportResultDto,
+            config.routes?.importInsert?.document,
+        )
         async importInsert(
             @ReqUser() user: User,
             @Body() dto: BaseImportDto,
@@ -127,17 +136,19 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             });
         }
 
-        @AllowSystemRoles(...config.roles)
-        @Get(config.path?.exportDefinition || "export/definition")
-        @ApiListResponse(EntityDefinitionDto)
+        @BaseRouteSetup("exportDefinition", config, "get")
+        @ApiListResponse(
+            EntityDefinitionDto,
+            config.routes?.exportDefinition?.document,
+        )
         async getExportDefinition(@ReqUser() user: User) {
             return this.service.getExportDefinition(user, entity);
         }
 
-        @AllowSystemRoles(...config.roles)
-        @Get(config.path?.exportDefinition || "export/xlsx")
+        @BaseRouteSetup("exportXlsx", config, "post")
         @ApiCondition()
         @ApiGet({ mode: "many" })
+        @ApiRecordResponse(Object, config.routes?.exportXlsx?.document)
         async getExport(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,

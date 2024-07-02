@@ -6,7 +6,10 @@ import { ResponseDto } from "./response.dto";
 export class ResponseErrorDto extends ResponseDto {
     code: ErrorCode;
 
-    @ApiProperty({ type: Number })
+    @ApiProperty({ example: false })
+    success: boolean;
+
+    @ApiProperty({ type: Number, example: 500 })
     status: HttpStatus;
 
     message: string;

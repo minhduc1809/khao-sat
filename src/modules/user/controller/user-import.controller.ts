@@ -14,6 +14,16 @@ export class UserImportController extends BaseImportControllerFactory<User>(
         // import: {
         //     dto: ImportUserDto,
         // },
+        routes: {
+            importValidate: {
+                enable: true,
+                document: {
+                    operator: {
+                        summary: "Validate Import",
+                    },
+                },
+            },
+        },
     },
 ) {
     constructor(private readonly userImportService: UserImportService) {

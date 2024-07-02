@@ -242,7 +242,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
 
         @BaseRouteSetup("updateByIds", config, "put")
         @ApiBody({ type: updateManyIdsDto })
-        @ApiRecordResponse(null, config.routes?.updateByIds?.document)
+        @ApiRecordResponse(Object, config.routes?.updateByIds?.document)
         @UsePipes(updateManyByIdsPipe)
         async updateManyByIds(
             @ReqUser() user: User,
@@ -260,7 +260,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
 
         @BaseRouteSetup("deleteByIds", config, "delete")
         @UsePipes(deleteManyByIdsPipe)
-        @ApiRecordResponse(null, config.routes?.deleteByIds?.document)
+        @ApiRecordResponse(Object, config.routes?.deleteByIds?.document)
         async deleteManyByIds(
             @ReqUser() user: User,
             @Body() dto: DeleteManyByIdsDto,
@@ -270,7 +270,10 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("importDefinition", config, "get")
-        @ApiListResponse(EntityDefinitionDto)
+        @ApiListResponse(
+            EntityDefinitionDto,
+            config?.routes?.importDefinition?.document,
+        )
         async getImportDefinition(@ReqUser() user: User) {
             return this.service
                 .getImportService()
@@ -278,7 +281,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("importXlsxTemplate", config, "get")
-        @ApiRecordResponse(null, config.routes?.importXlsxTemplate?.document)
+        @ApiRecordResponse(Object, config.routes?.importXlsxTemplate?.document)
         async getImportXlsxTemplate(
             @ReqUser() user: User,
             @Res() res: Response,
@@ -362,7 +365,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @BaseRouteSetup("exportXlsx", config, "post")
         @ApiCondition()
         @ApiGet({ mode: "many" })
-        @ApiRecordResponse(null, config.routes?.exportXlsx?.document)
+        @ApiRecordResponse(Object, config.routes?.exportXlsx?.document)
         async getExport(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
