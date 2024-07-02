@@ -1,3 +1,4 @@
+import { ApiCommonErrorDocs } from "@common/decorator/api.decorator";
 import {
     AllowSystemRoles,
     Authorization,
@@ -22,7 +23,7 @@ export const BaseControllerSetup = (config: BaseControllerConfig) => {
         }
     }
 
-    return applyDecorators(...decorators);
+    return applyDecorators(...decorators, ApiCommonErrorDocs());
 };
 
 const BaseRoutePath: { [key in BaseRoute]: string } = {

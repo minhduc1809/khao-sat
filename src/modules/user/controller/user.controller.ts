@@ -22,6 +22,19 @@ export class UserController extends BaseControllerFactory<User>(
             enable: false,
         },
         authorize: false,
+        routes: {
+            create: {
+                enable: true,
+                document: {
+                    operator: {
+                        summary: "Create a new User",
+                        description:
+                            "Create a new User record. Throw error if User with the same username existed",
+                    },
+                    response: { description: "Created User data" },
+                },
+            },
+        },
     },
 ) {
     constructor(private readonly userService: UserService) {

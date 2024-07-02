@@ -1,4 +1,5 @@
 import { GetManyQuery, GetOneQuery, GetPageQuery } from "@common/constant";
+import { ErrorData } from "@common/decorator/api.decorator";
 import { ExportDefinitionDto } from "@common/dto/entity-definition/export-definition.dto";
 import { ImportDefinitionDto } from "@common/dto/entity-definition/import-definition.dto";
 import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
@@ -10,7 +11,8 @@ import { AuditLogProps } from "@module/audit-log/common/constant";
 import { QueryCondition } from "@module/repository/common/base-repository.interface";
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
-import { Type } from "@nestjs/common";
+import { HttpStatus, Type } from "@nestjs/common";
+import { ApiOperationOptions, ApiResponseOptions } from "@nestjs/swagger";
 import { NextFunction, Response } from "express";
 
 export interface BaseImportController<E extends BaseEntity> {
@@ -103,6 +105,11 @@ export interface BaseRouteConfig {
     enable?: boolean;
     roles?: SystemRole[];
     auditLog?: { enable: true } & AuditLogProps;
+    document?: {
+        operator?: ApiOperationOptions;
+        response?: ApiResponseOptions;
+        errorResponses?: Array<{ statusCode: HttpStatus; errors: ErrorData[] }>;
+    };
 }
 
 export type BaseRoute =

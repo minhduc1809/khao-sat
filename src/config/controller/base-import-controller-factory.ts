@@ -29,7 +29,7 @@ import {
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
 import { Body, Get, Next, Param, Post, Query, Res, Type } from "@nestjs/common";
-import { PickType } from "@nestjs/swagger";
+import { ApiTags, PickType } from "@nestjs/swagger";
 import { NextFunction, Response } from "express";
 
 export function BaseImportControllerFactory<E extends BaseEntity>(
@@ -45,6 +45,7 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
     config.roles = config.roles || [SystemRole.ADMIN];
 
     @BaseControllerSetup(config)
+    @ApiTags(entity.name)
     class Controller implements BaseImportController<E> {
         constructor(
             private readonly service: BaseImportService<

@@ -1,7 +1,8 @@
 import { PageableDto } from "@common/dto/pageable.dto";
+import { BaseRouteConfig } from "@config/controller/base-controller.interface";
 import { applyDecorators, Controller, HttpStatus, Type } from "@nestjs/common";
 import {
-    ApiExtraModels,
+    ApiOperation,
     ApiQuery,
     ApiResponse,
     getSchemaPath,
@@ -11,123 +12,211 @@ import { ResponseErrorDto } from "../dto/response-error.dto";
 
 export const ApiRecordResponse = <T extends Type<any>>(
     model: T,
-    status: HttpStatus = HttpStatus.OK,
+    document?: BaseRouteConfig["document"],
 ) => {
-    return applyDecorators(
-        ApiResponse({
-            status,
-            schema: {
-                $ref: getSchemaPath(ResponseDataDto),
-                properties: {
-                    data: {
-                        $ref: getSchemaPath(model),
+    const decorators: MethodDecorator[] = [];
+    if (document?.operator) {
+        decorators.push(ApiOperation(document.operator));
+    }
+    if (document?.response) {
+        decorators.push(
+            ApiResponse({
+                ...document.response,
+                status: document.response?.status ?? HttpStatus.OK,
+                schema: {
+                    $ref: getSchemaPath(ResponseDataDto),
+                    properties: {
+                        data: {
+                            $ref: getSchemaPath(model),
+                        },
                     },
                 },
-            },
-        }),
-        ApiExtraModels(ResponseDataDto, model),
-    );
+            }),
+        );
+    }
+    if (document?.errorResponses) {
+        decorators.push(
+            ...document.errorResponses.map((item) =>
+                ApiErrorDoc(item.statusCode, ...item.errors),
+            ),
+        );
+    }
+    return applyDecorators(...decorators);
 };
 
 export const ApiListResponse = <T extends Type<any>>(
     model: T,
-    status: HttpStatus = HttpStatus.OK,
+
+    document?: BaseRouteConfig["document"],
 ) => {
-    return applyDecorators(
-        ApiResponse({
-            status,
-            schema: {
-                allOf: [
-                    { $ref: getSchemaPath(ResponseDataDto) },
-                    {
-                        properties: {
-                            data: {
-                                type: "array",
-                                items: {
-                                    $ref: getSchemaPath(model),
+    const decorators: MethodDecorator[] = [];
+    if (document?.operator) {
+        decorators.push(ApiOperation(document.operator));
+    }
+    if (document?.response) {
+        decorators.push(
+            ApiResponse({
+                ...document.response,
+                status: document.response?.status ?? HttpStatus.OK,
+                schema: {
+                    allOf: [
+                        { $ref: getSchemaPath(ResponseDataDto) },
+                        {
+                            properties: {
+                                data: {
+                                    type: "array",
+                                    items: {
+                                        $ref: getSchemaPath(model),
+                                    },
                                 },
                             },
                         },
-                    },
-                ],
-            },
-        }),
-        ApiExtraModels(ResponseDataDto, model),
-    );
+                    ],
+                },
+            }),
+        );
+    }
+    if (document?.errorResponses) {
+        decorators.push(
+            ...document.errorResponses.map((item) =>
+                ApiErrorDoc(item.statusCode, ...item.errors),
+            ),
+        );
+    }
+    return applyDecorators(...decorators);
 };
 
 export const ApiPageResponse = <T extends Type<any>>(
     model: T,
-    status: HttpStatus = HttpStatus.OK,
+    document?: BaseRouteConfig["document"],
 ) => {
-    return applyDecorators(
-        ApiResponse({
-            status,
-            schema: {
-                $ref: getSchemaPath(ResponseDataDto),
-                properties: {
-                    data: {
-                        $ref: getSchemaPath(PageableDto),
-                        properties: {
-                            result: {
-                                type: "array",
-                                items: { $ref: getSchemaPath(model) },
+    const decorators: MethodDecorator[] = [];
+    if (document?.operator) {
+        decorators.push(ApiOperation(document.operator));
+    }
+    if (document?.response) {
+        decorators.push(
+            ApiResponse({
+                ...document.response,
+                status: document.response?.status ?? HttpStatus.OK,
+                schema: {
+                    $ref: getSchemaPath(ResponseDataDto),
+                    properties: {
+                        data: {
+                            $ref: getSchemaPath(PageableDto),
+                            properties: {
+                                result: {
+                                    type: "array",
+                                    items: { $ref: getSchemaPath(model) },
+                                },
                             },
                         },
                     },
                 },
-            },
-        }),
-        ApiExtraModels(ResponseDataDto, PageableDto, model),
-    );
+            }),
+        );
+    }
+    if (document?.errorResponses) {
+        decorators.push(
+            ...document.errorResponses.map((item) =>
+                ApiErrorDoc(item.statusCode, ...item.errors),
+            ),
+        );
+    }
+    return applyDecorators(...decorators);
 };
 
-export const ApiStringResponse = (status: HttpStatus = HttpStatus.OK) => {
-    return applyDecorators(
-        ApiResponse({
-            status,
-            schema: {
-                $ref: getSchemaPath(ResponseDataDto),
-                properties: {
-                    data: {
-                        type: "string",
+export const ApiStringResponse = (document?: BaseRouteConfig["document"]) => {
+    const decorators: MethodDecorator[] = [];
+    if (document?.operator) {
+        decorators.push(ApiOperation(document.operator));
+    }
+    if (document?.response) {
+        decorators.push(
+            ApiResponse({
+                ...document.response,
+                status: document.response?.status ?? HttpStatus.OK,
+                schema: {
+                    $ref: getSchemaPath(ResponseDataDto),
+                    properties: {
+                        data: {
+                            type: "string",
+                        },
                     },
                 },
-            },
-        }),
-    );
+            }),
+        );
+    }
+    if (document?.errorResponses) {
+        decorators.push(
+            ...document.errorResponses.map((item) =>
+                ApiErrorDoc(item.statusCode, ...item.errors),
+            ),
+        );
+    }
+    return applyDecorators(...decorators);
 };
 
-export const ApiNumberResponse = (status: HttpStatus = HttpStatus.OK) => {
-    return applyDecorators(
-        ApiResponse({
-            status,
-            schema: {
-                $ref: getSchemaPath(ResponseDataDto),
-                properties: {
-                    data: {
-                        type: "number",
+export const ApiNumberResponse = (document?: BaseRouteConfig["document"]) => {
+    const decorators: MethodDecorator[] = [];
+    if (document?.operator) {
+        decorators.push(ApiOperation(document.operator));
+    }
+    if (document?.response) {
+        decorators.push(
+            ApiResponse({
+                ...document.response,
+                status: document.response?.status ?? HttpStatus.OK,
+                schema: {
+                    $ref: getSchemaPath(ResponseDataDto),
+                    properties: {
+                        data: {
+                            type: "number",
+                        },
                     },
                 },
-            },
-        }),
-    );
+            }),
+        );
+    }
+    if (document?.errorResponses) {
+        decorators.push(
+            ...document.errorResponses.map((item) =>
+                ApiErrorDoc(item.statusCode, ...item.errors),
+            ),
+        );
+    }
+    return applyDecorators(...decorators);
 };
 
-export const ApiBoolResponse = (status: HttpStatus = HttpStatus.OK) => {
-    return applyDecorators(
-        ApiResponse({
-            status,
-            schema: {
-                $ref: getSchemaPath(ResponseDataDto),
-                properties: {
-                    data: {
-                        type: "boolean",
+export const ApiBoolResponse = (document?: BaseRouteConfig["document"]) => {
+    const decorators: MethodDecorator[] = [];
+    if (document?.operator) {
+        decorators.push(ApiOperation(document.operator));
+    }
+    if (document?.response) {
+        decorators.push(
+            ApiResponse({
+                ...document.response,
+                status: document.response?.status ?? HttpStatus.OK,
+                schema: {
+                    $ref: getSchemaPath(ResponseDataDto),
+                    properties: {
+                        data: {
+                            type: "boolean",
+                        },
                     },
                 },
-            },
-        }),
-    );
+            }),
+        );
+    }
+    if (document?.errorResponses) {
+        decorators.push(
+            ...document.errorResponses.map((item) =>
+                ApiErrorDoc(item.statusCode, ...item.errors),
+            ),
+        );
+    }
+    return applyDecorators(...decorators);
 };
 
 export const ApiCondition = () =>
@@ -194,7 +283,7 @@ export const ApiGet = (
     return applyDecorators(...decorators);
 };
 
-type ErrorData = Pick<ResponseErrorDto, "code" | "message">;
+export type ErrorData = Pick<ResponseErrorDto, "code" | "message">;
 
 const getDoc = (errors: ErrorData[]) =>
     `<table><thead><tr><th>Code</th><th>Message</th></tr></thead><tbody>${errors
@@ -207,6 +296,18 @@ export const ApiErrorDoc = (statusCode: HttpStatus, ...errors: ErrorData[]) =>
         description: getDoc(errors),
         type: ResponseErrorDto,
     });
+
+export const ApiCommonErrorDocs = () =>
+    applyDecorators(
+        ApiErrorDoc(HttpStatus.UNAUTHORIZED, {
+            code: null,
+            message: "Xác thực không hợp lệ",
+        }),
+        ApiErrorDoc(HttpStatus.INTERNAL_SERVER_ERROR, {
+            code: null,
+            message: "Lỗi hệ thống không xác định",
+        }),
+    );
 
 export const PublicController = (name: string | string[]) => {
     if (Array.isArray(name)) {

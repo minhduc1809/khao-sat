@@ -51,7 +51,13 @@ import {
     Res,
     UsePipes,
 } from "@nestjs/common";
-import { ApiBody, ApiProperty, PartialType, PickType } from "@nestjs/swagger";
+import {
+    ApiBody,
+    ApiProperty,
+    ApiTags,
+    PartialType,
+    PickType,
+} from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { IsString, ValidateNested } from "class-validator";
 import { NextFunction, Response } from "express";
@@ -161,6 +167,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
     );
 
     @BaseControllerSetup(config)
+    @ApiTags(entity.name)
     class Controller implements BaseController<E> {
         constructor(
             private readonly service: BaseService<
@@ -172,7 +179,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("create", config, "post")
-        @ApiRecordResponse(entity)
+        @ApiRecordResponse(entity, config.routes?.create?.document)
         @ApiBody({ type: createDto })
         @UsePipes(createPipe)
         async create(@ReqUser() user: User, @Body() dto: Partial<E>) {
@@ -180,7 +187,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("getMany", config, "get")
-        @ApiListResponse(entity)
+        @ApiListResponse(entity, config.routes?.getMany?.document)
         @ApiCondition()
         @ApiGet({ mode: "many" })
         async getMany(
@@ -192,7 +199,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("getPage", config, "get")
-        @ApiPageResponse(entity)
+        @ApiPageResponse(entity, config.routes?.getPage?.document)
         @ApiCondition()
         @ApiGet()
         async getPage(
@@ -204,7 +211,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("getOne", config, "get")
-        @ApiRecordResponse(entity)
+        @ApiRecordResponse(entity, config.routes?.getOne?.document)
         @ApiCondition()
         @ApiGet({ mode: "one" })
         async getOne(
@@ -216,14 +223,14 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("getById", config, "get")
-        @ApiRecordResponse(entity)
+        @ApiRecordResponse(entity, config.routes?.getById?.document)
         async getById(@ReqUser() user: User, @Param("id") id: string) {
             return this.service.getById(user, id);
         }
 
         @BaseRouteSetup("updateById", config, "put")
         @ApiBody({ type: updateDto })
-        @ApiRecordResponse(entity)
+        @ApiRecordResponse(entity, config.routes?.updateById?.document)
         @UsePipes(updatePipe)
         async updateById(
             @ReqUser() user: User,
@@ -235,6 +242,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
 
         @BaseRouteSetup("updateByIds", config, "put")
         @ApiBody({ type: updateManyIdsDto })
+        @ApiRecordResponse(null, config.routes?.updateByIds?.document)
         @UsePipes(updateManyByIdsPipe)
         async updateManyByIds(
             @ReqUser() user: User,
@@ -245,13 +253,14 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("deleteById", config, "delete")
-        @ApiRecordResponse(entity)
+        @ApiRecordResponse(entity, config.routes?.deleteById?.document)
         async deleteById(@ReqUser() user: User, @Param("id") id: string) {
             return this.service.deleteById(user, id);
         }
 
         @BaseRouteSetup("deleteByIds", config, "delete")
         @UsePipes(deleteManyByIdsPipe)
+        @ApiRecordResponse(null, config.routes?.deleteByIds?.document)
         async deleteManyByIds(
             @ReqUser() user: User,
             @Body() dto: DeleteManyByIdsDto,
@@ -269,6 +278,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("importXlsxTemplate", config, "get")
+        @ApiRecordResponse(null, config.routes?.importXlsxTemplate?.document)
         async getImportXlsxTemplate(
             @ReqUser() user: User,
             @Res() res: Response,
@@ -285,7 +295,10 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("importValidate", config, "post")
-        @ApiRecordResponse(ImportResultDto)
+        @ApiRecordResponse(
+            ImportResultDto,
+            config.routes?.importValidate?.document,
+        )
         async importValidate(
             @ReqUser() user: User,
             @Body() dto: BaseImportDto,
@@ -309,7 +322,10 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("importInsert", config, "post")
-        @ApiRecordResponse(ImportResultDto)
+        @ApiRecordResponse(
+            ImportResultDto,
+            config.routes?.importInsert?.document,
+        )
         async importInsert(
             @ReqUser() user: User,
             @Body() dto: BaseImportDto,
@@ -333,7 +349,10 @@ export function BaseControllerFactory<E extends BaseEntity>(
         }
 
         @BaseRouteSetup("exportDefinition", config, "get")
-        @ApiListResponse(EntityDefinitionDto)
+        @ApiListResponse(
+            EntityDefinitionDto,
+            config.routes?.exportDefinition?.document,
+        )
         async getExportDefinition(@ReqUser() user: User) {
             return this.service
                 .getImportService()
@@ -343,6 +362,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         @BaseRouteSetup("exportXlsx", config, "post")
         @ApiCondition()
         @ApiGet({ mode: "many" })
+        @ApiRecordResponse(null, config.routes?.exportXlsx?.document)
         async getExport(
             @ReqUser() user: User,
             @RequestCondition(conditionDto) conditions: QueryCondition<E>,
