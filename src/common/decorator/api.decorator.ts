@@ -126,7 +126,7 @@ export const ApiPageResponse = <T extends Type<any>>(
 };
 
 export const ApiStringResponse = (document?: BaseRouteConfig["document"]) => {
-    return generateDocument(
+    const decorators = generateDocument(
         {
             $ref: getSchemaPath(ResponseDataDto),
             properties: {
@@ -137,33 +137,38 @@ export const ApiStringResponse = (document?: BaseRouteConfig["document"]) => {
         },
         document,
     );
+    return applyDecorators(...decorators);
 };
 
 export const ApiNumberResponse = (document?: BaseRouteConfig["document"]) => {
-    return generateDocument(
-        {
-            $ref: getSchemaPath(ResponseDataDto),
-            properties: {
-                data: {
-                    type: "number",
+    return applyDecorators(
+        ...generateDocument(
+            {
+                $ref: getSchemaPath(ResponseDataDto),
+                properties: {
+                    data: {
+                        type: "number",
+                    },
                 },
             },
-        },
-        document,
+            document,
+        ),
     );
 };
 
 export const ApiBoolResponse = (document?: BaseRouteConfig["document"]) => {
-    return generateDocument(
-        {
-            $ref: getSchemaPath(ResponseDataDto),
-            properties: {
-                data: {
-                    type: "boolean",
+    return applyDecorators(
+        ...generateDocument(
+            {
+                $ref: getSchemaPath(ResponseDataDto),
+                properties: {
+                    data: {
+                        type: "boolean",
+                    },
                 },
             },
-        },
-        document,
+            document,
+        ),
     );
 };
 
