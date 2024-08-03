@@ -12,6 +12,7 @@ export enum SettingKey {
 export const MAP_SETTING_ENTITY: { [key in SettingKey]?: Type<unknown> } = {
     [SettingKey.INIT_DATA]: SettingInitData,
     [SettingKey.FILE_STORAGE]: SettingFileStorage,
+    [SettingKey.SERVER]: SettingServer,
 };
 
 export type SettingValue<T> = T extends SettingKey.INIT_DATA
