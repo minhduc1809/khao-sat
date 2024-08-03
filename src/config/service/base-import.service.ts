@@ -13,6 +13,8 @@ import {
     QueryCondition,
 } from "@module/repository/common/base-repository.interface";
 import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
+import { SettingKey } from "@module/setting/common/constant";
+import { SettingService } from "@module/setting/setting.service";
 import { User } from "@module/user/entities/user.entity";
 import { Logger, Type } from "@nestjs/common";
 import { plainToClass } from "class-transformer";
@@ -37,9 +39,11 @@ export class BaseImportService<
     E extends BaseEntity,
     R extends BaseRepository<E>,
 > {
+    private dateOnlyFormat: string;
     constructor(
         private readonly repository: R,
         private readonly property: {
+            settingService?: SettingService;
             transaction: BaseTransaction;
             useTransactionInsert?: boolean;
             useSavepoint?: boolean;
@@ -381,36 +385,23 @@ export class BaseImportService<
         return EntityDefinition.getExportDefinition(entity);
     }
 
-    private transformExportData(
-        object: unknown,
-        parendFields: string[],
-    ): ExportTransformedData[] {
-        const type = typeof object;
-        let result: ExportTransformedData[] = [];
-        if (
-            type === "bigint" ||
-            type === "boolean" ||
-            type === "number" ||
-            type === "string" ||
-            type === "symbol" ||
-            type === "undefined"
-        ) {
-            return [{ fields: parendFields, value: object }];
-        } else if (object instanceof Date) {
-            return [
-                {
-                    fields: parendFields,
-                    value: moment(object).format("YYYY/MM/DD HH:mm:ss"),
-                },
-            ];
-        } else {
-            _.forOwn(document, (value, key) => {
-                const fields = parendFields.concat(key);
-                const childResult = this.transformExportData(value, fields);
-                result = result.concat(...childResult);
-            });
+    private async getDateOnlyFormat() {
+        let format = "YYYY-MM-DD";
+        if (this.property.settingService) {
+            const setting = await this.property.settingService.getSettingValue(
+                SettingKey.SERVER,
+            );
+            format = setting.dateOnlyExportFormat || format;
         }
-        return result;
+        return format;
+    }
+
+    private getDateOnlyValue(value: string, format: string) {
+        const momentValue = moment(value, "YYYY-MM-DD");
+        if (momentValue.isValid()) {
+            return momentValue.format(format);
+        }
+        return value;
     }
 
     async getExport(
@@ -424,6 +415,7 @@ export class BaseImportService<
     ) {
         try {
             const now = moment().format("YYYY-MM-DD_HH-mm-ss");
+            const dateOnlyFormat = await this.getDateOnlyFormat();
             const data = await this.repository.getExport(
                 entity,
                 conditions,
@@ -463,7 +455,7 @@ export class BaseImportService<
                         if (!setKeys.has(currentKey)) {
                             continue;
                         }
-                        const value = object[key];
+                        let value = object[key];
                         const valueType = typeof value;
                         if (
                             valueType === "bigint" ||
@@ -473,20 +465,31 @@ export class BaseImportService<
                             valueType === "symbol" ||
                             valueType === "undefined"
                         ) {
+                            if (valueType === "string") {
+                                value = this.getDateOnlyValue(
+                                    value,
+                                    dateOnlyFormat,
+                                );
+                            }
                             row[currentKey] = value;
                         } else if (value instanceof Date) {
                             row[currentKey] = moment(value).format(
                                 "YYYY/MM/DD HH:mm:ss",
                             );
                         } else {
-                            const isArray = Array.isArray(value);
-                            if (!isArray) {
+                            if (!Array.isArray(value)) {
                                 dfs(value, row, currentFields);
                             } else {
                                 value.forEach((item, index) => {
                                     const currentRow =
                                         index > 0 ? getNewRow(row, type) : row;
                                     const itemType = typeof item;
+                                    if (itemType === "string") {
+                                        item = this.getDateOnlyValue(
+                                            item,
+                                            dateOnlyFormat,
+                                        );
+                                    }
                                     if (
                                         itemType === "bigint" ||
                                         itemType === "boolean" ||
@@ -495,7 +498,7 @@ export class BaseImportService<
                                         itemType === "symbol" ||
                                         itemType === "undefined"
                                     ) {
-                                        currentRow[currentKey] = value;
+                                        currentRow[currentKey] = item;
                                     } else if (item instanceof Date) {
                                         row[currentKey] = moment(item).format(
                                             "YYYY/MM/DD HH:mm:ss",

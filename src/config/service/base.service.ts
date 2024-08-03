@@ -23,6 +23,7 @@ import {
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
 import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
+import { SettingService } from "@module/setting/setting.service";
 import { User } from "@module/user/entities/user.entity";
 import { BaseImportService } from "./base-import.service";
 
@@ -35,6 +36,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
     constructor(
         private readonly repository: R,
         private readonly property: {
+            settingService?: SettingService;
             notFoundCode?: ErrorCode;
             transaction?: BaseTransaction;
             importService?: BaseImportService<E, R>;
@@ -46,6 +48,7 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         this.property.importService =
             this.property.importService ||
             new BaseImportService(repository, {
+                settingService: this.property.settingService,
                 transaction: this.property.transaction,
                 useTransactionInsert: this.property.useTransactionInsert,
                 useSavepoint: this.property.useSavepoint,
