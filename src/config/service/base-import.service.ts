@@ -398,7 +398,7 @@ export class BaseImportService<
 
     private getDateOnlyValue(value: string, format: string) {
         const momentValue = moment(value, "YYYY-MM-DD");
-        if (momentValue.isValid()) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(value) && momentValue.isValid()) {
             return momentValue.format(format);
         }
         return value;
