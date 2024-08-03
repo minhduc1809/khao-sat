@@ -465,7 +465,8 @@ export class BaseImportService<
                             valueType === "symbol" ||
                             valueType === "undefined"
                         ) {
-                            if (valueType === "string") {
+                            if (typeof value === "string") {
+                                value = value.slice(0, 32767);
                                 value = this.getDateOnlyValue(
                                     value,
                                     dateOnlyFormat,
@@ -484,7 +485,8 @@ export class BaseImportService<
                                     const currentRow =
                                         index > 0 ? getNewRow(row, type) : row;
                                     const itemType = typeof item;
-                                    if (itemType === "string") {
+                                    if (typeof item === "string") {
+                                        item = item.slice(0, 32767);
                                         item = this.getDateOnlyValue(
                                             item,
                                             dateOnlyFormat,
