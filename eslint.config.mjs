@@ -39,7 +39,7 @@ export default [
 
             parserOptions: {
                 project: "tsconfig.json",
-                tsconfigRootDir: "/home/livw/Desktop/Project/aisoft-backend",
+                tsconfigRootDir: __dirname,
             },
         },
 
@@ -49,6 +49,7 @@ export default [
             "@typescript-eslint/explicit-module-boundary-types": "off",
             "@typescript-eslint/no-explicit-any": "off",
             "@typescript-eslint/no-empty-object-type": "off",
+            "@typescript-eslint/no-unused-expressions": "off",
             eqeqeq: [
                 "error",
                 "always",
