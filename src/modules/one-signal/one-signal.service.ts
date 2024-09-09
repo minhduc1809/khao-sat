@@ -37,9 +37,6 @@ export class OneSignalService {
         payload: AccessSsoJwtPayload,
         dto: UpdateOneSignalUserDto,
     ) {
-        user;
-        payload;
-        dto;
         // const existId = await this.existPlayerId(dto.playerId);
         // // const authId = payload.sub.auth;
         // if (existId) {

@@ -57,8 +57,6 @@ class EntityDefinitionLoader {
             .map((definition) => {
                 const { disableImport, propertyTarget, ...importDefinition } =
                     definition;
-                disableImport;
-                propertyTarget;
                 return importDefinition;
             });
     }

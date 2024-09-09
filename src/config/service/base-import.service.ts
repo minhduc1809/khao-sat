@@ -245,7 +245,7 @@ export class BaseImportService<
             this.property;
         useSavepoint = useSavepoint ?? true;
         useTransactionInsert = useTransactionInsert ?? true;
-        concurentInsert = useTransactionInsert ? 1 : concurentInsert ?? 1;
+        concurentInsert = useTransactionInsert ? 1 : (concurentInsert ?? 1);
 
         if (options?.dryRun === true) {
             transaction = await this.property.transaction.startTransaction();

@@ -427,7 +427,7 @@ class SqlUtilLoader {
         const transformCondition = this.transformCondition(condition || {});
         const transformFilter = this.transformFilter(filters || []);
         const filterList = [transformCondition, ...transformFilter];
-        let res: FilterQuery<E>;
+        let res: WhereOptions<E>;
         if (filterList.length === 0) {
             res = {};
         } else if (filterList.length === 1) {

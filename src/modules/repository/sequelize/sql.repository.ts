@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
     CountQuery,
     CreateQuery,
@@ -286,7 +285,7 @@ export abstract class SqlRepository<E extends BaseEntity>
     async updateMany(
         conditions: QueryCondition<E>,
         update: any,
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
         query?: UpdateManyQuery & BaseCommandOption<Transaction>,
     ): Promise<UpdateManyResult> {
         query = query || {};
