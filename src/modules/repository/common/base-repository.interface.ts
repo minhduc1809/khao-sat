@@ -45,6 +45,7 @@ export type ConditionCriteria<T> = {
     $lte?: T;
     $exist?: boolean;
     $like?: string | RegExp;
+    $regex?: string | RegExp;
     $not?: ConditionCriteria<T>;
 };
 

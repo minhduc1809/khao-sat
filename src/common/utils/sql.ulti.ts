@@ -145,12 +145,6 @@ class SqlUtilLoader {
                     };
                     break;
                 }
-                default: {
-                    criteria = {
-                        [keyCriteria]: valueCriteria,
-                    };
-                    break;
-                }
                 case "$exist": {
                     if (valueCriteria) {
                         criteria = {
@@ -165,13 +159,25 @@ class SqlUtilLoader {
                 }
                 case "$like": {
                     criteria = {
-                        [Op.like]: valueCriteria,
+                        [Op.iLike]: valueCriteria,
+                    };
+                    break;
+                }
+                case "$regex": {
+                    criteria = {
+                        [Op.iRegexp]: valueCriteria,
                     };
                     break;
                 }
                 case "$not": {
                     criteria = {
                         [Op.not]: this.getCriteria(valueCriteria),
+                    };
+                    break;
+                }
+                default: {
+                    criteria = {
+                        [keyCriteria]: valueCriteria,
                     };
                     break;
                 }

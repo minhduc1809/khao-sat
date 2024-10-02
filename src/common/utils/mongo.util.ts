@@ -83,6 +83,7 @@ class MongoUtilLoader {
                     };
                     break;
                 }
+                case "$regex":
                 case "$like": {
                     criteria = {
                         $regex: valueCriteria,
