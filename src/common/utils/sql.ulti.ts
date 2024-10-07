@@ -645,20 +645,27 @@ class SqlUtilLoader {
                 }
             });
             const res: IncludeOptions = {};
-            if (attributes.length > 0) {
-                res.attributes = attributes;
-            }
             if (include.length > 0) {
                 res.include = include;
+            }
+            if (
+                attributes.length > 0 &&
+                include.every((item) => !item.separate)
+            ) {
+                res.attributes = attributes;
             }
             return res;
         };
 
         const includeNodes = dfs(treeRoot);
-        finalQuery.attributes = includeNodes.attributes;
         includeNodes.include = includeNodes.include || [];
         includeNodes.include.push(...SqlUtil.getIncludeable(query?.population));
         Object.assign(finalQuery, includeNodes);
+        if (
+            includeNodes.include.some((item: IncludeOptions) => item.separate)
+        ) {
+            finalQuery.attributes = null;
+        }
         finalQuery.transaction = exportQuery?.transaction;
         return finalQuery;
     }
