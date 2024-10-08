@@ -74,6 +74,14 @@ class SqlUtilLoader {
             };
             if (!include.include) {
                 delete include.include;
+            } else {
+                if (
+                    include.include.some(
+                        (item: IncludeOptions) => item.separate,
+                    )
+                ) {
+                    delete include.attributes;
+                }
             }
             return include;
         });
