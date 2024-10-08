@@ -34,11 +34,17 @@ type ExportTreeNode = {
     object?: boolean;
 };
 class SqlUtilLoader {
-    getAttributes(select: CommonQueryDto["select"]):
+    getAttributes(
+        select: CommonQueryDto["select"],
+        includes: Includeable[],
+    ):
         | {
               exclude: string[];
           }
         | string[] {
+        if (includes?.some((item: IncludeOptions) => item.separate)) {
+            return undefined;
+        }
         select = select || {};
         const include = Object.entries(select).filter((item) => item[1] === 1);
         const exclude = Object.entries(select).filter((item) => item[1] === 0);
@@ -66,10 +72,12 @@ class SqlUtilLoader {
     ): Includeable[] {
         population = population || [];
         return population.map((p) => {
+            const includes = this.getIncludeable(p.population);
+            const attributes = this.getAttributes(p.fields, includes);
             const include: Includeable = {
                 association: p.path as string,
-                attributes: this.getAttributes(p.fields),
-                include: this.getIncludeable(p.population),
+                include: includes,
+                attributes,
                 separate: p.hasMany,
             };
             if (!include.include) {

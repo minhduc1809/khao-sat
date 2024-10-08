@@ -75,11 +75,13 @@ export abstract class SqlRepository<E extends BaseEntity>
         id: string,
         query?: GetByIdQuery & BaseQueryOption<Transaction>,
     ): Promise<E> {
+        const include = SqlUtil.getIncludeable(
+            query?.population || this.option?.populate?.getById,
+        );
+        const attributes = SqlUtil.getAttributes(query?.select, include);
         const res = await this.model.findOne({
-            include: SqlUtil.getIncludeable(
-                query?.population || this.option?.populate?.getById,
-            ),
-            attributes: SqlUtil.getAttributes(query?.select),
+            include,
+            attributes,
             where: { _id: id as any },
             transaction: query?.transaction,
         });
@@ -90,11 +92,13 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: GetOneQuery & BaseQueryOption<Transaction>,
     ): Promise<E> {
+        const include = SqlUtil.getIncludeable(
+            query?.population || this.option?.populate?.getOne,
+        );
+        const attributes = SqlUtil.getAttributes(query?.select, include);
         const res = await this.model.findOne({
-            include: SqlUtil.getIncludeable(
-                query?.population || this.option?.populate?.getOne,
-            ),
-            attributes: SqlUtil.getAttributes(query?.select),
+            include,
+            attributes,
             where: SqlUtil.getCondition(conditions, query?.filters),
             order: SqlUtil.getOrder(query?.sort),
             transaction: query?.transaction,
@@ -106,12 +110,14 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: GetManyQuery & BaseQueryOption<Transaction>,
     ): Promise<E[]> {
+        const include = SqlUtil.getIncludeable(
+            query?.population || this.option?.populate?.getMany,
+        );
+        const attributes = SqlUtil.getAttributes(query?.select, include);
         const res = await this.model.findAll({
             where: SqlUtil.getCondition(conditions, query?.filters),
-            attributes: SqlUtil.getAttributes(query?.select),
-            include: SqlUtil.getIncludeable(
-                query?.population || this.option?.populate?.getMany,
-            ),
+            include,
+            attributes,
             order: SqlUtil.getOrder(query?.sort),
             transaction: query?.transaction,
         });
@@ -123,12 +129,14 @@ export abstract class SqlRepository<E extends BaseEntity>
         query?: GetPageQuery & BaseQueryOption<Transaction>,
     ): Promise<PageableDto<E>> {
         const populate = query?.population || this.option?.populate?.getPage;
+        const include = SqlUtil.getIncludeable(populate);
+        const attributes = SqlUtil.getAttributes(query?.select, include);
         const [rows, count] = await Promise.all([
             await this.model
                 .findAll({
                     where: SqlUtil.getCondition(conditions, query?.filters),
-                    include: SqlUtil.getIncludeable(populate),
-                    attributes: SqlUtil.getAttributes(query?.select),
+                    include,
+                    attributes,
                     offset: query?.skip,
                     limit: query?.limit,
                     order: SqlUtil.getOrder(query?.sort),
@@ -155,14 +163,16 @@ export abstract class SqlRepository<E extends BaseEntity>
             if (previousId) {
                 Object.assign(conditions, { _id: { [Op.gt]: previousId } });
             }
+            const include = SqlUtil.getIncludeable(
+                query?.population || this.option?.populate?.getBatch,
+            );
+            const attributes = SqlUtil.getAttributes(query?.select, include);
             const res = await this.model
                 .findAll({
                     where: conditions,
-                    attributes: SqlUtil.getAttributes(query?.select),
+                    include,
+                    attributes,
                     limit: query?.limit,
-                    include: SqlUtil.getIncludeable(
-                        query?.population || this.option?.populate?.getBatch,
-                    ),
                     order: [["_id", "ASC"]],
                     transaction: query?.transaction,
                 })
