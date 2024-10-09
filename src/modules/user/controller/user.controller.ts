@@ -20,7 +20,6 @@ export class UserController extends BaseControllerFactory<User>(
         import: {
             enable: false,
         },
-        authorize: false,
         routes: {
             create: {
                 enable: true,
