@@ -1,3 +1,5 @@
+import { FileErrorCode } from "@module/file/common/constant";
+
 export type ErrorCode =
     | "error-user-not-found"
     | "error-user-exist"
@@ -17,4 +19,5 @@ export type ErrorCode =
     | "error-file-invalid-mimetype"
     | "error-file-not-found"
     | "error-import-transaction-empty"
-    | "error-quy-tac-not-found";
+    | "error-quy-tac-not-found"
+    | FileErrorCode;

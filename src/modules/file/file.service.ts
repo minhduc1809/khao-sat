@@ -19,9 +19,10 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { NextFunction, Request, Response } from "express";
 import { JWTPayload } from "jose";
+import pLimit from "p-limit";
 import { extname } from "path";
 import { v4 } from "uuid";
-import { FileScope, FileStorageType } from "./common/constant";
+import { compressFile, FileScope, FileStorageType } from "./common/constant";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { CreateFileDto } from "./dto/create-file.dto";
 import { File } from "./entities/file.entity";
@@ -121,6 +122,7 @@ export class FileService implements OnApplicationBootstrap {
             storageType: setting.type,
             size: file.size,
             data,
+            compressed: true,
         };
         const resFile = await this.fileRepository.create(doc);
         const url = await this.getUrl(resFile);
@@ -168,6 +170,7 @@ export class FileService implements OnApplicationBootstrap {
                         req.headers.authorization,
                     );
                 } catch (err) {
+                    console.error(err);
                     payload = null;
                 }
             }
@@ -207,7 +210,6 @@ export class FileService implements OnApplicationBootstrap {
                 } else {
                     return next(ApiError.NotFound("error-file-not-found"));
                 }
-                break;
             }
         }
     }
@@ -249,5 +251,61 @@ export class FileService implements OnApplicationBootstrap {
             throw ApiError.NotFound("error-file-not-found");
         }
         return res;
+    }
+
+    async compressFiles() {
+        const files = await this.fileRepository.getMany(
+            {
+                compressed: { $ne: true },
+            },
+            { select: { data: 0 } },
+        );
+        const limit = pLimit(16);
+        await Promise.all(
+            files.map((file, index) =>
+                limit(async () => {
+                    console.log(
+                        index + 1,
+                        "/",
+                        files.length,
+                        file._id,
+                        file.storageType,
+                    );
+                    const buffer = await this.getFileBuffer(file._id);
+                    const compressData = await compressFile(buffer);
+                    switch (file.storageType) {
+                        case FileStorageType.DATABASE: {
+                            await this.fileRepository.updateById(file._id, {
+                                compressed: true,
+                                data: compressData.buffer.toString("base64"),
+                                size: compressData.buffer.byteLength,
+                            });
+                            break;
+                        }
+                        case FileStorageType.S3: {
+                            const { bucket } = this.configService.get("minio", {
+                                infer: true,
+                            });
+                            const filedata = await this.fileRepository
+                                .getById(file._id, { select: { data: 1 } })
+                                .then((item) => item?.data);
+                            await this.minioClient.putObject(
+                                bucket,
+                                filedata,
+                                compressData.buffer,
+                                compressData.buffer.byteLength,
+                                {
+                                    filename: encodeURIComponent(file.name),
+                                },
+                            );
+                            await this.fileRepository.updateById(file._id, {
+                                compressed: true,
+                                size: compressData.buffer.byteLength,
+                            });
+                        }
+                    }
+                }),
+            ),
+        );
     }
 }

@@ -1,5 +1,6 @@
 import { ApiRecordResponse } from "@common/decorator/api.decorator";
 import { Authorization, ReqUser } from "@common/decorator/auth.decorator";
+import { UploadFile } from "@common/decorator/file.decorator";
 import { User } from "@module/user/entities/user.entity";
 import {
     Body,
@@ -8,9 +9,7 @@ import {
     Param,
     Post,
     UploadedFile,
-    UseInterceptors,
 } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBody, ApiConsumes, ApiTags } from "@nestjs/swagger";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { CreateFileDto } from "./dto/create-file.dto";
@@ -26,7 +25,7 @@ export class FileController {
 
     @Post()
     @ApiConsumes("multipart/form-data")
-    @UseInterceptors(FileInterceptor("file"))
+    @UploadFile()
     @ApiRecordResponse(CreateFileResponseDto)
     @ApiBody({ type: CreateFileDto })
     async create(
@@ -42,5 +41,10 @@ export class FileController {
     @ApiRecordResponse(File)
     async deleteById(@ReqUser() user: User, @Param("id") id: string) {
         await this.fileService.deleteById(user, id);
+    }
+
+    @Post("compress/files")
+    async compressFiles() {
+        await this.fileService.compressFiles();
     }
 }

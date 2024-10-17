@@ -1,6 +1,7 @@
 import { createUserPassword } from "@common/constant";
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { Configuration } from "@config/configuration";
+import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
 import { Entity } from "@module/repository";
 import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
@@ -12,11 +13,10 @@ import { CreateUserDto } from "@module/user/dto/create-user.dto";
 import { UserRepository } from "@module/user/repository/user-repository.interface";
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { SystemRole } from "../common/constant";
-import { User } from "../entities/user.entity";
-import { ApiError } from "@config/exception/api-error";
-import { ChangePasswordDto } from "../dto/change-password.dto";
 import bcrypt from "bcryptjs";
+import { SystemRole } from "../common/constant";
+import { ChangePasswordDto } from "../dto/change-password.dto";
+import { User } from "../entities/user.entity";
 
 @Injectable()
 export class UserService
