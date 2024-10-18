@@ -51,9 +51,6 @@ export class File implements BaseEntity {
     @IsString()
     @Prop({ required: true })
     data: string;
-
-    @Prop({ default: false })
-    compressed?: boolean;
 }
 
 export const FileSchema = SchemaFactory.createForClass(File);

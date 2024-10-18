@@ -122,7 +122,6 @@ export class FileService implements OnApplicationBootstrap {
             storageType: setting.type,
             size: file.size,
             data,
-            compressed: true,
         };
         const resFile = await this.fileRepository.create(doc);
         const url = await this.getUrl(resFile);
@@ -255,9 +254,7 @@ export class FileService implements OnApplicationBootstrap {
 
     async compressFiles() {
         const files = await this.fileRepository.getMany(
-            {
-                compressed: { $ne: true },
-            },
+            {},
             { select: { data: 0 } },
         );
         const limit = pLimit(16);

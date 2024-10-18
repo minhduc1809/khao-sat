@@ -111,7 +111,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                 ),
             )
             .setOptions({ ...mongooseOptions, session: query?.transaction })
-            .lean({ defaults: true, getter: true, virtual: true })
+            .lean<E[]>({ defaults: true, getter: true, virtual: true })
             .exec();
     }
 
