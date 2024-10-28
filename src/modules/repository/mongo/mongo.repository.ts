@@ -147,6 +147,8 @@ export abstract class MongoRepository<E extends BaseEntity>
     ): AsyncGenerator<E[], undefined, undefined> {
         let previousId: string;
         const mongooseOptions = this.getMongooseOption(query);
+        mongooseOptions.sort = mongooseOptions.sort || {};
+        mongooseOptions.sort = Object.assign({ _id: 1 }, mongooseOptions.sort);
         while (true) {
             if (previousId) {
                 Object.assign(conditions, { _id: { $gt: previousId } });
@@ -318,7 +320,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     getMongooseOption(query: CommonQueryDto<E>) {
-        const option: any = {};
+        const option: Partial<CommonQueryDto<E>> = {};
         if (query) {
             Object.entries(query).forEach(([key, value]) => {
                 if (["select", "sort", "skip", "limit"].includes(key)) {
