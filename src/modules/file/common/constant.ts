@@ -13,7 +13,7 @@ export enum FileScope {
 }
 
 export const ALLOW_MIME_TYPES: {
-    [key in "image" | "document" | "data"]: Array<{
+    [key in "image" | "document" | "audio" | "data"]: Array<{
         ext: string;
         type: string;
     }>;
@@ -25,6 +25,12 @@ export const ALLOW_MIME_TYPES: {
         { ext: "jpeg", type: "image/jpeg" },
         { ext: "png", type: "image/png" },
         { ext: "gif", type: "image/gif" },
+    ],
+
+    audio: [
+        { ext: "mp3", type: "audio/mpeg" },
+        { ext: "mp3", type: "audio/mp3" },
+        { ext: "mp3", type: "audio/x-mp3" },
     ],
 
     document: [
@@ -61,6 +67,7 @@ export const ALLOW_MIME_TYPES: {
 ALLOW_MIME_TYPES.data = [
     ...ALLOW_MIME_TYPES.image,
     ...ALLOW_MIME_TYPES.document,
+    ...ALLOW_MIME_TYPES.audio,
 ];
 
 export type FileErrorCode =
