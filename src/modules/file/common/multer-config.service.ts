@@ -1,10 +1,10 @@
-import { AllowMimeTypes } from "@common/constant";
 import { ApiError } from "@config/exception/api-error";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { MulterOptionsFactory } from "@nestjs/platform-express";
 import { MulterOptions } from "@nestjs/platform-express/multer/interfaces/multer-options.interface";
 import multer from "multer";
+import { ALLOW_MIME_TYPES } from "./constant";
 
 @Injectable()
 export class MulterConfigService implements MulterOptionsFactory {
@@ -12,7 +12,9 @@ export class MulterConfigService implements MulterOptionsFactory {
     createMulterOptions(): MulterOptions {
         return {
             fileFilter: (req: Express.Request, file, callback) => {
-                if (!AllowMimeTypes.some((t) => t.type === file.mimetype)) {
+                if (
+                    !ALLOW_MIME_TYPES.data.some((t) => t.type === file.mimetype)
+                ) {
                     return callback(
                         ApiError.BadRequest("error-file-invalid-mimetype"),
                         false,
