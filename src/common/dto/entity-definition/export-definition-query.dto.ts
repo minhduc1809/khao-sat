@@ -5,4 +5,5 @@ export class ExportDefinitionQueryDto extends PickType(ExportDefinitionDto, [
     "fields",
     "labels",
     "children",
+    "hasMany",
 ]) {}

@@ -85,6 +85,7 @@ class EntityDefinitionLoader {
                 type,
                 disableImport,
                 object,
+                hasMany,
             } = definition;
             const fields = parentData.fields.concat(field);
             const labels = parentData.labels.concat(label);
@@ -101,6 +102,7 @@ class EntityDefinitionLoader {
                 type,
                 children,
                 disableImport,
+                hasMany,
                 object,
             };
             return exportDefinition;

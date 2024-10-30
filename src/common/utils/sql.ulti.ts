@@ -31,6 +31,7 @@ type ExportTreeNode = {
     field: string;
     fields: string[];
     children?: string[];
+    hasMany?: boolean;
     object?: boolean;
 };
 class SqlUtilLoader {
@@ -613,7 +614,12 @@ class SqlUtilLoader {
                 const key = fields.join("/");
                 const systemDef = mapDefinition[key];
                 if (!(key in tree)) {
-                    tree[key] = { field, fields, object: systemDef.object };
+                    tree[key] = {
+                        field,
+                        fields,
+                        object: systemDef.object,
+                        hasMany: def.hasMany,
+                    };
                 }
 
                 if (fields.length > 1) {
@@ -641,6 +647,7 @@ class SqlUtilLoader {
                         if (childNode.children) {
                             const includeChild: IncludeOptions = {
                                 association: childNode.field,
+                                separate: childNode.hasMany,
                                 ...dfs(childNode),
                             };
                             include.push(includeChild);
