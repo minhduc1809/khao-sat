@@ -26,6 +26,10 @@ import { compressFile, FileScope, FileStorageType } from "./common/constant";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { CreateFileDto } from "./dto/create-file.dto";
 import { File } from "./entities/file.entity";
+import { ClientInitMultipartUploadDto } from "./dto/client-init-multipart-upload.dto";
+import { PreSignRequestParams } from "minio/dist/main/internal/type";
+import { ClientInitMultipartUploadResponseDto } from "./dto/client-init-multipart-upload-response.dto";
+import { ClientCompleteMultipartUploadDto } from "./dto/client-complete-multipart-upload.dto";
 
 @Injectable()
 export class FileService implements OnApplicationBootstrap {
@@ -304,5 +308,85 @@ export class FileService implements OnApplicationBootstrap {
                 }),
             ),
         );
+    }
+
+    async initiateMultipartUpload(
+        user: User,
+        body: ClientInitMultipartUploadDto,
+    ): Promise<ClientInitMultipartUploadResponseDto> {
+        const { bucket, partSize } = this.configService.get("minio", {
+            infer: true,
+        });
+
+        const totalPart = Math.ceil(body.size / partSize);
+        const metadata = { "x-amz-meta-totalpart": totalPart.toString() };
+        const data = `${Date.now()}_${v4()}${extname(body.file).toLowerCase()}`;
+        const uploadId = await this.minioClient.initiateNewMultipartUpload(
+            bucket,
+            data,
+            metadata,
+        );
+        const presignedUrls: {
+            partNumber: number;
+            presignedUrl: string;
+        }[] = [];
+        for (let partNumber = 0; partNumber < totalPart; partNumber++) {
+            const presignedUrl = await this.minioClient.presignedUrl(
+                "PUT",
+                bucket,
+                data,
+                60 * 60, // Expiry time in seconds
+                {
+                    partNumber: String(partNumber),
+                    uploadId,
+                } as PreSignRequestParams,
+            );
+            presignedUrls.push({ partNumber, presignedUrl });
+        }
+
+        const createFile: CreateDocument<File> = {
+            authorName:
+                user?.fullname || [user?.lastname, user?.firstname].join(" "),
+            author: user._id,
+            data,
+            name: body.filename,
+            size: body.size,
+            scope: body.scope,
+            mimetype: body.mimetype,
+            storageType: FileStorageType.S3,
+        };
+        const fileManage = await this.fileRepository.create(createFile);
+        return {
+            partSize,
+            presignedUrls,
+            totalPart,
+            uploadId,
+            fileId: fileManage._id,
+        };
+    }
+
+    async clientCompleteMultipartUpload(
+        user: User,
+        body: ClientCompleteMultipartUploadDto,
+    ) {
+        const { bucket } = this.configService.get("minio", {
+            infer: true,
+        });
+        const { parts, uploadId } = body;
+        const fileInfo = await this.fileRepository.getById(body.fileId);
+        if (fileInfo) {
+            await this.minioClient.completeMultipartUpload(
+                bucket,
+                fileInfo.data,
+                uploadId,
+                parts,
+            );
+
+            const url = await this.getUrl(fileInfo);
+            fileInfo.data = undefined;
+            return { file: fileInfo, url };
+        } else {
+            throw ApiError.BadRequest("error-file-not-found");
+        }
     }
 }

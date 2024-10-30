@@ -16,12 +16,30 @@ import { CreateFileDto } from "./dto/create-file.dto";
 import { File } from "./entities/file.entity";
 import { FileService } from "./file.service";
 import { FileUploadTransform } from "./pipe/file-upload-transform.pipe";
+import { ClientInitMultipartUploadDto } from "./dto/client-init-multipart-upload.dto";
+import { ClientCompleteMultipartUploadDto } from "./dto/client-complete-multipart-upload.dto";
 
 @Controller("file")
 @ApiTags("file")
 @Authorization()
 export class FileController {
     constructor(private readonly fileService: FileService) {}
+
+    @Post("init-upload-multipart")
+    async initUploadMultipart(
+        @ReqUser() user: User,
+        @Body() body: ClientInitMultipartUploadDto,
+    ) {
+        return this.fileService.initiateMultipartUpload(user, body);
+    }
+
+    @Post("complete-upload-multipart")
+    async completeUploadMultipart(
+        @ReqUser() user: User,
+        @Body() body: ClientCompleteMultipartUploadDto,
+    ) {
+        return this.fileService.clientCompleteMultipartUpload(user, body);
+    }
 
     @Post()
     @ApiConsumes("multipart/form-data")

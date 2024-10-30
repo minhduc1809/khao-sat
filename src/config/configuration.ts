@@ -103,6 +103,7 @@ export interface Configuration {
         secretKey: string;
         region: Region;
         bucket: string;
+        partSize: number;
     };
 }
 
@@ -218,6 +219,7 @@ export default (): Configuration => {
         secretKey: getEnv("MINIO_SECRET_KEY"),
         region: getEnv("MINIO_REGION"),
         bucket: getEnv("MINIO_BUCKET"),
+        partSize: Number(getEnv("PART_FILE_SIZE", "1048576")),
     };
 
     return {
