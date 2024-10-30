@@ -11,4 +11,5 @@ export class EntityDefinitionDto {
     disableExport?: boolean;
     object?: boolean;
     order?: number;
+    hasMany?: boolean;
 }
