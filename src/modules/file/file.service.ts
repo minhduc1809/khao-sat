@@ -345,8 +345,9 @@ export class FileService implements OnApplicationBootstrap {
         }
 
         const createFile: CreateDocument<File> = {
-            authorName: "ffdsfsdf",
-            author: "dddd",
+            authorName:
+                user?.fullname || [user?.lastname, user?.firstname].join(" "),
+            author: user._id,
             data,
             name: body.filename,
             size: body.size,
