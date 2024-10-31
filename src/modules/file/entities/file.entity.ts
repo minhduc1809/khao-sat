@@ -51,6 +51,9 @@ export class File implements BaseEntity {
     @IsString()
     @Prop({ required: true })
     data: string;
+
+    @Prop()
+    uploadId?: string;
 }
 
 export const FileSchema = SchemaFactory.createForClass(File);
