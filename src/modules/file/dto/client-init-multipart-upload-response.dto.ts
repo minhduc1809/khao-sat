@@ -1,4 +1,4 @@
-import { MultipartPresignedUrlDataDto } from "./thong-tin-presigned-url.dto";
+import { MultipartPresignedUrlDataDto } from "./mutipart-presigned-url-data.dto";
 
 export class ClientInitMultipartUploadResponseDto {
     multipartPartSize: number;
