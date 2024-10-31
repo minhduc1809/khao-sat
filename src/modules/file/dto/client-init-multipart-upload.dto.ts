@@ -3,11 +3,11 @@ import { IsNumber, IsString } from "class-validator";
 import { File } from "../entities/file.entity";
 
 export class ClientInitMultipartUploadDto extends PickType(File, ["scope"]) {
-    @IsNumber()
-    size: number;
-
     @IsString()
     filename: string;
+
+    @IsNumber()
+    size: number;
 
     @IsString()
     mimetype: string;

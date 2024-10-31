@@ -1,11 +1,14 @@
 import { Sentry } from "@common/constant";
+import { StringUtil } from "@common/utils/string.util";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { FileRepository } from "@module/file/repository/file-repository.interface";
 import { InjectMinioClient, MinioClient } from "@module/minio/minio.provider";
 import { Entity } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
+import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 import { InjectRepository } from "@module/repository/common/repository";
+import { InjectTransaction } from "@module/repository/common/transaction";
 import { SettingKey } from "@module/setting/common/constant";
 import { SettingService } from "@module/setting/setting.service";
 import { SsoService } from "@module/sso/sso.service";
@@ -19,18 +22,17 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { NextFunction, Request, Response } from "express";
 import { JWTPayload } from "jose";
+import { PreSignRequestParams } from "minio/dist/main/internal/type";
 import pLimit from "p-limit";
 import { extname } from "path";
 import { v4 } from "uuid";
 import { compressFile, FileScope, FileStorageType } from "./common/constant";
+import { ClientCompleteMultipartUploadDto } from "./dto/client-complete-multipart-upload.dto";
+import { ClientInitMultipartUploadResponseDto } from "./dto/client-init-multipart-upload-response.dto";
+import { ClientInitMultipartUploadDto } from "./dto/client-init-multipart-upload.dto";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { CreateFileDto } from "./dto/create-file.dto";
 import { File } from "./entities/file.entity";
-import { ClientInitMultipartUploadDto } from "./dto/client-init-multipart-upload.dto";
-import { PreSignRequestParams } from "minio/dist/main/internal/type";
-import { ClientInitMultipartUploadResponseDto } from "./dto/client-init-multipart-upload-response.dto";
-import { ClientCompleteMultipartUploadDto } from "./dto/client-complete-multipart-upload.dto";
-import { StringUtil } from "@common/utils/string.util";
 
 @Injectable()
 export class FileService implements OnApplicationBootstrap {
@@ -42,6 +44,8 @@ export class FileService implements OnApplicationBootstrap {
         private readonly configService: ConfigService<Configuration>,
         private readonly settingService: SettingService,
         private readonly ssoService: SsoService,
+        @InjectTransaction()
+        private readonly transaction: BaseTransaction,
     ) {}
 
     async onApplicationBootstrap() {
@@ -315,62 +319,74 @@ export class FileService implements OnApplicationBootstrap {
         user: User,
         body: ClientInitMultipartUploadDto,
     ): Promise<ClientInitMultipartUploadResponseDto> {
-        const { bucket, partSize } = this.configService.get("minio", {
-            infer: true,
-        });
+        const transaction = await this.transaction.startTransaction();
+        try {
+            const { bucket, multipartPartSize } = this.configService.get(
+                "minio",
+                {
+                    infer: true,
+                },
+            );
 
-        const totalPart = Math.ceil(body.size / partSize);
-        const metadata = { "x-amz-meta-totalpart": totalPart.toString() };
-        const data = `${Date.now()}_${v4()}_${StringUtil.normalizeFileName(
-            body.filename,
-        )}_${body.ext.toLowerCase()}`;
-        const uploadId = await this.minioClient.initiateNewMultipartUpload(
-            bucket,
-            data,
-            metadata,
-        );
-        const presignedUrls: {
-            partNumber: number;
-            presignedUrl: string;
-        }[] = [];
-        const limit = pLimit(16);
-        await Promise.all(
-            Array.from({ length: totalPart }, (_, i) => i).map((e) =>
-                limit(async () => {
-                    const presignedUrl = await this.minioClient.presignedUrl(
-                        "PUT",
-                        bucket,
-                        data,
-                        3600, // Expiry time in seconds
-                        {
-                            partNumber: String(e),
-                            uploadId,
-                        } as PreSignRequestParams,
-                    );
-                    presignedUrls.push({ partNumber: e, presignedUrl });
-                }),
-            ),
-        );
+            const totalPart = Math.ceil(body.size / multipartPartSize);
+            const metadata = { "x-amz-meta-totalpart": totalPart.toString() };
+            const data = `${Date.now()}_${v4()}_${StringUtil.normalizeFileName(
+                body.filename,
+            )}_${body.ext.toLowerCase()}`;
+            const uploadId = await this.minioClient.initiateNewMultipartUpload(
+                bucket,
+                data,
+                metadata,
+            );
+            const presignedUrls: ClientInitMultipartUploadResponseDto["presignedUrls"] =
+                [];
+            const limit = pLimit(16);
+            await Promise.all(
+                Array.from({ length: totalPart }, (_, i) => i).map((e) =>
+                    limit(async () => {
+                        const presignedUrl =
+                            await this.minioClient.presignedUrl(
+                                "PUT",
+                                bucket,
+                                data,
+                                3600, // Expiry time in seconds
+                                {
+                                    partNumber: String(e),
+                                    uploadId,
+                                } as PreSignRequestParams,
+                            );
+                        presignedUrls.push({ partNumber: e, presignedUrl });
+                    }),
+                ),
+            );
 
-        const createFile: CreateDocument<File> = {
-            authorName:
-                user?.fullname || [user?.lastname, user?.firstname].join(" "),
-            author: user._id,
-            data,
-            name: body.filename,
-            size: body.size,
-            scope: body.scope,
-            mimetype: body.mimetype,
-            storageType: FileStorageType.S3,
-            uploadId,
-        };
-        const fileManage = await this.fileRepository.create(createFile);
-        return {
-            partSize,
-            presignedUrls,
-            totalPart,
-            fileId: fileManage._id,
-        };
+            const createFile: CreateDocument<File> = {
+                authorName:
+                    user?.fullname ||
+                    [user?.lastname, user?.firstname].join(" "),
+                author: user._id,
+                data,
+                name: body.filename,
+                size: body.size,
+                scope: body.scope,
+                mimetype: body.mimetype,
+                storageType: FileStorageType.S3,
+                uploadId,
+            };
+            const fileManage = await this.fileRepository.create(createFile, {
+                transaction,
+            });
+            await this.transaction.commitTransaction(transaction);
+            return {
+                multipartPartSize,
+                presignedUrls,
+                totalPart,
+                fileId: fileManage._id,
+            };
+        } catch (err) {
+            await this.transaction.abortTransaction(transaction);
+            throw err;
+        }
     }
 
     async clientCompleteMultipartUpload(

@@ -1,5 +1,7 @@
 import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
+import { TransactionProvider } from "@module/repository/common/transaction";
+import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
@@ -21,6 +23,7 @@ import { FileMongoRepository } from "./repository/file-mongo.repository";
     providers: [
         FileService,
         RepositoryProvider(Entity.FILE, FileMongoRepository),
+        TransactionProvider(MongoTransaction),
     ],
     controllers: [FileController, FilePublicController],
 })
