@@ -1,7 +1,8 @@
+import { PickType } from "@nestjs/swagger";
 import { IsNumber, IsString } from "class-validator";
-import { CreateFileDto } from "./create-file.dto";
+import { File } from "../entities/file.entity";
 
-export class ClientInitMultipartUploadDto extends CreateFileDto {
+export class ClientInitMultipartUploadDto extends PickType(File, ["scope"]) {
     @IsNumber()
     size: number;
 
@@ -10,4 +11,7 @@ export class ClientInitMultipartUploadDto extends CreateFileDto {
 
     @IsString()
     mimetype: string;
+
+    @IsString()
+    ext: string;
 }

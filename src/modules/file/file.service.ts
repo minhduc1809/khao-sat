@@ -320,7 +320,7 @@ export class FileService implements OnApplicationBootstrap {
 
         const totalPart = Math.ceil(body.size / partSize);
         const metadata = { "x-amz-meta-totalpart": totalPart.toString() };
-        const data = `${Date.now()}_${v4()}${extname(body.file).toLowerCase()}`;
+        const data = `${Date.now()}_${v4()}${body.ext.toLowerCase()}`;
         const uploadId = await this.minioClient.initiateNewMultipartUpload(
             bucket,
             data,
@@ -345,9 +345,8 @@ export class FileService implements OnApplicationBootstrap {
         }
 
         const createFile: CreateDocument<File> = {
-            authorName:
-                user?.fullname || [user?.lastname, user?.firstname].join(" "),
-            author: user._id,
+            authorName: "ffdsfsdf",
+            author: "dddd",
             data,
             name: body.filename,
             size: body.size,

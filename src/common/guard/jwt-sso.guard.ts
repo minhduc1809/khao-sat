@@ -53,7 +53,6 @@ export class JwtSsoGuard implements CanActivate {
                     payload[lastNameField] &&
                     String(payload[lastNameField]).trim(),
             };
-
             // Khởi tạo RequestAuthData
             const requestAuthData = new RequestAuthData(
                 ssoPayload,
@@ -69,6 +68,7 @@ export class JwtSsoGuard implements CanActivate {
             );
             req.user = requestAuthData;
         } catch (err) {
+            console.log(err);
             success = false;
         }
         if (success) {

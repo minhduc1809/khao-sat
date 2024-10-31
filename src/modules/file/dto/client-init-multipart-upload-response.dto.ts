@@ -1,4 +1,5 @@
 import { IsNumber, IsString } from "class-validator";
+import { ThongTinPresignedUrlDto } from "./thong-tin-presigned-url.dto";
 
 export class ClientInitMultipartUploadResponseDto {
     @IsString()
@@ -10,10 +11,7 @@ export class ClientInitMultipartUploadResponseDto {
     @IsNumber()
     totalPart: number;
 
-    presignedUrls: {
-        partNumber: number;
-        presignedUrl: string;
-    }[];
+    presignedUrls: ThongTinPresignedUrlDto[];
 
     fileId: string;
 }
