@@ -21,7 +21,7 @@ import { ClientCompleteMultipartUploadDto } from "./dto/client-complete-multipar
 
 @Controller("file")
 @ApiTags("file")
-// @Authorization()
+@Authorization()
 export class FileController {
     constructor(private readonly fileService: FileService) {}
 

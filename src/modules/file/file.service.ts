@@ -30,6 +30,7 @@ import { ClientInitMultipartUploadDto } from "./dto/client-init-multipart-upload
 import { PreSignRequestParams } from "minio/dist/main/internal/type";
 import { ClientInitMultipartUploadResponseDto } from "./dto/client-init-multipart-upload-response.dto";
 import { ClientCompleteMultipartUploadDto } from "./dto/client-complete-multipart-upload.dto";
+import { StringUtil } from "@common/utils/string.util";
 
 @Injectable()
 export class FileService implements OnApplicationBootstrap {
@@ -320,7 +321,9 @@ export class FileService implements OnApplicationBootstrap {
 
         const totalPart = Math.ceil(body.size / partSize);
         const metadata = { "x-amz-meta-totalpart": totalPart.toString() };
-        const data = `${Date.now()}_${v4()}${body.ext.toLowerCase()}`;
+        const data = `${Date.now()}_${v4()}_${StringUtil.normalizeFileName(
+            body.filename,
+        )}_${body.ext.toLowerCase()}`;
         const uploadId = await this.minioClient.initiateNewMultipartUpload(
             bucket,
             data,
@@ -330,19 +333,24 @@ export class FileService implements OnApplicationBootstrap {
             partNumber: number;
             presignedUrl: string;
         }[] = [];
-        for (let partNumber = 0; partNumber < totalPart; partNumber++) {
-            const presignedUrl = await this.minioClient.presignedUrl(
-                "PUT",
-                bucket,
-                data,
-                60 * 60, // Expiry time in seconds
-                {
-                    partNumber: String(partNumber),
-                    uploadId,
-                } as PreSignRequestParams,
-            );
-            presignedUrls.push({ partNumber, presignedUrl });
-        }
+        const limit = pLimit(16);
+        await Promise.all(
+            Array.from({ length: totalPart }, (_, i) => i).map((e) =>
+                limit(async () => {
+                    const presignedUrl = await this.minioClient.presignedUrl(
+                        "PUT",
+                        bucket,
+                        data,
+                        3600, // Expiry time in seconds
+                        {
+                            partNumber: String(e),
+                            uploadId,
+                        } as PreSignRequestParams,
+                    );
+                    presignedUrls.push({ partNumber: e, presignedUrl });
+                }),
+            ),
+        );
 
         const createFile: CreateDocument<File> = {
             authorName:
@@ -354,13 +362,13 @@ export class FileService implements OnApplicationBootstrap {
             scope: body.scope,
             mimetype: body.mimetype,
             storageType: FileStorageType.S3,
+            uploadId,
         };
         const fileManage = await this.fileRepository.create(createFile);
         return {
             partSize,
             presignedUrls,
             totalPart,
-            uploadId,
             fileId: fileManage._id,
         };
     }
@@ -372,16 +380,15 @@ export class FileService implements OnApplicationBootstrap {
         const { bucket } = this.configService.get("minio", {
             infer: true,
         });
-        const { parts, uploadId } = body;
+        const { parts } = body;
         const fileInfo = await this.fileRepository.getById(body.fileId);
         if (fileInfo) {
             await this.minioClient.completeMultipartUpload(
                 bucket,
                 fileInfo.data,
-                uploadId,
+                fileInfo.uploadId,
                 parts,
             );
-
             const url = await this.getUrl(fileInfo);
             fileInfo.data = undefined;
             return { file: fileInfo, url };
