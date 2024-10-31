@@ -25,7 +25,7 @@ import { ClientCompleteMultipartUploadDto } from "./dto/client-complete-multipar
 export class FileController {
     constructor(private readonly fileService: FileService) {}
 
-    @Post("init-upload-multipart")
+    @Post("multipart/init")
     async initUploadMultipart(
         @ReqUser() user: User,
         @Body() body: ClientInitMultipartUploadDto,
@@ -33,7 +33,7 @@ export class FileController {
         return this.fileService.initiateMultipartUpload(user, body);
     }
 
-    @Post("complete-upload-multipart")
+    @Post("multipart/complete")
     async completeUploadMultipart(
         @ReqUser() user: User,
         @Body() body: ClientCompleteMultipartUploadDto,
