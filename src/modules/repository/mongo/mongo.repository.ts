@@ -25,8 +25,10 @@ import {
     BaseRepository,
     BaseRepositoryOption,
     CreateDocument,
+    QueryCondition,
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
+import { Type } from "@nestjs/common";
 import { ClientSession } from "mongodb";
 import { FilterQuery, Model } from "mongoose";
 
@@ -332,13 +334,15 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     async getExport(
-        conditions: any,
+        entity: Type<E>,
+        conditions: QueryCondition<E>,
         query: CommonQueryDto<E>,
         exportQuery: ExportQueryDto & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
         query = query || {};
         query.population = query.population || this.option.populate?.getExport;
         const finalQuery = MongoUtil.getExportQuery(
+            entity,
             conditions,
             query,
             exportQuery,
