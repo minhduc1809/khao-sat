@@ -1,6 +1,6 @@
 import { IsNumber, IsString } from "class-validator";
 
-export class ThongTinPresignedUrlDto {
+export class MultipartPresignedUrlDataDto {
     @IsNumber()
     partNumber: number;
 

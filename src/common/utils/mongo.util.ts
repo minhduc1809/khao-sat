@@ -1,5 +1,7 @@
 import { OperatorType } from "@common/constant";
+import { EntityDefinition } from "@common/constant/class/entity-definition";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
+import { ExportDefinitionDto } from "@common/dto/entity-definition/export-definition.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { FilterItemDto } from "@common/dto/filter-item.dto";
 import { PopulationDto } from "@common/dto/population.dto";
@@ -12,6 +14,7 @@ import {
     UpdateDocument,
     UpdateOperator,
 } from "@module/repository/common/base-repository.interface";
+import { Type } from "@nestjs/common";
 import {
     ClientSession,
     FilterQuery,
@@ -25,6 +28,7 @@ type ExportTreeNode = {
     field: string;
     fields: string[];
     children?: string[];
+    object?: boolean;
 };
 
 class MongoUtilLoader {
@@ -366,6 +370,7 @@ class MongoUtilLoader {
     }
 
     getExportQuery<E extends BaseEntity>(
+        entity: Type<E>,
         condition: any,
         query: CommonQueryDto,
         exportQuery: ExportQueryDto & BaseCommandOption<ClientSession>,
@@ -376,15 +381,26 @@ class MongoUtilLoader {
         } else {
             filter = this.getCondition(condition, query.filters);
         }
+
+        const exportDefinition = EntityDefinition.getExportDefinition(entity);
+        const mapDefinition: Record<string, ExportDefinitionDto> = {};
+        const dfsSystemDefinition = (item: ExportDefinitionDto) => {
+            mapDefinition[item.fields.join("/")] = item;
+            item.children?.forEach(dfsSystemDefinition);
+        };
+        exportDefinition.forEach(dfsSystemDefinition);
+
         const tree: {
             [field: string]: ExportTreeNode;
         } = {};
+
         exportQuery.definitions.forEach((def) => {
             def.fields.forEach((field, index) => {
                 const fields = def.fields.slice(0, index + 1);
                 const key = fields.join("/");
+                const systemDef = mapDefinition[key];
                 if (!(key in tree)) {
-                    tree[key] = { field, fields };
+                    tree[key] = { field, fields, object: systemDef.object };
                 }
 
                 if (fields.length > 1) {
@@ -408,12 +424,16 @@ class MongoUtilLoader {
             node.children.forEach((child) => {
                 const childNode = tree[child];
                 if (childNode) {
-                    if (childNode.children) {
-                        const populateChild: PopulateOptions = {
-                            path: childNode.field,
-                            ...dfs(childNode),
-                        };
-                        populate.push(populateChild);
+                    if (!childNode.object) {
+                        if (childNode.children) {
+                            const populateChild: PopulateOptions = {
+                                path: childNode.field,
+                                ...dfs(childNode),
+                            };
+                            populate.push(populateChild);
+                        } else {
+                            select.push(childNode.field);
+                        }
                     } else {
                         select.push(childNode.field);
                     }
