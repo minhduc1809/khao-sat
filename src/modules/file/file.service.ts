@@ -351,11 +351,11 @@ export class FileService implements OnApplicationBootstrap {
                                 data,
                                 3600, // Expiry time in seconds
                                 {
-                                    partNumber: String(e),
+                                    partNumber: String(e + 1),
                                     uploadId,
                                 } as PreSignRequestParams,
                             );
-                        presignedUrls.push({ partNumber: e, presignedUrl });
+                        presignedUrls.push({ partNumber: e + 1, presignedUrl });
                     }),
                 ),
             );
