@@ -113,7 +113,7 @@ export class BaseImportService<
                             type: "list",
                             allowBlank: true,
                             formulae: [
-                                `"${definition[col - 1].enum.join('","')}"`,
+                                `"${definition[col - 1].enum.map((e) => `"${e}"`).join()}"`,
                             ],
                         };
                     }
