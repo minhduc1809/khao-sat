@@ -94,6 +94,9 @@ export class BaseImportService<
                     defaultColWidth: 20,
                 },
             });
+            const enumSheet = wb.addWorksheet("Enum", {
+                state: "hidden",
+            });
             const headerRow = dataSheet.addRow(header);
             dataSheet.addRows(exampleData);
 
@@ -105,16 +108,29 @@ export class BaseImportService<
                 }
             });
 
-            for (let row = 2; row <= 1000; row++) {
-                for (let col = 1; col <= header.length; col++) {
-                    if (definition[col - 1].enum) {
+            let totalEnum = 0;
+            for (let col = 1; col <= header.length; col++) {
+                if (definition[col - 1].enum) {
+                    totalEnum += 1;
+                    const colEnum = definition[col - 1].enum;
+                    let startAddr: string;
+                    let endAddr: string;
+                    for (let i = 1; i <= colEnum.length; i++) {
+                        const enumCeil = enumSheet.getCell(i, totalEnum);
+                        enumCeil.value = colEnum[i - 1];
+                        if (i === 1) {
+                            startAddr = enumCeil.$col$row;
+                        } else if (i === colEnum.length) {
+                            endAddr = enumCeil.$col$row;
+                        }
+                    }
+                    const formulae = [`Enum!${startAddr}:${endAddr}`];
+                    for (let row = 2; row <= 10000; row++) {
                         const cell = dataSheet.getCell(row, col);
                         cell.dataValidation = {
                             type: "list",
                             allowBlank: true,
-                            formulae: [
-                                `"${definition[col - 1].enum.map((e) => `"${e}"`).join()}"`,
-                            ],
+                            formulae,
                         };
                     }
                 }

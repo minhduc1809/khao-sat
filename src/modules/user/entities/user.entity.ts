@@ -2,12 +2,12 @@ import { StrObjectId } from "@common/constant";
 import { EntityDefinition } from "@common/constant/class/entity-definition";
 import { IsYYYYMMDD } from "@common/decorator/validate.decorator";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { Auth } from "@module/auth/entities/auth.entity";
 import { Entity } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { IsEmail, IsEnum, IsOptional, IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
 import { Gender, SystemRole } from "../common/constant";
-import { Auth } from "@module/auth/entities/auth.entity";
 
 @Schema({
     collection: Entity.USER,
@@ -93,7 +93,10 @@ export class User implements BaseEntity {
         required: true,
         enum: Object.values(SystemRole),
     })
-    @EntityDefinition.field({ label: "System role" })
+    @EntityDefinition.field({
+        label: "System role",
+        enum: Object.values(SystemRole),
+    })
     systemRole: SystemRole;
 
     @EntityDefinition.field({
