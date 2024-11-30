@@ -4,6 +4,7 @@ import { EntityDefinition } from "@common/constant/class/entity-definition";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ImportDefinitionDto } from "@common/dto/entity-definition/import-definition.dto";
 import { ImportResultDto } from "@common/dto/entity-definition/import-result.dto";
+import { ImportValidateRowDto } from "@common/dto/entity-definition/import-validate-row.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { BaseImportDto, ImportMode } from "@common/interface/base-import.dto";
@@ -370,6 +371,7 @@ export class BaseImportService<
                     }),
                 ),
             );
+            await this.afterInsertImport(validate, { transaction });
             if (options?.dryRun === true) {
                 await this.property.transaction.abortTransaction(transaction);
             }
@@ -396,6 +398,11 @@ export class BaseImportService<
             throw err;
         }
     }
+
+    async afterInsertImport(
+        validate: ImportValidateRowDto[],
+        options: { transaction: unknown },
+    ) {}
 
     getExportDefinition(user: User, entity: Type<E>) {
         return EntityDefinition.getExportDefinition(entity);
