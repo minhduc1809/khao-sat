@@ -371,9 +371,15 @@ export class BaseImportService<
                     }),
                 ),
             );
+            if (!options?.dryRun) {
+                transaction =
+                    await this.property.transaction.startTransaction();
+            }
             await this.afterInsertImport(validate, { transaction });
             if (options?.dryRun === true) {
                 await this.property.transaction.abortTransaction(transaction);
+            } else {
+                await this.property.transaction.commitTransaction(transaction);
             }
             Logger.debug(
                 `Import finished (${options.dryRun ? "Validate" : "Insert"})`,
