@@ -99,6 +99,11 @@ export class BaseImportService<
                 state: "hidden",
             });
             const headerRow = dataSheet.addRow(header);
+            definition.forEach((item, index) => {
+                if (item.hidden) {
+                    dataSheet.getColumn(index + 1).hidden = true;
+                }
+            });
             dataSheet.addRows(exampleData);
 
             // Validation
