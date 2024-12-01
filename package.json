@@ -6,7 +6,7 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
-    "prepare": "husky install",
+    "prepare": "husky",
     "prebuild": "rimraf dist",
     "build": "nest build",
     "build-bundle": "npm run prebuild && nest build && javascript-obfuscator ./dist --output ./dist-bundle && cp -r dist-bundle/* dist && rm -rf dist-bundle",
