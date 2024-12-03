@@ -1,11 +1,6 @@
 import { OmitType } from "@nestjs/swagger";
 import { Type } from "class-transformer";
-import {
-    IsBoolean,
-    IsOptional,
-    IsString,
-    ValidateNested,
-} from "class-validator";
+import { IsString, ValidateNested } from "class-validator";
 import { EntityDefinitionDto } from "./entity-definition.dto";
 
 export class ExportDefinitionDto extends OmitType(EntityDefinitionDto, [
@@ -22,8 +17,4 @@ export class ExportDefinitionDto extends OmitType(EntityDefinitionDto, [
     @ValidateNested({ each: true })
     @Type(() => ExportDefinitionDto)
     children: ExportDefinitionDto[];
-
-    @IsBoolean()
-    @IsOptional()
-    hasMany?: boolean;
 }

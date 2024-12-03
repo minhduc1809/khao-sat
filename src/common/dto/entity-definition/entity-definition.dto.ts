@@ -1,3 +1,5 @@
+import { IsBoolean, IsOptional } from "class-validator";
+
 export class EntityDefinitionDto {
     field: string;
     label: string;
@@ -11,5 +13,12 @@ export class EntityDefinitionDto {
     disableExport?: boolean;
     object?: boolean;
     order?: number;
+
+    @IsBoolean()
+    @IsOptional()
     hasMany?: boolean;
+
+    @IsBoolean()
+    @IsOptional()
+    hidden?: boolean;
 }
