@@ -25,7 +25,7 @@ export class FileTypeInterceptor implements NestInterceptor {
 
         const { buffer, fileType } = await compressFile(req.file.buffer);
         if (
-            fileType.ext !== "cfb" &&
+            fileType?.ext !== "cfb" &&
             !ALLOW_MIME_TYPES.data.some((m) => m.type === fileType?.mime)
         ) {
             return next.handle().pipe(() => {
