@@ -81,7 +81,7 @@ export const compressFile = async (buffer: Buffer) => {
         Math.max(Math.floor(((512 * 1024) / buffer.byteLength) * 100), 16),
     );
     if (quality < 100) {
-        switch (fileType.mime) {
+        switch (fileType?.mime) {
             case "image/png":
             case "image/jpeg": {
                 buffer = await sharp(buffer)

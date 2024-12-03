@@ -30,13 +30,15 @@ export class FileTypeInterceptor implements NestInterceptor {
         ) {
             return next.handle().pipe(() => {
                 return throwError(() => {
-                    throw ApiError.BadRequest("error-file-invalid-mimetype");
+                    throw ApiError.BadRequest("error-file-invalid-mimetype", {
+                        mime: fileType?.mime,
+                    });
                 });
             });
         }
         req.file.buffer = buffer;
         req.file.size = buffer.byteLength;
-        req.file.mimetype = fileType.mime;
+        req.file.mimetype = fileType?.mime || req.file.mimetype;
         return next.handle().pipe();
     }
 }
