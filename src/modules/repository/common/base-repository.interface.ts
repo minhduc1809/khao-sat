@@ -190,6 +190,6 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
     getMap(
         key: keyof E,
         condition: QueryCondition<E>,
-        query: GetManyQuery & BaseQueryOption<T>,
+        query: GetManyQuery<E> & BaseQueryOption<T>,
     ): Promise<Record<string, E>>;
 }
