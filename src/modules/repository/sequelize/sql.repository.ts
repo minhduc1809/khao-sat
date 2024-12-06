@@ -422,7 +422,7 @@ export abstract class SqlRepository<E extends BaseEntity>
     async getMap(
         key: keyof E,
         condition: QueryCondition<E>,
-        query: GetManyQuery & BaseQueryOption<Transaction>,
+        query: GetManyQuery<E> & BaseQueryOption<Transaction>,
     ): Promise<Record<string, E>> {
         const list = await this.getMany(condition, query);
         return list.reduce<Record<string, E>>(
