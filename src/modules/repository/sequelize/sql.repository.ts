@@ -418,4 +418,16 @@ export abstract class SqlRepository<E extends BaseEntity>
         }
         return defaultErrors;
     }
+
+    async getMap(
+        key: keyof E,
+        condition: QueryCondition<E>,
+        query: GetManyQuery & BaseQueryOption<Transaction>,
+    ): Promise<Record<string, E>> {
+        const list = await this.getMany(condition, query);
+        return list.reduce<Record<string, E>>(
+            (map, item) => Object.assign(map, { [String(item[key])]: item }),
+            {},
+        );
+    }
 }
