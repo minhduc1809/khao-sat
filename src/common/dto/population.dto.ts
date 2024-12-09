@@ -18,7 +18,7 @@ export class PopulationDto<E extends BaseEntity = any> {
 
     @IsObject()
     @ApiProperty({ type: Object })
-    condition?: QueryCondition<E>;
+    condition?: QueryCondition;
 
     @IsObject({ each: true })
     @ApiProperty({ type: [Object] })
