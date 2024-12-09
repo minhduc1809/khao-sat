@@ -1,10 +1,11 @@
+import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { IsNumber, IsOptional, ValidateNested } from "class-validator";
 import { FilterItemDto } from "./filter-item.dto";
 import { PopulationDto } from "./population.dto";
 
-export class CommonQueryDto<E = any> {
+export class CommonQueryDto<E extends BaseEntity = any> {
     @IsOptional()
     select?: { [K in keyof E]?: 0 | 1 } & { [key: string]: 0 | 1 };
 
