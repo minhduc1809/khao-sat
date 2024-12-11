@@ -232,6 +232,7 @@ export const ApiGet = (
                 },
             },
         }),
+        ApiQuery({ name: "population[]", type: Array, required: false }),
     );
     return applyDecorators(...decorators);
 };

@@ -24,4 +24,8 @@ export class ClientCommonQuery {
     @IsOptional()
     @IsString({ each: true })
     filters?: string[];
+
+    @IsOptional()
+    @IsString({ each: true })
+    population?: string[];
 }
