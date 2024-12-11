@@ -54,7 +54,7 @@ export type QueryOperator<E extends BaseEntity> = {
     $and?: QueryCondition<E>[];
 };
 
-export type QueryCondition<E extends BaseEntity> = {
+export type QueryCondition<E extends BaseEntity = any> = {
     [P in keyof E]?:
         | boolean
         | number

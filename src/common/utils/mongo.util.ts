@@ -52,11 +52,14 @@ class MongoUtilLoader {
         };
     }
 
-    getPopulate<E>(population: PopulationDto<E>[]): PopulateOptions[] {
+    getPopulate<E extends BaseEntity>(
+        population: PopulationDto<E>[],
+    ): PopulateOptions[] {
         if (population) {
             return population.map((option) => ({
                 path: option.path as string,
                 select: option.fields,
+                match: this.getCondition(option.condition, option.filter),
                 populate: this.getPopulate(option.population),
             }));
         }

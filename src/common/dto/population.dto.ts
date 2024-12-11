@@ -1,3 +1,5 @@
+import { BaseEntity } from "@common/interface/base-entity.interface";
+import { QueryCondition } from "@module/repository/common/base-repository.interface";
 import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import {
@@ -7,11 +9,20 @@ import {
     IsString,
     ValidateNested,
 } from "class-validator";
+import { FilterItemDto } from "./filter-item.dto";
 
-export class PopulationDto<E = any> {
+export class PopulationDto<E extends BaseEntity = any> {
     @IsString()
     @ApiProperty({ type: String })
     path: keyof E;
+
+    @IsObject()
+    @ApiProperty({ type: Object })
+    condition?: QueryCondition;
+
+    @IsObject({ each: true })
+    @ApiProperty({ type: [Object] })
+    filter?: FilterItemDto[];
 
     @IsObject()
     @IsOptional()
