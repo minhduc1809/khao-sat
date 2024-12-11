@@ -45,8 +45,7 @@ export class RequestQueryPipe
             const parsedFilters =
                 (filters && filters.map((filter) => JSON.parse(filter))) || [];
             const parsedPopulation =
-                (population && population.map((item) => JSON.parse(item))) ||
-                [];
+                population && population.map((item) => JSON.parse(item));
             const res: CommonQueryDto = {
                 page: parsedPage,
                 limit: parsedLimit,
