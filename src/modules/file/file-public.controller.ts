@@ -21,4 +21,14 @@ export class FilePublicController {
     ) {
         await this.fileService.getFileData(user, id, req, res, next);
     }
+
+    @Get(":id/:name/info")
+    @ApiBearerAuth()
+    async getFileInfo(
+        @ReqUser() user: User,
+        @Param("id") id: string,
+        @Req() req: Request,
+    ) {
+        await this.fileService.getFileInfo(user, id, req);
+    }
 }
