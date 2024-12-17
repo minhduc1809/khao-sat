@@ -10,6 +10,16 @@ import { FileService } from "./file.service";
 export class FilePublicController {
     constructor(private readonly fileService: FileService) {}
 
+    @Get(":id/info")
+    @ApiBearerAuth()
+    async getFileInfo(
+        @ReqUser() user: User,
+        @Param("id") id: string,
+        @Req() req: Request,
+    ) {
+        await this.fileService.getFileInfo(user, id, req);
+    }
+
     @Get(":id/:name")
     @ApiBearerAuth()
     async getFileData(
@@ -20,15 +30,5 @@ export class FilePublicController {
         @Next() next: NextFunction,
     ) {
         await this.fileService.getFileData(user, id, req, res, next);
-    }
-
-    @Get(":id/:name/info")
-    @ApiBearerAuth()
-    async getFileInfo(
-        @ReqUser() user: User,
-        @Param("id") id: string,
-        @Req() req: Request,
-    ) {
-        await this.fileService.getFileInfo(user, id, req);
     }
 }
