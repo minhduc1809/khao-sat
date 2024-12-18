@@ -20,6 +20,7 @@ build_develop:
     - docker push $CONTAINER_DEVELOP_IMAGE
   tags:
     - develop
+  interruptible: true
 
 # Build khi tạo tag tại nhánh main
 build_tag:
@@ -34,6 +35,7 @@ build_tag:
     - docker push $CONTAINER_TAG_IMAGE
   tags:
     - release
+  interruptible: true
 
 prepare_release:
   stage: release
@@ -55,6 +57,7 @@ prepare_release:
       - CHANGELOG.md
   tags:
     - release
+  interruptible: true
 
 # Release khi tạo tag tại nhánh main
 release:
@@ -77,3 +80,4 @@ release:
     tag_name: $CI_COMMIT_TAG 
   tags:
     - release
+  interruptible: true
