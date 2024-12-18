@@ -412,4 +412,10 @@ export class FileService implements OnApplicationBootstrap {
             throw ApiError.BadRequest("error-file-not-found");
         }
     }
+
+    async getFileInfo(user: User, id: string, req: Request) {
+        const { file } = await this.accessFile(id, req);
+        delete file.data;
+        return file;
+    }
 }
