@@ -113,73 +113,122 @@ export class DataProcessService {
                 { type: QueryTypes.SELECT },
             )
             .then((list) => list.map((item) => String(item["table_name"])));
+
+        const processBatch = async (tableName: string, pageSize = 50000) => {
+            console.log(tableName);
+            const primaryKey = await this.sequelize
+                .query(
+                    `
+                    SELECT a.attname
+                    FROM   pg_index i
+                    JOIN   pg_attribute a ON a.attrelid = i.indrelid
+                                        AND a.attnum = ANY(i.indkey)
+                    WHERE  i.indrelid = '"${tableName}"'::regclass
+                    AND    i.indisprimary;
+                `,
+                    { type: QueryTypes.SELECT },
+                )
+                .then((res) => res[0]?.["attname"]);
+            if (primaryKey === "_id") {
+                try {
+                    let currentPage = 1;
+                    let hasMoreData = true;
+                    const allData = [];
+
+                    while (hasMoreData) {
+                        // Calculate OFFSET for the current page
+                        const offset = (currentPage - 1) * pageSize;
+
+                        // Fetch a single page of data
+                        const data = await this.sequelize.query(
+                            `SELECT * FROM "${tableName}" order by "${primaryKey}" ASC LIMIT :limit OFFSET :offset`,
+                            {
+                                replacements: { limit: pageSize, offset },
+                                type: QueryTypes.SELECT,
+                            },
+                        );
+
+                        let index = 0;
+                        for (const obj of data) {
+                            index += 1;
+                            const update = this.getUpdateObjectReplaceDomain(
+                                obj,
+                                dto,
+                            );
+                            const _id = obj["_id"];
+                            if (update) {
+                                const updateParams = Object.keys(update)
+                                    .map((key) => {
+                                        const item = update[key];
+                                        switch (item.type) {
+                                            case "string": {
+                                                return `"${key}" = :${key}`;
+                                            }
+                                            case "object": {
+                                                return `"${key}" = :${key}`;
+                                            }
+                                        }
+                                    })
+                                    .join();
+                                const updateValue = Object.keys(update).reduce(
+                                    (map, key) => {
+                                        const item = update[key];
+
+                                        switch (item.type) {
+                                            case "string": {
+                                                map[key] = item.value;
+                                                break;
+                                            }
+                                            case "object": {
+                                                map[key] = item.value;
+                                                break;
+                                            }
+                                        }
+                                        return map;
+                                    },
+                                    {},
+                                );
+                                const updateQuery = `update "${tableName}" set ${updateParams} where _id = '${_id}'`;
+                                await this.sequelize.query(updateQuery, {
+                                    type: QueryTypes.UPDATE,
+                                    replacements: updateValue,
+                                });
+                                console.log(
+                                    index,
+                                    "/",
+                                    data.length,
+                                    tableName,
+                                    _id,
+                                    "UPDATED",
+                                );
+                            } else {
+                                console.log(
+                                    index,
+                                    "/",
+                                    data.length,
+                                    tableName,
+                                    _id,
+                                    "SKIP",
+                                );
+                            }
+                        }
+
+                        // Check if more data is available
+                        hasMoreData = data.length === pageSize;
+                        currentPage++;
+                    }
+
+                    console.log(`All data fetched: ${allData.length} records`);
+                    return allData;
+                } catch (error) {
+                    console.error("Error fetching data:", error);
+                    throw error;
+                }
+            }
+        };
         for (const tableName of tableNames) {
             if (!skipDbSet.has(tableName)) {
-                const data = await this.sequelize.query(
-                    `select * from "${tableName}"`,
-                    { type: QueryTypes.SELECT },
-                );
-                let index = 0;
-                for (const obj of data) {
-                    index += 1;
-                    const update = this.getUpdateObjectReplaceDomain(obj, dto);
-                    const _id = obj["_id"];
-                    if (update) {
-                        const updateParams = Object.keys(update)
-                            .map((key) => {
-                                const item = update[key];
-                                switch (item.type) {
-                                    case "string": {
-                                        return `"${key}" = :${key}`;
-                                    }
-                                    case "object": {
-                                        return `"${key}" = :${key}::json`;
-                                    }
-                                }
-                            })
-                            .join();
-                        const updateValue = Object.keys(update).reduce(
-                            (map, key) => {
-                                const item = update[key];
-
-                                switch (item.type) {
-                                    case "string": {
-                                        map[key] = item.value;
-                                        break;
-                                    }
-                                    case "object": {
-                                        map[key] = item.value;
-                                        break;
-                                    }
-                                }
-                                return map;
-                            },
-                            {},
-                        );
-                        const updateQuery = `update "${tableName}" set ${updateParams} where _id = '${_id}'`;
-                        await this.sequelize.query(updateQuery, {
-                            type: QueryTypes.UPDATE,
-                            replacements: updateValue,
-                        });
-                        console.log(
-                            index,
-                            "/",
-                            data.length,
-                            tableName,
-                            _id,
-                            "UPDATED",
-                        );
-                    } else {
-                        console.log(
-                            index,
-                            "/",
-                            data.length,
-                            tableName,
-                            _id,
-                            "SKIP",
-                        );
-                    }
-                }
+                await processBatch(tableName);
             }
         }
     }

@@ -1,3 +1,4 @@
+import { Authorization } from "@common/decorator/auth.decorator";
 import { Body, Controller, Post } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { DataProcessService } from "./data-process.service";
@@ -5,7 +6,7 @@ import { ReplaceDomainUrlDto } from "./dto/replace-domain-url.dto";
 
 @Controller("data-process")
 @ApiTags("data-process")
-// @Authorization()
+@Authorization()
 export class DataProcessController {
     constructor(private readonly dataProcessService: DataProcessService) {}
 
