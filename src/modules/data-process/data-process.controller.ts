@@ -11,7 +11,12 @@ export class DataProcessController {
     constructor(private readonly dataProcessService: DataProcessService) {}
 
     @Post("replace-domain/sql")
-    async post(@Body() dto: ReplaceDomainUrlDto) {
-        await this.dataProcessService.replaceDomainUrl(dto);
+    async replaceDomainSql(@Body() dto: ReplaceDomainUrlDto) {
+        await this.dataProcessService.replaceDomainUrlSql(dto);
+    }
+
+    @Post("replace-domain/mongo")
+    async replaceDomainMongo(@Body() dto: ReplaceDomainUrlDto) {
+        await this.dataProcessService.replaceDomainUrlSql(dto);
     }
 }

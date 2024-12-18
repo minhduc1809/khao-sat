@@ -9,5 +9,5 @@ export class ReplaceDomainUrlDto {
 
     @IsString({ each: true })
     @IsOptional()
-    skipDbs?: string[];
+    skipTables?: string[];
 }
