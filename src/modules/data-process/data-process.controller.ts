@@ -10,7 +10,7 @@ import { ReplaceDomainUrlDto } from "./dto/replace-domain-url.dto";
 export class DataProcessController {
     constructor(private readonly dataProcessService: DataProcessService) {}
 
-    @Post("replace-domain")
+    @Post("replace-domain/sql")
     async post(@Body() dto: ReplaceDomainUrlDto) {
         await this.dataProcessService.replaceDomainUrl(dto);
     }
