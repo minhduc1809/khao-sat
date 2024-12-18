@@ -6,6 +6,7 @@ import { MicroserviceModule } from "@module/microservice/microservice.module";
 import { MinioModule } from "@module/minio/minio.module";
 import { MongooseConfigService } from "@module/repository/mongo/mongoose-config.service";
 import { RepositoryModule } from "@module/repository/repository.module";
+import { SequelizeConfigService } from "@module/repository/sequelize/sequelize-config.service";
 import { BullModule } from "@nestjs/bull";
 import {
     DynamicModule,
@@ -16,6 +17,7 @@ import {
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
 import { MongooseModule } from "@nestjs/mongoose";
+import { SequelizeModule } from "@nestjs/sequelize";
 import { AcceptLanguageResolver, I18nModule, QueryResolver } from "nestjs-i18n";
 import path from "path";
 
@@ -51,10 +53,10 @@ export const DefaultModules: Array<
         useClass: MongooseConfigService,
         inject: [ConfigService],
     }),
-    // SequelizeModule.forRootAsync({
-    //     useClass: SequelizeConfigService,
-    //     inject: [ConfigService],
-    // }),
+    SequelizeModule.forRootAsync({
+        useClass: SequelizeConfigService,
+        inject: [ConfigService],
+    }),
     RepositoryModule,
     MicroserviceModule,
     MinioModule,

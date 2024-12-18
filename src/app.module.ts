@@ -14,7 +14,7 @@ import { QuyTacMaModule } from "./modules/quy-tac-ma/quy-tac-ma.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
-import { DataProcessModule } from './modules/data-process/data-process.module';
+import { DataProcessModule } from "./modules/data-process/data-process.module";
 
 @Module({
     imports: [
