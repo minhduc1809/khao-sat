@@ -17,7 +17,7 @@ export class FilePublicController {
         @Param("id") id: string,
         @Req() req: Request,
     ) {
-        await this.fileService.getFileInfo(user, id, req);
+        return this.fileService.getFileInfo(user, id, req);
     }
 
     @Get(":id/:name")
