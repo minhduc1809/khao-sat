@@ -1,6 +1,7 @@
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
 import { Entity } from "@module/repository";
+import { BaseQueryOption } from "@module/repository/common/base-repository.interface";
 import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 import { InjectRepository } from "@module/repository/common/repository";
 import { InjectTransaction } from "@module/repository/common/transaction";
@@ -34,6 +35,7 @@ export class SettingService extends BaseService<Setting, SettingRepository> {
     async setSettingValue<T extends SettingKey>(
         key: T,
         value: SettingValue<T>,
+        query?: BaseQueryOption<T>,
     ): Promise<Setting> {
         const ValueClass = MAP_SETTING_ENTITY[key];
         if (!ValueClass) {
@@ -51,15 +53,16 @@ export class SettingService extends BaseService<Setting, SettingRepository> {
         return this.settingRepository.updateOne(
             { key },
             { value },
-            { upsert: true },
+            { ...query, upsert: true },
         );
     }
 
     async getSettingValue<T extends SettingKey>(
         key: T,
+        options?: BaseQueryOption<T>,
     ): Promise<SettingValue<T>> {
         return this.settingRepository
-            .getOne({ key })
+            .getOne({ key }, options)
             .then((res) => res?.value as SettingValue<T>);
     }
 }
