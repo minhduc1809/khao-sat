@@ -35,7 +35,7 @@ export class SettingService extends BaseService<Setting, SettingRepository> {
     async setSettingValue<T extends SettingKey>(
         key: T,
         value: SettingValue<T>,
-        query?: BaseQueryOption<T>,
+        query?: BaseQueryOption<Setting>,
     ): Promise<Setting> {
         const ValueClass = MAP_SETTING_ENTITY[key];
         if (!ValueClass) {
@@ -59,7 +59,7 @@ export class SettingService extends BaseService<Setting, SettingRepository> {
 
     async getSettingValue<T extends SettingKey>(
         key: T,
-        options?: BaseQueryOption<T>,
+        options?: BaseQueryOption<Setting>,
     ): Promise<SettingValue<T>> {
         return this.settingRepository
             .getOne({ key }, options)
