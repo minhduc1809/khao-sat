@@ -188,8 +188,8 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
     getRepositoryErrors(err: Error): string[];
 
     getMap(
-        key: keyof E,
+        keys: Array<keyof E>,
         condition: QueryCondition<E>,
-        query: GetManyQuery<E> & BaseQueryOption<T>,
+        query?: GetManyQuery<E> & BaseQueryOption<T> & { separator?: string },
     ): Promise<Record<string, E>>;
 }
