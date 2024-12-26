@@ -7,6 +7,8 @@ export class ImportValidateRowDto {
     @IsNumber()
     index: number;
 
+    insertResult?: unknown;
+
     @IsString({ each: true })
     rowErrors: string[];
 }

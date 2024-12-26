@@ -297,6 +297,7 @@ export class BaseImportService<
                                 ),
                             ]);
                         const rowErrors = [...defaultErrors, ...errors];
+                        let insertResult: unknown;
                         if (rowErrors.length === 0) {
                             let savepoint: unknown;
                             if (options?.dryRun === true) {
@@ -324,7 +325,7 @@ export class BaseImportService<
                                         .map((item) => item.field),
                                 );
                                 Logger.debug(`${index + 1} / ${rows.length}`);
-                                await this.insertRowData(
+                                insertResult = await this.insertRowData(
                                     doc,
                                     transaction,
                                     context,
@@ -372,6 +373,7 @@ export class BaseImportService<
                             row: rowData.row,
                             index: rowData.index,
                             rowErrors,
+                            insertResult,
                         };
                     }),
                 ),
