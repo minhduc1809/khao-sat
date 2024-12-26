@@ -279,7 +279,7 @@ export class BaseImportService<
             const { rows, context } = await this.preprocessImport(
                 rowDataList,
                 transaction,
-                { query, params, user },
+                { query, params, dryRun: options?.dryRun, user },
             );
             validate = await Promise.all(
                 rows.map((rowData, index) =>
