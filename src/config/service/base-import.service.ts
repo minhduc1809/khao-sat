@@ -380,7 +380,7 @@ export class BaseImportService<
                 transaction =
                     await this.property.transaction.startTransaction();
             }
-            await this.afterInsertImport(validate, { transaction });
+            await this.afterInsertImport(user, validate, { transaction });
             if (options?.dryRun === true) {
                 await this.property.transaction.abortTransaction(transaction);
             } else {
@@ -411,6 +411,7 @@ export class BaseImportService<
     }
 
     async afterInsertImport(
+        user: User,
         validate: ImportValidateRowDto[],
         options: { transaction: unknown },
     ) {}
