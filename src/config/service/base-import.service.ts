@@ -265,7 +265,7 @@ export class BaseImportService<
 
         let { useSavepoint, useTransactionInsert, concurentInsert } =
             this.property;
-        useSavepoint = useSavepoint ?? true;
+        useSavepoint = useSavepoint ?? false;
         useTransactionInsert = useTransactionInsert ?? true;
         concurentInsert = useTransactionInsert ? 1 : (concurentInsert ?? 1);
 
