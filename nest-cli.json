@@ -6,16 +6,13 @@
     "manualRestart": true,
     "assets": [
       {
-        "include": "common/i18n/**/*",
-        "watchAssets": true
+        "include": "common/i18n/**/*"
       },
       {
-        "include": "modules/microservice/grpc/proto/**/*.proto",
-        "watchAssets": true
+        "include": "modules/microservice/grpc/proto/**/*.proto"
       },
       {
-        "include": "**/*.{pdf,docx,xlsx}",
-        "watchAssets": true
+        "include": "**/*.{pdf,docx,xlsx}"
       }
     ],
     "plugins": [

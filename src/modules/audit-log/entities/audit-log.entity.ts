@@ -16,11 +16,9 @@ export class AuditLog implements BaseEntity {
     uId: string;
 
     @Allow()
-    @Prop()
     uCode: string;
 
     @Allow()
-    @Prop()
     uEmail: string;
 
     @Allow()
@@ -32,7 +30,7 @@ export class AuditLog implements BaseEntity {
     requestType: string;
 
     @Allow()
-    @Prop()
+    @Prop({ index: true })
     action: string;
 
     @Allow()
