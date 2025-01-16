@@ -1,5 +1,6 @@
 import { Sentry } from "@common/constant";
 import { Configuration } from "@config/configuration";
+import { TcpSocket } from "@config/tcp/tcp-socket";
 import { getServerGrpcConfig } from "@module/microservice/grpc/common/constant";
 import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -174,6 +175,9 @@ async function bootstrap() {
         options: {
             host: tcp.host,
             port: tcp.port,
+            retryAttempts: 5,
+            retryDelay: 64,
+            socketClass: TcpSocket,
         },
     });
 
