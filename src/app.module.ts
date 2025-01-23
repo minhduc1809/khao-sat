@@ -15,6 +15,8 @@ import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
 import { DataProcessModule } from "./modules/data-process/data-process.module";
+import { DataPartitionModule } from "./modules/data-partition/data-partition.module";
+import { CommonProviderModule } from './modules/common-provider/common-provider.module';
 
 @Module({
     imports: [
@@ -33,6 +35,8 @@ import { DataProcessModule } from "./modules/data-process/data-process.module";
         QuyTacMaModule,
         AuditLogModule,
         DataProcessModule,
+        DataPartitionModule,
+        CommonProviderModule,
     ],
     providers: [...DefaultProviders],
     controllers: [AppController],

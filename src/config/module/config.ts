@@ -18,12 +18,19 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
 import { MongooseModule } from "@nestjs/mongoose";
 import { SequelizeModule } from "@nestjs/sequelize";
+import { ClsModule } from "nestjs-cls";
 import { AcceptLanguageResolver, I18nModule, QueryResolver } from "nestjs-i18n";
 import path from "path";
 
 export const DefaultModules: Array<
     Type<any> | DynamicModule | Promise<DynamicModule> | ForwardReference
 > = [
+    ClsModule.forRoot({
+        middleware: {
+            mount: true,
+        },
+        global: true,
+    }),
     I18nModule.forRoot({
         fallbackLanguage: "vi",
         loaderOptions: {

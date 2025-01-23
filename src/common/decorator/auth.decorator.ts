@@ -1,4 +1,5 @@
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
+import { DataPartitionGuard } from "@common/guard/data-partition.guard";
 import { JwtAuthGuard } from "@common/guard/jwt-auth.guard";
 import { SystemRoleGuard } from "@common/guard/system-role.guard";
 import { ApiError } from "@config/exception/api-error";
@@ -25,6 +26,7 @@ export const Authorization = () =>
             JwtAuthGuard,
             // JwtSsoGuard,
             SystemRoleGuard,
+            DataPartitionGuard,
         ),
         ApiBearerAuth(),
     );

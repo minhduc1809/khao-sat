@@ -10,27 +10,24 @@ export interface AccessSsoJwtPayload {
     email: string;
     firstName: string;
     lastName: string;
+
+    auth?: string;
+    exp?: number;
+    platform?: ClientPlatform;
+    systemRole?: SystemRole;
 }
 
-export interface AccessJwtPayload {
+export interface RefreshSsoJwtPayload {
     jti: string;
-    sub: {
-        auth: string;
-        user: string;
-        username: string;
-        platform: ClientPlatform;
-        systemRole: SystemRole;
-    };
-    exp?: number;
-}
+    sub: string;
+    scope: string;
+    username: string;
+    email: string;
+    firstName: string;
+    lastName: string;
 
-export interface RefreshJwtPayload {
-    jti: string;
-    sub: {
-        auth: string;
-        user: string;
-        username: string;
-        platform: ClientPlatform;
-    };
+    auth?: string;
     exp?: number;
+    platform?: ClientPlatform;
+    systemRole?: SystemRole;
 }

@@ -3,8 +3,8 @@ import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
 import {
-    AccessJwtPayload,
-    RefreshJwtPayload,
+    AccessSsoJwtPayload,
+    RefreshSsoJwtPayload,
 } from "@module/auth/auth.interface";
 import { Auth } from "@module/auth/entities/auth.entity";
 import { AuthRepository } from "@module/auth/repository/auth-repository.interface";
@@ -108,24 +108,30 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
         const { secret, exp, refreshSecret } = this.configService.get("jwt", {
             infer: true,
         });
-        const accessPayload: AccessJwtPayload = {
+        const accessPayload: AccessSsoJwtPayload = {
             jti: auth.jti,
-            sub: {
-                auth: auth._id,
-                user: user._id,
-                username: user.username,
-                systemRole: user.systemRole,
-                platform: auth.platform,
-            },
+            sub: user._id,
+            auth: auth._id,
+            username: user.username,
+            email: user.email,
+            firstName: user.firstname,
+            lastName: user.lastname,
+            iat: null,
+            scope: null,
+            platform: auth.platform,
+            systemRole: user.systemRole,
         };
-        const refreshPayload: RefreshJwtPayload = {
+        const refreshPayload: RefreshSsoJwtPayload = {
             jti: auth.jti,
-            sub: {
-                auth: auth._id,
-                user: user._id,
-                username: user.username,
-                platform: auth.platform,
-            },
+            sub: user._id,
+            auth: auth._id,
+            username: user.username,
+            email: user.email,
+            firstName: user.firstname,
+            lastName: user.lastname,
+            scope: null,
+            platform: auth.platform,
+            systemRole: user.systemRole,
             exp: auth.exp,
         };
         const [accessToken, refreshToken] = await Promise.all([
@@ -143,11 +149,11 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
     async refreshTokens(dto: RefreshTokenDto) {
         const payload = this.verifyRefreshToken(dto.refreshToken);
         const auth = await this.authRepository.getOne({
-            _id: payload.sub.auth,
+            _id: payload.auth,
             jti: payload.jti,
         });
         if (auth) {
-            const user = await this.userRepository.getById(payload.sub.user);
+            const user = await this.userRepository.getById(payload.sub);
             const { accessToken, refreshToken } = await this.generateTokens(
                 user,
                 auth,
@@ -164,10 +170,10 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
     ): LoginResponseDto {
         const newAccessPayload = this.jwtService.decode(
             accessToken,
-        ) as AccessJwtPayload;
+        ) as AccessSsoJwtPayload;
         const newRefreshPayload = this.jwtService.decode(
             refreshToken,
-        ) as RefreshJwtPayload;
+        ) as RefreshSsoJwtPayload;
         return {
             accessToken,
             refreshToken,
@@ -179,7 +185,7 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
     async revokeAuthByRefreshToken(refreshToken: string) {
         const payload = this.verifyRefreshToken(refreshToken);
         return this.authRepository.deleteOne({
-            _id: payload.sub.auth,
+            _id: payload.auth,
             jti: payload.jti,
         });
     }
@@ -189,7 +195,7 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
             infer: true,
         });
         try {
-            const payload = this.jwtService.verify<RefreshJwtPayload>(
+            const payload = this.jwtService.verify<RefreshSsoJwtPayload>(
                 refreshToken,
                 {
                     secret: refreshSecret,
@@ -197,6 +203,7 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
             );
             return payload;
         } catch (err) {
+            console.error(err.message);
             throw ApiError.Unauthorized("error-unauthorized");
         }
     }

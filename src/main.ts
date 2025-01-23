@@ -63,6 +63,10 @@ async function bootstrap() {
         .addServer(serverGwAddress || serverAddress, "Server")
         .addServer(`http://localhost:${port}`, "Local")
         .addApiKey(
+            { type: "apiKey", name: "x-data-partition-code", in: "header" },
+            "dataPartitionCode",
+        )
+        .addApiKey(
             {
                 type: "apiKey",
                 name: "x-api-key",

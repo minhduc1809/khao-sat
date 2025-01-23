@@ -54,10 +54,17 @@ export abstract class SqlRepository<E extends BaseEntity>
         document: CreateDocument<E>,
         query?: CreateQuery<E> & BaseCommandOption<Transaction>,
     ): Promise<E> {
-        const res = await this.model.create(document as any, {
-            transaction: query?.transaction,
-            include: SqlUtil.getIncludeable(query?.population),
-        });
+        const partitionDocument =
+            this.option.cps?.dataPartitionService?.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        const res = await this.model.create(
+            Object.assign(document, partitionDocument) as any,
+            {
+                transaction: query?.transaction,
+                include: SqlUtil.getIncludeable(query?.population),
+            },
+        );
         return res.toJSON();
     }
 
@@ -65,9 +72,16 @@ export abstract class SqlRepository<E extends BaseEntity>
         documents: Partial<E>[],
         options?: BaseCommandOption<Transaction>,
     ): Promise<{ n: number }> {
-        const res = await this.model.bulkCreate(documents as any[], {
-            transaction: options?.transaction,
-        });
+        const partitionDocument =
+            this.option.cps?.dataPartitionService?.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        const res = await this.model.bulkCreate(
+            documents.map(
+                (doc) => Object.assign(doc, partitionDocument) as any,
+            ),
+            { transaction: options?.transaction },
+        );
         return { n: res.length };
     }
 

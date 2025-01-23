@@ -167,7 +167,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
     );
 
     @BaseControllerSetup(config)
-    @ApiTags(entity.name)
+    // @ApiTags(entity.name)
     class Controller implements BaseController<E> {
         constructor(
             private readonly service: BaseService<

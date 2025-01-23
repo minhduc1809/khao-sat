@@ -14,7 +14,6 @@ import {
 import { ConfigService } from "@nestjs/config";
 import Redis from "ioredis";
 import { JWTPayload, createLocalJWKSet, jwtVerify } from "jose";
-import fetch from "node-fetch";
 
 @Injectable()
 export class SsoService {
@@ -68,6 +67,7 @@ export class SsoService {
             }
             return JSON.parse(certs);
         } catch (err) {
+            console.error(err.mesasge);
             throw new InternalServerErrorException();
         }
     }

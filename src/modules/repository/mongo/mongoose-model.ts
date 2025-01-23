@@ -1,4 +1,6 @@
 import { AuditLogSchema } from "@module/audit-log/entities/audit-log.entity";
+import { DataPartitionUserSchema } from "@module/data-partition/entities/data-partition-user.entity";
+import { DataPartitionSchema } from "@module/data-partition/entities/data-partition.entity";
 import { FileSchema } from "@module/file/entities/file.entity";
 import { ImportSessionSchema } from "@module/import-session/entities/import-session.entity";
 import { IncrementSchema } from "@module/increment/entities/increment.entity";
@@ -25,6 +27,8 @@ const SCHEMA_LIST: Schema[] = [
     AuditLogSchema,
     HamSinhMaSchema,
     QuyTacMaSchema,
+    DataPartitionSchema,
+    DataPartitionUserSchema,
 ];
 
 const MongooseModel = MongooseModule.forFeature(

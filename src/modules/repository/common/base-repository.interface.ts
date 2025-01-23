@@ -21,6 +21,8 @@ import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { PopulationDto } from "@common/dto/population.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { CommonProviderService } from "@module/common-provider/common-provider.service";
+import { DataPartition } from "@module/data-partition/entities/data-partition.entity";
 import { Type } from "@nestjs/common";
 
 export type CreateDocument<E extends BaseEntity> = Partial<E>;
@@ -88,6 +90,14 @@ type BasePopulateOption<E extends BaseEntity> = {
 
 export type BaseRepositoryOption<E extends BaseEntity> = {
     populate?: BasePopulateOption<E>;
+    dataPartition?: {
+        enable?: boolean;
+        mapping?: Record<
+            keyof Omit<DataPartition, "_id" | "ma" | "name">,
+            keyof E
+        >;
+    };
+    cps?: CommonProviderService;
 };
 
 export type BaseQueryOption<T> = {
