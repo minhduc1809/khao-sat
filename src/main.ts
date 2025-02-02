@@ -41,6 +41,10 @@ async function bootstrap() {
         .addServer(serverAddress, "Server")
         .addServer(`http://localhost:${port}`, "Local")
         .addApiKey(
+            { type: "apiKey", name: "x-data-partition-code", in: "header" },
+            "dataPartitionCode",
+        )
+        .addApiKey(
             {
                 type: "apiKey",
                 name: "x-api-key",
@@ -62,10 +66,6 @@ async function bootstrap() {
     const swaggerInternalConfig = new DocumentBuilder()
         .addServer(serverGwAddress || serverAddress, "Server")
         .addServer(`http://localhost:${port}`, "Local")
-        .addApiKey(
-            { type: "apiKey", name: "x-data-partition-code", in: "header" },
-            "dataPartitionCode",
-        )
         .addApiKey(
             {
                 type: "apiKey",
@@ -184,7 +184,6 @@ async function bootstrap() {
             socketClass: TcpSocket,
         },
     });
-
     await app.startAllMicroservices();
     await app.listen(port);
 }

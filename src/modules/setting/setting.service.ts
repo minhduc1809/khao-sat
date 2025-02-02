@@ -1,5 +1,4 @@
 import { ApiError } from "@config/exception/api-error";
-import { BaseService } from "@config/service/base.service";
 import { Entity } from "@module/repository";
 import { BaseQueryOption } from "@module/repository/common/base-repository.interface";
 import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
@@ -15,22 +14,15 @@ import {
 } from "./common/constant";
 import { Setting } from "./entities/setting.entity";
 import { SettingRepository } from "./repository/setting-repository.interface";
-import { SettingImportService } from "./setting-import.service";
 
 @Injectable()
-export class SettingService extends BaseService<Setting, SettingRepository> {
+export class SettingService {
     constructor(
         @InjectRepository(Entity.SETTING)
         private readonly settingRepository: SettingRepository,
         @InjectTransaction()
         private readonly settingTransaction: BaseTransaction,
-        private readonly settingImportService: SettingImportService,
-    ) {
-        super(settingRepository, {
-            transaction: settingTransaction,
-            importService: settingImportService,
-        });
-    }
+    ) {}
 
     async setSettingValue<T extends SettingKey>(
         key: T,

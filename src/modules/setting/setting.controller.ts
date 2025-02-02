@@ -1,51 +1,15 @@
 import { AllowSystemRoles } from "@common/decorator/auth.decorator";
-import { BaseControllerFactory } from "@config/controller/base-controller-factory";
 import { SystemRole } from "@module/user/common/constant";
 import { Body, Controller, Get, Param, Put } from "@nestjs/common";
 import { ApiParam, ApiTags } from "@nestjs/swagger";
 import { SettingKey } from "./common/constant";
-import { CreateSettingDto } from "./dto/create-setting.dto";
 import { SetSettingValue } from "./dto/set-setting-value.dto";
-import { SettingConditionDto } from "./dto/setting-condition.dto";
-import { Setting } from "./entities/setting.entity";
 import { SettingService } from "./setting.service";
 
 @Controller("setting")
 @ApiTags("setting")
-export class SettingController extends BaseControllerFactory(
-    Setting,
-    SettingConditionDto,
-    CreateSettingDto,
-    CreateSettingDto,
-    {
-        routes: {
-            create: {
-                enable: false,
-            },
-            getById: {
-                enable: false,
-            },
-            getOne: {
-                enable: false,
-            },
-            getPage: {
-                enable: false,
-            },
-            getMany: {
-                enable: false,
-            },
-            updateById: {
-                enable: false,
-            },
-            deleteById: {
-                enable: false,
-            },
-        },
-    },
-) {
-    constructor(private readonly settingService: SettingService) {
-        super(settingService);
-    }
+export class SettingController {
+    constructor(private readonly settingService: SettingService) {}
     @Get(":key/value")
     @AllowSystemRoles(SystemRole.ADMIN, SystemRole.USER)
     @ApiParam({ name: "key", enum: SettingKey })

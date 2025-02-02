@@ -1,6 +1,6 @@
 import { Inject, Provider, Type } from "@nestjs/common";
 
-const TRANSACTION_PROVIDER = "BaseTransaction";
+export const TRANSACTION_PROVIDER = "BaseTransaction";
 
 export const TransactionProvider = (transactionClass: Type<any>): Provider => {
     return {

@@ -6,6 +6,9 @@ import { SsoModule } from "@module/sso/sso.module";
 import { Module } from "@nestjs/common";
 import { AppController } from "./app.controller";
 import { AuthModule } from "./modules/auth/auth.module";
+import { CommonProviderModule } from "./modules/common-provider/common-provider.module";
+import { DataPartitionModule } from "./modules/data-partition/data-partition.module";
+import { DataProcessModule } from "./modules/data-process/data-process.module";
 import { FileModule } from "./modules/file/file.module";
 import { ImportSessionModule } from "./modules/import-session/import-session.module";
 import { NotificationModule } from "./modules/notification/notification.module";
@@ -14,9 +17,6 @@ import { QuyTacMaModule } from "./modules/quy-tac-ma/quy-tac-ma.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
-import { DataProcessModule } from "./modules/data-process/data-process.module";
-import { DataPartitionModule } from "./modules/data-partition/data-partition.module";
-import { CommonProviderModule } from './modules/common-provider/common-provider.module';
 
 @Module({
     imports: [

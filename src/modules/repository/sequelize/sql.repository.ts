@@ -20,8 +20,10 @@ import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { ObjectUtil } from "@common/utils/object.util";
 import { SqlUtil } from "@common/utils/sql.ulti";
-import { Type } from "@nestjs/common";
+import { CommonProviderService } from "@module/common-provider/common-provider.service";
+import { Inject, Type } from "@nestjs/common";
 import {
     BaseError,
     DatabaseError,
@@ -45,6 +47,9 @@ import {
 export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E, Transaction>
 {
+    @Inject(CommonProviderService)
+    private readonly cps: CommonProviderService;
+
     constructor(
         private readonly model: ModelCtor<Model<E>>,
         private readonly option: BaseRepositoryOption<E> = {},
@@ -55,7 +60,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         query?: CreateQuery<E> & BaseCommandOption<Transaction>,
     ): Promise<E> {
         const partitionDocument =
-            this.option.cps?.dataPartitionService?.getPartitionMapping(
+            this.cps.dataPartitionService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         const res = await this.model.create(
@@ -73,7 +78,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         options?: BaseCommandOption<Transaction>,
     ): Promise<{ n: number }> {
         const partitionDocument =
-            this.option.cps?.dataPartitionService?.getPartitionMapping(
+            this.cps.dataPartitionService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         const res = await this.model.bulkCreate(
@@ -92,11 +97,16 @@ export abstract class SqlRepository<E extends BaseEntity>
         const include = SqlUtil.getIncludeable(
             query?.population || this.option?.populate?.getById,
         );
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        const condition = { _id: id, ...partitionCondition } as any;
         const attributes = SqlUtil.getAttributes(query?.select, include);
         const res = await this.model.findOne({
             include,
             attributes,
-            where: { _id: id as any },
+            where: condition,
             transaction: query?.transaction,
         });
         return res?.toJSON() || null;
@@ -106,6 +116,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: GetOneQuery & BaseQueryOption<Transaction>,
     ): Promise<E> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const include = SqlUtil.getIncludeable(
             query?.population || this.option?.populate?.getOne,
         );
@@ -124,6 +139,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: GetManyQuery & BaseQueryOption<Transaction>,
     ): Promise<E[]> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const include = SqlUtil.getIncludeable(
             query?.population || this.option?.populate?.getMany,
         );
@@ -142,6 +162,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: GetPageQuery & BaseQueryOption<Transaction>,
     ): Promise<PageableDto<E>> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const populate = query?.population || this.option?.populate?.getPage;
         const include = SqlUtil.getIncludeable(populate);
         const attributes = SqlUtil.getAttributes(query?.select, include);
@@ -172,6 +197,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: any,
         query?: GetBatchQuery & BaseQueryOption<Transaction>,
     ): AsyncGenerator<E[], E[], string> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         let previousId: string;
         while (true) {
             if (previousId) {
@@ -205,6 +235,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions?: QueryCondition<E>,
         query?: DistinctQuery<E> & BaseQueryOption<Transaction>,
     ): Promise<Type[]> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const { transaction, filters, population } = query || {};
         const finalCondition = SqlUtil.getCondition(conditions, filters);
         const distintField = "_distinct_field";
@@ -240,18 +275,26 @@ export abstract class SqlRepository<E extends BaseEntity>
             new?: boolean;
         } & BaseCommandOption<Transaction>,
     ): Promise<E> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        const conditions: any = { _id: id, ...partitionCondition };
         query = query || {};
         query.new = query.new ?? true;
         update = SqlUtil.getUpdate(update);
         let res: Model<E, E>;
-        if (query.upsert === true) {
+        if (
+            query.upsert === true &&
+            ObjectUtil.isEmptyObject(partitionCondition)
+        ) {
             const doc = Object.assign<any, Partial<CreateDocument<E>>>(
                 { _id: id },
                 update,
             );
             [res] = await this.model.upsert(doc, {
-                conflictFields: ["_id"],
-                conflictWhere: { _id: id } as any,
+                conflictFields: Object.keys(conditions) as Array<keyof E>,
+                conflictWhere: conditions,
                 transaction: query.transaction,
             });
         } else {
@@ -276,6 +319,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         update: Partial<CreateDocument<E>>,
         query?: UpdateOneQuery & BaseCommandOption<Transaction>,
     ): Promise<E> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         query = query || {};
         query.new = query.new ?? true;
         update = SqlUtil.getUpdate(update);
@@ -312,6 +360,11 @@ export abstract class SqlRepository<E extends BaseEntity>
 
         query?: UpdateManyQuery & BaseCommandOption<Transaction>,
     ): Promise<UpdateManyResult> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         query = query || {};
         query.new = query.new ?? true;
         update = SqlUtil.getUpdate(update);
@@ -327,8 +380,14 @@ export abstract class SqlRepository<E extends BaseEntity>
         id: string,
         options?: BaseCommandOption<Transaction>,
     ): Promise<E> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        const condition = { _id: id, ...partitionCondition } as any;
+
         const res = await this.model.findOne({
-            where: { _id: id as any },
+            where: condition,
             transaction: options?.transaction,
         });
         if (res) {
@@ -344,6 +403,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: DeleteOneQuery & BaseCommandOption<Transaction>,
     ): Promise<E> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
         const res = await this.model.findOne({
             where: finalCondition,
@@ -361,6 +425,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: DeleteManyQuery & BaseCommandOption<Transaction>,
     ): Promise<DeleteManyResult> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
         const res = await this.model.destroy({
             where: finalCondition,
@@ -376,6 +445,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions?: QueryCondition<E>,
         query?: ExistQuery & BaseQueryOption<Transaction>,
     ): Promise<boolean> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
         const res = await this.model.findOne({
             where: finalCondition,
@@ -389,6 +463,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions?: QueryCondition<E>,
         query?: CountQuery & BaseQueryOption<Transaction>,
     ): Promise<number> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
         return this.model.count({
             where: finalCondition,
@@ -405,6 +484,11 @@ export abstract class SqlRepository<E extends BaseEntity>
         query: CommonQueryDto,
         exportQuery: ExportQueryDto & BaseQueryOption<Transaction>,
     ): Promise<E[]> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         query = query || {};
         query.population = query.population || this.option.populate?.getExport;
         const finalQuery = SqlUtil.getExportQuery(
@@ -435,11 +519,16 @@ export abstract class SqlRepository<E extends BaseEntity>
 
     async getMap(
         keys: Array<keyof E>,
-        condition: QueryCondition<E>,
+        conditions: QueryCondition<E>,
         query: GetManyQuery<E> &
             BaseQueryOption<Transaction> & { separator?: string },
     ): Promise<Record<string, E>> {
-        const list = await this.getMany(condition, query);
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
+        const list = await this.getMany(conditions, query);
         const separator = query?.separator || ",";
         return list.reduce<Record<string, E>>((map, item) => {
             const dataKeys = keys.map((key) => item[key]).join(separator);

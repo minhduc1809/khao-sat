@@ -23,8 +23,13 @@ import {
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
 import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
-import { SettingService } from "@module/setting/setting.service";
+import { TransactionProvider } from "@module/repository/common/transaction";
+import { MongoRepository } from "@module/repository/mongo/mongo.repository";
+import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
+import { SqlRepository } from "@module/repository/sequelize/sql.repository";
+import { SqlTransaction } from "@module/repository/sequelize/sql.transaction";
 import { User } from "@module/user/entities/user.entity";
+import { Inject } from "@nestjs/common";
 import { BaseImportService } from "./base-import.service";
 
 type ExportTransformedData = {
@@ -33,10 +38,15 @@ type ExportTransformedData = {
 };
 
 export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
+    @Inject(MongoTransaction)
+    private readonly mongoTransaction: MongoTransaction;
+
+    @Inject(SqlTransaction)
+    private readonly sqlTransaction: SqlTransaction;
+
     constructor(
         private readonly repository: R,
         private readonly property: {
-            settingService?: SettingService;
             notFoundCode?: ErrorCode;
             transaction?: BaseTransaction;
             importService?: BaseImportService<E, R>;
@@ -45,35 +55,85 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
             concurentInsert?: number;
         } = {},
     ) {
+        const transaction: BaseTransaction =
+            this.property.transaction ||
+            (this.repository instanceof MongoRepository
+                ? this.mongoTransaction
+                : this.repository instanceof SqlRepository
+                  ? this.sqlTransaction
+                  : null);
         this.property.importService =
             this.property.importService ||
             new BaseImportService(repository, {
-                settingService: this.property.settingService,
-                transaction: this.property.transaction,
+                transaction,
                 useTransactionInsert: this.property.useTransactionInsert,
                 useSavepoint: this.property.useSavepoint,
                 concurentInsert: this.property.concurentInsert,
             });
+
+        this.property.transaction = transaction;
     }
 
     getImportService(): BaseImportService<E, R> {
         return this.property.importService;
     }
 
-    create(
+    async create(
         user: User,
         dto: Partial<E>,
         options?: CreateQuery<E> & BaseQueryOption<unknown>,
     ) {
-        return this.repository.create(dto as CreateDocument<E>, options);
+        options = options || {};
+        const internalTransaction = !Boolean(options.transaction);
+        if (internalTransaction) {
+            options.transaction =
+                await this.property.transaction?.startTransaction();
+        }
+        try {
+            const res = await this.repository.create(
+                dto as CreateDocument<E>,
+                options,
+            );
+            if (internalTransaction) {
+                await this.property.transaction?.commitTransaction(
+                    options.transaction,
+                );
+            }
+            return res;
+        } catch (err) {
+            if (internalTransaction) {
+                await this.property.transaction?.abortTransaction(
+                    options.transaction,
+                );
+            }
+            throw err;
+        }
     }
 
-    insertMany(
+    async insertMany(
         user: User,
         list: CreateDocument<E>[],
         options?: BaseQueryOption<unknown>,
     ) {
-        return this.repository.insertMany(list, options);
+        options = options || {};
+        const internalTransaction = !Boolean(options.transaction);
+        if (internalTransaction) {
+            options.transaction =
+                await this.property.transaction?.startTransaction();
+        }
+        const { transaction } = options;
+        try {
+            const res = this.repository.insertMany(list, options);
+            if (internalTransaction) {
+                await this.property.transaction?.commitTransaction(transaction);
+            }
+            return res;
+        } catch (err) {
+            if (internalTransaction) {
+                await this.property.transaction?.abortTransaction(transaction);
+            }
+            throw err;
+        }
     }
 
     async getById(
@@ -122,11 +182,28 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         update: UpdateDocument<E>,
         query?: UpdateByIdQuery & BaseQueryOption<unknown>,
     ) {
-        const res = await this.repository.updateById(id, update, query);
-        if (!res && this.property.notFoundCode) {
-            throw ApiError.NotFound(this.property.notFoundCode);
+        query = query || {};
+        const internalTransaction = !Boolean(query.transaction);
+        if (internalTransaction) {
+            query.transaction =
+                await this.property.transaction?.startTransaction();
         }
-        return res;
+        const { transaction } = query;
+        try {
+            const res = await this.repository.updateById(id, update, query);
+            if (!res && this.property.notFoundCode) {
+                throw ApiError.NotFound(this.property.notFoundCode);
+            }
+            if (internalTransaction) {
+                await this.property.transaction?.commitTransaction(transaction);
+            }
+            return res;
+        } catch (err) {
+            if (internalTransaction) {
+                await this.property.transaction?.abortTransaction(transaction);
+            }
+            throw err;
+        }
     }
 
     async updateOne(
@@ -135,32 +212,93 @@ export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
         update: UpdateDocument<E>,
         query?: UpdateOneQuery<E> & BaseQueryOption<unknown>,
     ) {
-        const res = await this.repository.updateOne(conditions, update, query);
-        if (!res && this.property.notFoundCode) {
-            throw ApiError.NotFound(this.property.notFoundCode);
+        query = query || {};
+        const internalTransaction = !Boolean(query.transaction);
+        if (internalTransaction) {
+            query.transaction =
+                await this.property.transaction?.startTransaction();
         }
-        return res;
+        const { transaction } = query;
+        try {
+            const res = await this.repository.updateOne(
+                conditions,
+                update,
+                query,
+            );
+            if (!res && this.property.notFoundCode) {
+                throw ApiError.NotFound(this.property.notFoundCode);
+            }
+            if (internalTransaction) {
+                await this.property.transaction?.commitTransaction(transaction);
+            }
+            return res;
+        } catch (err) {
+            if (internalTransaction) {
+                await this.property.transaction?.abortTransaction(transaction);
+            }
+            throw err;
+        }
     }
 
-    updateMany(
+    async updateMany(
         user: User,
         conditions: QueryCondition<E>,
         update: UpdateDocument<E>,
         query?: UpdateManyQuery<E> & BaseQueryOption<unknown>,
     ) {
-        return this.repository.updateMany(conditions, update, query);
+        query = query || {};
+        const internalTransaction = !Boolean(query.transaction);
+        if (internalTransaction) {
+            query.transaction =
+                await this.property.transaction?.startTransaction();
+        }
+        const { transaction } = query;
+        try {
+            const res = await this.repository.updateMany(
+                conditions,
+                update,
+                query,
+            );
+            if (internalTransaction) {
+                await this.property.transaction?.commitTransaction(transaction);
+            }
+            return res;
+        } catch (err) {
+            if (internalTransaction) {
+                await this.property.transaction?.abortTransaction(transaction);
+            }
+            throw err;
+        }
     }
 
-    updateManyByIds(
+    async updateManyByIds(
         user: User,
         dto: { ids: string[]; update: UpdateDocument<E> },
         query?: UpdateManyQuery<E>,
     ) {
-        return this.repository.updateMany(
-            { _id: { $in: dto.ids } },
-            dto.update,
-            query,
-        );
+        query = query || {};
+        const internalTransaction = !Boolean(query.transaction);
+        if (internalTransaction) {
+            query.transaction =
+                await this.property.transaction?.startTransaction();
+        }
+        const { transaction } = query;
+        try {
+            const res = await this.repository.updateMany(
+                { _id: { $in: dto.ids } },
+                dto.update,
+                query,
+            );
+            if (internalTransaction) {
+                await this.property.transaction?.commitTransaction(transaction);
+            }
+            return res;
+        } catch (err) {
+            if (internalTransaction) {
+                await this.property.transaction?.abortTransaction(transaction);
+            }
+            throw err;
+        }
     }
 
     async deleteById(user: User, id: string, query?: BaseQueryOption<unknown>) {

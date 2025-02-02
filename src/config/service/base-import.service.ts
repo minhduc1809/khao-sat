@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { ExportType, exportFileHelper } from "@common/constant";
+import { exportFileHelper, ExportType } from "@common/constant";
 import { EntityDefinition } from "@common/constant/class/entity-definition";
 import { CommonQueryDto } from "@common/dto/common-query.dto";
 import { ImportDefinitionDto } from "@common/dto/entity-definition/import-definition.dto";
@@ -17,7 +17,7 @@ import { BaseTransaction } from "@module/repository/common/base-transaction.inte
 import { SettingKey } from "@module/setting/common/constant";
 import { SettingService } from "@module/setting/setting.service";
 import { User } from "@module/user/entities/user.entity";
-import { Logger, Type } from "@nestjs/common";
+import { forwardRef, Inject, Logger, Type } from "@nestjs/common";
 import { plainToClass } from "class-transformer";
 import { validateSync } from "class-validator";
 import exceljs from "exceljs";
@@ -40,11 +40,12 @@ export class BaseImportService<
     E extends BaseEntity,
     R extends BaseRepository<E>,
 > {
+    @Inject(forwardRef(() => SettingService))
+    private readonly biSettingService: SettingService;
     private dateOnlyFormat: string;
     constructor(
         private readonly repository: R,
         private readonly property: {
-            settingService?: SettingService;
             transaction: BaseTransaction;
             useTransactionInsert?: boolean;
             useSavepoint?: boolean;
@@ -424,12 +425,10 @@ export class BaseImportService<
 
     private async getDateOnlyFormat() {
         let format = "YYYY-MM-DD";
-        if (this.property.settingService) {
-            const setting = await this.property.settingService.getSettingValue(
-                SettingKey.SERVER,
-            );
-            format = setting.dateOnlyExportFormat || format;
-        }
+        const setting = await this.biSettingService.getSettingValue(
+            SettingKey.SERVER,
+        );
+        format = setting.dateOnlyExportFormat || format;
         return format;
     }
 

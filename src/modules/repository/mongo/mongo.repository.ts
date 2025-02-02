@@ -19,6 +19,7 @@ import { PageableDto } from "@common/dto/pageable.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { MongoUtil } from "@common/utils/mongo.util";
 import { ObjectUtil } from "@common/utils/object.util";
+import { CommonProviderService } from "@module/common-provider/common-provider.service";
 import {
     BaseCommandOption,
     BaseQueryOption,
@@ -28,13 +29,16 @@ import {
     QueryCondition,
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
-import { Type } from "@nestjs/common";
+import { Inject, Type } from "@nestjs/common";
 import { ClientSession } from "mongodb";
 import { FilterQuery, Model } from "mongoose";
 
 export abstract class MongoRepository<E extends BaseEntity>
     implements BaseRepository<E, ClientSession>
 {
+    @Inject(CommonProviderService)
+    private readonly cps: CommonProviderService;
+
     constructor(
         private readonly model: Model<E>,
         private readonly option: BaseRepositoryOption<E> = {},
@@ -44,6 +48,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         document: CreateDocument<E>,
         options?: BaseCommandOption<ClientSession>,
     ): Promise<E> {
+        const partitionDocument =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(document, partitionDocument);
         if (!options?.transaction) {
             return this.model.create(document);
         } else {
@@ -58,11 +67,18 @@ export abstract class MongoRepository<E extends BaseEntity>
         documents: E[],
         options?: BaseCommandOption<ClientSession>,
     ): Promise<{ n: number }> {
-        const res = await this.model.insertMany(documents, {
-            rawResult: true,
-            ordered: true,
-            session: options?.transaction,
-        });
+        const partitionDocument =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        const res = await this.model.insertMany(
+            documents.map((doc) => Object.assign(doc, partitionDocument)),
+            {
+                rawResult: true,
+                ordered: true,
+                session: options?.transaction,
+            },
+        );
         return { n: res.insertedCount };
     }
 
@@ -70,9 +86,14 @@ export abstract class MongoRepository<E extends BaseEntity>
         id: string,
         query?: GetByIdQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        const condition = { _id: id, ...partitionCondition };
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
-            .findById(id)
+            .findOne(condition)
             .populate<any>(
                 MongoUtil.getPopulate<E>(
                     query?.population || this.option.populate?.getById,
@@ -87,6 +108,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         conditions: FilterQuery<E>,
         query?: GetOneQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
             .findOne(MongoUtil.getCondition(conditions, query?.filters))
@@ -104,6 +130,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         conditions: FilterQuery<E>,
         query?: GetManyQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const mongooseOptions = this.getMongooseOption(query);
         return this.model
             .find(MongoUtil.getCondition(conditions, query?.filters))
@@ -121,6 +152,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         conditions: FilterQuery<E>,
         query?: GetPageQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<PageableDto<any>> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const mongooseOptions = this.getMongooseOption(query);
         const finalCondition = MongoUtil.getCondition(
             conditions,
@@ -147,6 +183,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         conditions: any,
         query?: GetBatchQuery<E> & BaseQueryOption<ClientSession>,
     ): AsyncGenerator<E[], undefined, undefined> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         let previousId: string;
         const mongooseOptions = this.getMongooseOption(query);
         mongooseOptions.sort = mongooseOptions.sort || {};
@@ -181,6 +222,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         conditions?: any,
         query?: DistinctQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<Type[]> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const { transaction, filters } = query || {};
         const finalCondition = MongoUtil.getCondition(conditions, filters);
         const res = await this.model
@@ -194,10 +240,15 @@ export abstract class MongoRepository<E extends BaseEntity>
         update: UpdateDocument<E>,
         query?: UpdateByIdQuery & BaseCommandOption<ClientSession>,
     ): Promise<E> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        const conditions: any = { _id: id, ...partitionCondition };
         const { transaction, ...options } = query || {};
         options.new = options.new ?? true;
         return this.model
-            .findByIdAndUpdate(id, MongoUtil.getUpdate(update), {
+            .findOneAndUpdate(conditions, MongoUtil.getUpdate(update), {
                 ...options,
                 session: transaction,
             })
@@ -210,6 +261,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         update: UpdateDocument<E>,
         query?: UpdateOneQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<E> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const { transaction, ...options } = query || {};
         options.new = options.new ?? true;
         return this.model
@@ -230,6 +286,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         update: UpdateDocument<E>,
         query?: UpdateManyQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<{ n?: number; affected: number }> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const { transaction, ...options } = query || {};
         options.new = options.new ?? true;
         const res = await this.model.updateMany(
@@ -248,9 +309,14 @@ export abstract class MongoRepository<E extends BaseEntity>
         id: string,
         options?: BaseCommandOption<ClientSession>,
     ): Promise<E> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        const condition = { _id: id, ...partitionCondition };
         const { transaction } = options || {};
         return this.model
-            .findByIdAndDelete(id, { session: transaction })
+            .findOneAndDelete(condition, { session: transaction })
             .lean<E>({ defaults: true, getter: true, virtual: true })
             .exec();
     }
@@ -259,6 +325,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         conditions: FilterQuery<E>,
         query?: DeleteOneQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<E> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const { transaction, ...options } = query || {};
         return this.model
             .findOneAndDelete(
@@ -279,6 +350,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         n?: number;
         deleted: number;
     }> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const { transaction } = query || {};
         const res = await this.model.deleteMany(
             MongoUtil.getCondition(conditions, query?.filters),
@@ -293,6 +369,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         conditions?: FilterQuery<E>,
         query?: ExistQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<boolean> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const res = await this.model
             .exists(MongoUtil.getCondition(conditions, query?.filters))
             .session(query?.transaction);
@@ -303,6 +384,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         conditions?: any,
         query?: CountQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<number> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         const finalCondition = MongoUtil.getCondition(
             conditions,
             query?.filters,
@@ -339,6 +425,11 @@ export abstract class MongoRepository<E extends BaseEntity>
         query: CommonQueryDto<E>,
         exportQuery: ExportQueryDto & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
         query = query || {};
         query.population = query.population || this.option.populate?.getExport;
         const finalQuery = MongoUtil.getExportQuery(
@@ -365,7 +456,7 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     async getMap(
         keys: Array<keyof E>,
-        condition: QueryCondition<E>,
+        conditions: QueryCondition<E>,
         query?: Pick<
             CommonQueryDto<E>,
             "select" | "sort" | "filters" | "population"
@@ -373,7 +464,12 @@ export abstract class MongoRepository<E extends BaseEntity>
             BaseQueryOption<unknown> &
             BaseQueryOption<ClientSession> & { separator?: string },
     ): Promise<Record<string, E>> {
-        const list = await this.getMany(condition, query);
+        const partitionCondition =
+            this.cps.dataPartitionService.getPartitionMapping(
+                this.option.dataPartition,
+            ) || {};
+        Object.assign(conditions, partitionCondition);
+        const list = await this.getMany(conditions, query);
         const separator = query?.separator || ",";
         return list.reduce<Record<string, E>>((map, item) => {
             const dataKeys = keys.map((key) => item[key]).join(separator);
