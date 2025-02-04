@@ -3,6 +3,7 @@ import { QuyTacMaModel } from "@module/quy-tac-ma/models/quy-tac-ma.model";
 import { Model, ModelCtor } from "sequelize-typescript";
 import { AuditLogModel } from "../model/audit-log.model";
 import { AuthModel } from "../model/auth.model";
+import { DataPartitionUserModel } from "../model/data-partition-user.model";
 import { DataPartitionModel } from "../model/data-partition.model";
 import { FileModel } from "../model/file.model";
 import { IncrementModel } from "../model/increment.model";
@@ -27,4 +28,5 @@ export const SequelizeModel: ModelCtor<Model>[] = [
     HamSinhMaModel,
     AuditLogModel,
     DataPartitionModel,
+    DataPartitionUserModel,
 ];
