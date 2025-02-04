@@ -106,8 +106,6 @@ export class User implements BaseEntity {
     })
     authList?: Auth[];
 
-    auth?: Auth;
-
     @Prop({})
     tenantId?: string;
 }
