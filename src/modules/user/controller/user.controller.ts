@@ -33,6 +33,10 @@ export class UserController extends BaseControllerFactory<User>(
                 },
             },
         },
+        dataPartition: {
+            enable: true,
+            require: true,
+        },
     },
 ) {
     constructor(private readonly userService: UserService) {

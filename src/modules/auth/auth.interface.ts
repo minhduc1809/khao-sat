@@ -2,7 +2,7 @@ import { SystemRole } from "@module/user/common/constant";
 import { ClientPlatform } from "./common/constant";
 
 export interface AccessSsoJwtPayload {
-    iat: number;
+    iat?: number;
     jti: string;
     sub: string;
     scope: string;

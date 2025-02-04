@@ -52,9 +52,7 @@ class MongoUtilLoader {
         };
     }
 
-    getPopulate<E extends BaseEntity>(
-        population: PopulationDto<E>[],
-    ): PopulateOptions[] {
+    getPopulate<E>(population: PopulationDto<E>[]): PopulateOptions[] {
         if (population) {
             return population.map((option) => ({
                 path: option.path as string,
@@ -146,7 +144,7 @@ class MongoUtilLoader {
         return res;
     }
 
-    private transformFilter<E extends BaseEntity>(
+    private transformFilter<E = any>(
         filters: FilterItemDto<E>[],
     ): FilterQuery<E>[] {
         const res = filters
@@ -375,7 +373,7 @@ class MongoUtilLoader {
     getExportQuery<E extends BaseEntity>(
         entity: Type<E>,
         condition: any,
-        query: CommonQueryDto,
+        query: CommonQueryDto<E>,
         exportQuery: ExportQueryDto & BaseCommandOption<ClientSession>,
     ) {
         let filter: FilterQuery<E> = {};
@@ -451,7 +449,7 @@ class MongoUtilLoader {
             }
             return res;
         };
-        const populate = this.getPopulate(query?.population || []);
+        const populate = this.getPopulate<E>(query?.population || []);
         const populateNodes = dfs(treeRoot);
         populate.push(...((populateNodes.populate as PopulateOptions[]) || []));
         const select = populateNodes.select as string[];

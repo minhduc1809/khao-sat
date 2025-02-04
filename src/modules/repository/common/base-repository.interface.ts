@@ -24,6 +24,8 @@ import { BaseEntity } from "@common/interface/base-entity.interface";
 import { DataPartition } from "@module/data-partition/entities/data-partition.entity";
 import { Type } from "@nestjs/common";
 
+export type PartialKeyOf<E> = keyof E | (string & {});
+
 export type CreateDocument<E extends BaseEntity> = Partial<E>;
 
 export type UpdateOperator<E extends BaseEntity> = {
@@ -50,12 +52,12 @@ export type ConditionCriteria<T> = {
     $not?: ConditionCriteria<T>;
 };
 
-export type QueryOperator<E extends BaseEntity> = {
+export type QueryOperator<E> = {
     $or?: QueryCondition<E>[];
     $and?: QueryCondition<E>[];
 };
 
-export type QueryCondition<E extends BaseEntity = any> = {
+export type QueryCondition<E = any> = {
     [P in keyof E]?:
         | boolean
         | number
@@ -141,7 +143,7 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
     ): AsyncGenerator<E[], E[], string>;
 
     distinct<Type extends string = string>(
-        field: string,
+        field: PartialKeyOf<E>,
         conditions?: QueryCondition<E>,
         query?: DistinctQuery<E> & BaseQueryOption<T>,
     ): Promise<Type[]>;

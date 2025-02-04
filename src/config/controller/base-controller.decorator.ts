@@ -2,6 +2,8 @@ import { ApiCommonErrorDocs } from "@common/decorator/api.decorator";
 import {
     AllowSystemRoles,
     Authorization,
+    EnableDataPartition,
+    RequireDataPartition,
 } from "@common/decorator/auth.decorator";
 import {
     BaseControllerConfig,
@@ -20,6 +22,12 @@ export const BaseControllerSetup = (config: BaseControllerConfig) => {
         const controllerRoles = config?.roles;
         if (controllerRoles) {
             decorators.push(AllowSystemRoles(...controllerRoles));
+        }
+        const enableDataPartition = config?.dataPartition?.enable;
+        decorators.push(EnableDataPartition(enableDataPartition));
+        if (enableDataPartition) {
+            const requireDataPartition = config?.dataPartition?.require;
+            decorators.push(RequireDataPartition(requireDataPartition));
         }
     }
 
@@ -74,6 +82,13 @@ export const BaseRouteSetup = (
             config?.roles || [SystemRole.ADMIN];
         if (routeRoles) {
             decorators.push(AllowSystemRoles(...routeRoles));
+        }
+
+        const enableDataPartition = routeConfig?.dataPartition?.enable;
+        decorators.push(EnableDataPartition(enableDataPartition));
+        if (enableDataPartition) {
+            const requireDataPartition = routeConfig?.dataPartition?.require;
+            decorators.push(RequireDataPartition(requireDataPartition));
         }
     }
 

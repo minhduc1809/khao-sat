@@ -13,12 +13,21 @@ import {
     SetMetadata,
     UseGuards,
 } from "@nestjs/common";
-import { ApiBearerAuth } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiSecurity } from "@nestjs/swagger";
 import { Request } from "express";
 
 export const AllowSystemRoles = (...systemRoles: SystemRole[]) => {
     return SetMetadata("system-roles", systemRoles);
 };
+
+export const REQUIRE_DATA_PARTITION_METADATA = "require-data-partition";
+export const ENABLE_DATA_PARTITION_METADATA = "enable-data-partition";
+
+export const RequireDataPartition = (value: boolean = true) =>
+    SetMetadata(REQUIRE_DATA_PARTITION_METADATA, value);
+
+export const EnableDataPartition = (value: boolean = true) =>
+    SetMetadata(ENABLE_DATA_PARTITION_METADATA, value);
 
 export const Authorization = () =>
     applyDecorators(
@@ -29,6 +38,7 @@ export const Authorization = () =>
             DataPartitionGuard,
         ),
         ApiBearerAuth(),
+        ApiSecurity("dataPartitionCode"),
     );
 
 export const ReqPayload = createParamDecorator(

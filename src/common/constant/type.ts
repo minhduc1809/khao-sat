@@ -81,3 +81,14 @@ export type DeleteManyQuery<E extends BaseEntity = any> = Pick<
     "filters"
 > &
     BaseQueryOption<unknown>;
+
+export type EntityKeyOf<E> =
+    E extends Array<any> ? E[number] : E extends object ? E : any;
+
+export type RecursivePaths<T, P extends string = ""> = {
+    [K in keyof T]: T[K] extends Array<infer U>
+        ? `${P}${K & string}` | RecursivePaths<U, `${P}${K & string}.`> // If array, use its element type
+        : T[K] extends object
+          ? `${P}${K & string}` | RecursivePaths<T[K], `${P}${K & string}.`> // If object, continue recursion
+          : `${P}${K & string}`;
+};

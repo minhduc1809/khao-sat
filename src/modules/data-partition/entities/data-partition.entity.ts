@@ -13,14 +13,16 @@ export class DataPartition implements BaseEntity {
 
     @IsString()
     @Prop({ unique: true, required: true })
-    ma?: string;
+    ma: string;
 
     @IsString()
     @Prop({ required: true })
-    name?: string;
+    name: string;
 
     // Separate
     // Example
+    @Prop({ required: false })
+    @IsString()
     tenantId?: string;
 }
 

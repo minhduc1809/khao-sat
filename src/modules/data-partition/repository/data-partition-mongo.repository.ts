@@ -10,7 +10,7 @@ export class DataPartitionMongoRepository
     implements DataPartitionRepository
 {
     constructor(
-        @InjectModel(Entity.DATA_PARTITION_USER)
+        @InjectModel(Entity.DATA_PARTITION)
         private readonly dataPartitionModel: Model<DataPartition>,
     ) {
         super(dataPartitionModel);

@@ -1,20 +1,18 @@
-import { IsArray, IsEnum, IsOptional, IsString } from "class-validator";
+import { EntityKeyOf } from "@common/constant";
 import { OperatorType } from "../constant/constant";
 
-export class FilterItemDto<E = any, T = E> {
-    @IsString()
-    @IsOptional()
-    field?: keyof E | Array<string>;
+type CommonFilterItemDto<E = any> = {
+    [K in keyof E]: {
+        field?: keyof E | Array<string>;
 
-    @IsEnum(OperatorType)
-    @IsOptional()
-    operator?: OperatorType;
+        operator?: OperatorType;
 
-    @IsArray()
-    @IsOptional()
-    values?: Array<string | number | Date | boolean | symbol>;
+        values?: Array<string | number | Date | boolean | symbol>;
 
-    @IsArray()
-    @IsOptional()
-    filters?: FilterItemDto<T>[];
-}
+        filters?: CommonFilterItemDto<EntityKeyOf<E[K]>>[];
+    };
+}[keyof E];
+
+export type FilterItemDto<E = any> =
+    | CommonFilterItemDto<E>
+    | CommonFilterItemDto;

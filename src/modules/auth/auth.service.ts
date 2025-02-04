@@ -1,4 +1,4 @@
-import { ObjectID, OperatorType, compareUserPassword } from "@common/constant";
+import { OperatorType, compareUserPassword } from "@common/constant";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { BaseService } from "@config/service/base.service";
@@ -91,7 +91,6 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
             throw new UnauthorizedException();
         }
         const { refreshExp } = this.configService.get("jwt", { infer: true });
-        auth.jti = new ObjectID().toString();
         if (!auth.exp) {
             auth.exp = Math.floor(
                 moment().add(refreshExp, "second").valueOf() / 1000,
@@ -116,8 +115,7 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
             email: user.email,
             firstName: user.firstname,
             lastName: user.lastname,
-            iat: null,
-            scope: null,
+            scope: undefined,
             platform: auth.platform,
             systemRole: user.systemRole,
         };
@@ -210,6 +208,7 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
 
     private async validatePassword(username: string, password: string) {
         const user = await this.userRepository.getOne({ username });
+        console.log(user, { username });
         if (user) {
             const match = await compareUserPassword(password, user.password);
             if (match) {

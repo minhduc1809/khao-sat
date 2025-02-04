@@ -49,7 +49,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         options?: BaseCommandOption<ClientSession>,
     ): Promise<E> {
         const partitionDocument =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(document, partitionDocument);
@@ -68,7 +68,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         options?: BaseCommandOption<ClientSession>,
     ): Promise<{ n: number }> {
         const partitionDocument =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         const res = await this.model.insertMany(
@@ -87,7 +87,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: GetByIdQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         const condition = { _id: id, ...partitionCondition };
@@ -109,7 +109,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: GetOneQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -131,7 +131,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: GetManyQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -153,7 +153,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: GetPageQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<PageableDto<any>> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -184,7 +184,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: GetBatchQuery<E> & BaseQueryOption<ClientSession>,
     ): AsyncGenerator<E[], undefined, undefined> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -223,7 +223,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: DistinctQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<Type[]> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -241,7 +241,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: UpdateByIdQuery & BaseCommandOption<ClientSession>,
     ): Promise<E> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         const conditions: any = { _id: id, ...partitionCondition };
@@ -262,7 +262,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: UpdateOneQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<E> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -287,7 +287,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: UpdateManyQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<{ n?: number; affected: number }> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -310,7 +310,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         options?: BaseCommandOption<ClientSession>,
     ): Promise<E> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         const condition = { _id: id, ...partitionCondition };
@@ -326,7 +326,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: DeleteOneQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<E> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -351,7 +351,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         deleted: number;
     }> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -370,7 +370,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: ExistQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<boolean> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -385,7 +385,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: CountQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<number> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -426,7 +426,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         exportQuery: ExportQueryDto & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);
@@ -465,7 +465,7 @@ export abstract class MongoRepository<E extends BaseEntity>
             BaseQueryOption<ClientSession> & { separator?: string },
     ): Promise<Record<string, E>> {
         const partitionCondition =
-            this.cps.dataPartitionService.getPartitionMapping(
+            this.cps.dpiService.getPartitionMapping(
                 this.option.dataPartition,
             ) || {};
         Object.assign(conditions, partitionCondition);

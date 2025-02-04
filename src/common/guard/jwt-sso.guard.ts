@@ -34,7 +34,6 @@ export class JwtSsoGuard implements CanActivate {
             const payload = await this.ssoService.verify(bearer);
             const { usernameField, emailField, firstNameField, lastNameField } =
                 this.configService.get("sso", { infer: true });
-
             const ssoPayload: AccessSsoJwtPayload = {
                 jti: payload.jti,
                 iat: payload.iat,

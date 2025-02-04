@@ -12,7 +12,13 @@ export class UserMongoRepository
     constructor(
         @InjectModel(Entity.USER) private readonly userModel: Model<User>,
     ) {
-        super(userModel);
+        super(userModel, {
+            dataPartition: {
+                mapping: {
+                    tenantId: "tenantId",
+                },
+            },
+        });
     }
 
     getMe(user: User): Promise<User> {

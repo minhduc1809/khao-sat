@@ -1,7 +1,9 @@
 import { HamSinhMaModel } from "@module/quy-tac-ma/models/ham-sinh-ma.model";
 import { QuyTacMaModel } from "@module/quy-tac-ma/models/quy-tac-ma.model";
 import { Model, ModelCtor } from "sequelize-typescript";
+import { AuditLogModel } from "../model/audit-log.model";
 import { AuthModel } from "../model/auth.model";
+import { DataPartitionModel } from "../model/data-partition.model";
 import { FileModel } from "../model/file.model";
 import { IncrementModel } from "../model/increment.model";
 import { NotificationModel } from "../model/notification.model";
@@ -10,7 +12,6 @@ import { SettingModel } from "../model/setting.model";
 import TopicModel from "../model/topic.model";
 import { UserTopicModel } from "../model/user-topic.model";
 import { UserModel } from "../model/user.model";
-import { AuditLogModel } from "../model/audit-log.model";
 
 export const SequelizeModel: ModelCtor<Model>[] = [
     UserModel,
@@ -25,4 +26,5 @@ export const SequelizeModel: ModelCtor<Model>[] = [
     QuyTacMaModel,
     HamSinhMaModel,
     AuditLogModel,
+    DataPartitionModel,
 ];

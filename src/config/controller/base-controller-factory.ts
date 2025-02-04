@@ -51,13 +51,7 @@ import {
     Res,
     UsePipes,
 } from "@nestjs/common";
-import {
-    ApiBody,
-    ApiProperty,
-    ApiTags,
-    PartialType,
-    PickType,
-} from "@nestjs/swagger";
+import { ApiBody, ApiProperty, PartialType, PickType } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { IsString, ValidateNested } from "class-validator";
 import { NextFunction, Response } from "express";
@@ -247,7 +241,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         async updateManyByIds(
             @ReqUser() user: User,
             @Body() dto: UpdateManyByIdsDto,
-            @RequestQuery() query: UpdateManyQuery,
+            @RequestQuery() query: UpdateManyQuery<E>,
         ) {
             return this.service.updateManyByIds(user, dto, query);
         }
@@ -264,7 +258,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
         async deleteManyByIds(
             @ReqUser() user: User,
             @Body() dto: DeleteManyByIdsDto,
-            @RequestQuery() query: DeleteManyQuery,
+            @RequestQuery() query: DeleteManyQuery<E>,
         ) {
             return this.service.deleteManyByIds(user, dto, query);
         }

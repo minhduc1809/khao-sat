@@ -82,6 +82,15 @@ export interface BaseController<E extends BaseEntity>
 export interface BaseControllerConfig {
     authorize?: boolean;
     roles?: SystemRole[];
+    dataPartition?: {
+        enable?: boolean;
+        /**
+         * Bắt buộc phải bổ sung thông tin data partition trong truy vấn
+         *
+         * Chỉ hoạt động nếu `enable: true`
+         */
+        require?: boolean;
+    };
     routes?: {
         [key in BaseRoute]?: BaseRouteConfig;
     };
@@ -105,6 +114,15 @@ export interface BaseRouteConfig {
     enable?: boolean;
     roles?: SystemRole[];
     auditLog?: { enable: true } & AuditLogProps;
+    dataPartition?: {
+        enable?: boolean;
+        /**
+         * Bắt buộc phải bổ sung thông tin data partition trong truy vấn
+         *
+         * Chỉ hoạt động nếu `enable: true`
+         */
+        require?: boolean;
+    };
     document?: {
         operator?: ApiOperationOptions;
         param?: Array<ApiParamOptions>;

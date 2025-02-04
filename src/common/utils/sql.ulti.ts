@@ -68,7 +68,7 @@ class SqlUtilLoader {
         return res;
     }
 
-    getIncludeable<E extends BaseEntity>(
+    getIncludeable<E>(
         population: CommonQueryDto<E>["population"],
     ): Includeable[] {
         population = population || [];
@@ -246,7 +246,7 @@ class SqlUtilLoader {
         return res;
     }
 
-    private transformFilter<E extends BaseEntity>(
+    private transformFilter<E = any>(
         filters: FilterItemDto<E>[],
     ): WhereOptions<E>[] {
         const res = filters
@@ -438,9 +438,9 @@ class SqlUtilLoader {
     }
 
     // TODO: Update base;
-    getCondition<E extends BaseEntity>(
+    getCondition<E>(
         condition: QueryCondition<E>,
-        filters: CommonQueryDto["filters"],
+        filters: CommonQueryDto<E>["filters"],
     ): WhereOptions<E> {
         const transformCondition = this.transformCondition(condition || {});
         const transformFilter = this.transformFilter(filters || []);
@@ -589,7 +589,7 @@ class SqlUtilLoader {
     getExportQuery<E extends BaseEntity>(
         entity: Type<E>,
         condition: any,
-        query: CommonQueryDto,
+        query: CommonQueryDto<E>,
         exportQuery: ExportQueryDto & BaseCommandOption<Transaction>,
     ): FindOptions<E> {
         let finalQuery: FindOptions = {};
@@ -677,7 +677,9 @@ class SqlUtilLoader {
 
         const includeNodes = dfs(treeRoot);
         includeNodes.include = includeNodes.include || [];
-        includeNodes.include.push(...SqlUtil.getIncludeable(query?.population));
+        includeNodes.include.push(
+            ...SqlUtil.getIncludeable<E>(query?.population || []),
+        );
         Object.assign(finalQuery, includeNodes);
         if (
             includeNodes.include.some((item: IncludeOptions) => item.separate)

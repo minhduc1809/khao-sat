@@ -23,7 +23,6 @@ import {
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
 import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
-import { TransactionProvider } from "@module/repository/common/transaction";
 import { MongoRepository } from "@module/repository/mongo/mongo.repository";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
 import { SqlRepository } from "@module/repository/sequelize/sql.repository";
@@ -37,7 +36,10 @@ type ExportTransformedData = {
     value: unknown;
 };
 
-export class BaseService<E extends BaseEntity, R extends BaseRepository<E>> {
+export class BaseService<
+    E extends BaseEntity,
+    R extends BaseRepository<E> = BaseRepository<E>,
+> {
     @Inject(MongoTransaction)
     private readonly mongoTransaction: MongoTransaction;
 

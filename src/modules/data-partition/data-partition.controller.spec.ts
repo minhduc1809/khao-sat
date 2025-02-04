@@ -1,5 +1,5 @@
 import { Test, TestingModule } from "@nestjs/testing";
-import { DataPartitionController } from "./data-partition.controller";
+import { DataPartitionController } from "./controllers/data-partition.controller";
 
 describe("DataPartitionController", () => {
     let controller: DataPartitionController;

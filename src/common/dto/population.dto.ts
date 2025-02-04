@@ -1,41 +1,21 @@
-import { BaseEntity } from "@common/interface/base-entity.interface";
+import { EntityKeyOf } from "@common/constant";
 import { QueryCondition } from "@module/repository/common/base-repository.interface";
-import { ApiProperty } from "@nestjs/swagger";
-import { Type } from "class-transformer";
-import {
-    IsBoolean,
-    IsObject,
-    IsOptional,
-    IsString,
-    ValidateNested,
-} from "class-validator";
 import { FilterItemDto } from "./filter-item.dto";
 
-export class PopulationDto<E extends BaseEntity = any> {
-    @IsString()
-    @ApiProperty({ type: String })
-    path: keyof E;
+type CommonPopulate<E = any> = {
+    [K in keyof E]: {
+        path: K;
 
-    @IsObject()
-    @ApiProperty({ type: Object })
-    condition?: QueryCondition;
+        condition?: QueryCondition;
 
-    @IsObject({ each: true })
-    @ApiProperty({ type: [Object] })
-    filter?: FilterItemDto[];
+        filter?: FilterItemDto<EntityKeyOf<E[K]>>[];
 
-    @IsObject()
-    @IsOptional()
-    @ApiProperty({ type: Object })
-    fields?: { [field: string]: 0 | 1 };
+        fields?: { [field: string]: 0 | 1 };
 
-    @ValidateNested({ each: true })
-    @Type(() => PopulationDto)
-    @IsOptional()
-    @ApiProperty({ type: [PopulationDto] })
-    population?: PopulationDto<any>[];
+        population?: CommonPopulate<EntityKeyOf<E[K]>>[];
 
-    @IsOptional()
-    @IsBoolean()
-    hasMany?: boolean;
-}
+        hasMany?: boolean;
+    };
+}[keyof E];
+
+export type PopulationDto<E = any> = CommonPopulate<E> | CommonPopulate;

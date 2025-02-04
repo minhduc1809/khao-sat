@@ -3,6 +3,7 @@ import { BaseEntity } from "@common/interface/base-entity.interface";
 import { Entity } from "@module/repository";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { ApiHideProperty } from "@nestjs/swagger";
+import { IsString } from "class-validator";
 import { HydratedDocument } from "mongoose";
 import { DataPartition } from "./data-partition.entity";
 
@@ -15,13 +16,15 @@ export class DataPartitionUser implements BaseEntity {
     @StrObjectId()
     _id: string;
 
-    @Prop({ required: true })
+    @Prop({ required: true, index: true })
+    @IsString()
     dataPartitionCode: string;
 
     @ApiHideProperty()
     dataPartition?: DataPartition;
 
     @Prop({ required: true, index: true })
+    @IsString()
     userId: string;
 }
 

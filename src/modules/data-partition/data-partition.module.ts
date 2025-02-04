@@ -3,28 +3,33 @@ import { RepositoryProvider } from "@module/repository/common/repository";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
 import { SqlTransaction } from "@module/repository/sequelize/sql.transaction";
 import { Global, Module } from "@nestjs/common";
-import { DataPartitionUserService } from "./data-partition-user.service";
-import { DataPartitionController } from "./data-partition.controller";
-import { DataPartitionService } from "./data-partition.service";
+import { DataPartitionUserController } from "./controllers/data-partition-user.controller";
+import { DataPartitionController } from "./controllers/data-partition.controller";
 import { DataPartitionMongoRepository } from "./repository/data-partition-mongo.repository";
+import { DataPartitionUserMongoRepository } from "./repository/data-partition-user-mongo.repository";
+import { DataPartitionInternalService } from "./services/data-partition-internal.service";
+import { DataPartitionUserService } from "./services/data-partition-user.service";
+import { DataPartitionService } from "./services/data-partition.service";
 
 @Global()
 @Module({
     providers: [
         DataPartitionService,
         DataPartitionUserService,
+        DataPartitionInternalService,
         RepositoryProvider(Entity.DATA_PARTITION, DataPartitionMongoRepository),
         RepositoryProvider(
             Entity.DATA_PARTITION_USER,
-            DataPartitionMongoRepository,
+            DataPartitionUserMongoRepository,
         ),
         MongoTransaction,
         SqlTransaction,
     ],
-    controllers: [DataPartitionController],
+    controllers: [DataPartitionController, DataPartitionUserController],
     exports: [
         DataPartitionService,
         DataPartitionUserService,
+        DataPartitionInternalService,
         MongoTransaction,
         SqlTransaction,
     ],
