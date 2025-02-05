@@ -208,7 +208,6 @@ export class AuthService extends BaseService<Auth, AuthRepository> {
 
     private async validatePassword(username: string, password: string) {
         const user = await this.userRepository.getOne({ username });
-        console.log(user, { username });
         if (user) {
             const match = await compareUserPassword(password, user.password);
             if (match) {
