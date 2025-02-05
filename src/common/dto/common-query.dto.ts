@@ -9,4 +9,5 @@ export type CommonQueryDto<E = any> = {
     limit?: number;
     skip?: number;
     population?: PopulationDto<E>[];
+    dataPartition?: boolean;
 };

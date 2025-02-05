@@ -20,14 +20,14 @@ export const AllowSystemRoles = (...systemRoles: SystemRole[]) => {
     return SetMetadata("system-roles", systemRoles);
 };
 
-export const REQUIRE_DATA_PARTITION_METADATA = "require-data-partition";
 export const ENABLE_DATA_PARTITION_METADATA = "enable-data-partition";
+export const REQUIRE_DATA_PARTITION_METADATA = "require-data-partition";
 
-export const RequireDataPartition = (value: boolean = true) =>
-    SetMetadata(REQUIRE_DATA_PARTITION_METADATA, value);
-
-export const EnableDataPartition = (value: boolean = true) =>
+export const EnableDataPartition = (value: boolean) =>
     SetMetadata(ENABLE_DATA_PARTITION_METADATA, value);
+
+export const RequireDataPartition = (value: boolean) =>
+    SetMetadata(REQUIRE_DATA_PARTITION_METADATA, value);
 
 export const Authorization = () =>
     applyDecorators(

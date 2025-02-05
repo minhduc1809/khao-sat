@@ -58,16 +58,13 @@ export class DataPartitionGuard implements CanActivate {
             const requestAuth = req.user;
             if (requestAuth instanceof RequestAuthData) {
                 const payload = requestAuth.getPayload() as AccessSsoJwtPayload;
-                const dataPartitionUser =
+                const dataPartition =
                     await this.dataPartitionUserService.getOneDpUser(
                         dataPartitionCode,
                         payload.sub,
                     );
-                if (dataPartitionUser?.dataPartition) {
-                    this.clsService.set(
-                        "dataPartition",
-                        dataPartitionUser.dataPartition,
-                    );
+                if (dataPartition) {
+                    this.clsService.set("dataPartition", dataPartition);
                     return true;
                 }
             }

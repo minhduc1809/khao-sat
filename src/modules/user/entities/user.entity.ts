@@ -105,6 +105,8 @@ export class User implements BaseEntity {
         propertyTarget: Auth,
     })
     authList?: Auth[];
+
+    dataPartitionCode?: string;
 }
 
 export type UserDocument = HydratedDocument<User>;

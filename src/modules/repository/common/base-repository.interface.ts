@@ -1,6 +1,7 @@
 import {
     CountQuery,
     CreateQuery,
+    DeleteByIdQuery,
     DeleteManyQuery,
     DeleteManyResult,
     DeleteOneQuery,
@@ -9,8 +10,10 @@ import {
     GetBatchQuery,
     GetByIdQuery,
     GetManyQuery,
+    GetMapQuery,
     GetOneQuery,
     GetPageQuery,
+    InsertManyQuery,
     UpdateByIdQuery,
     UpdateManyQuery,
     UpdateManyResult,
@@ -91,7 +94,7 @@ type BasePopulateOption<E extends BaseEntity> = {
 export type BaseRepositoryOption<E extends BaseEntity> = {
     populate?: BasePopulateOption<E>;
     dataPartition?: {
-        mapping: keyof E;
+        enable?: boolean;
     };
 };
 
@@ -111,7 +114,7 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
 
     insertMany(
         documents: CreateDocument<E>[],
-        options?: BaseCommandOption<T>,
+        options?: InsertManyQuery<E> & BaseCommandOption<T>,
     ): Promise<{ n: number }>;
 
     getById(
@@ -148,7 +151,7 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
     updateById(
         id: string,
         update: UpdateDocument<E>,
-        query?: UpdateByIdQuery & BaseCommandOption<T>,
+        query?: UpdateByIdQuery<E> & BaseCommandOption<T>,
     ): Promise<E | null>;
 
     updateOne(
@@ -163,7 +166,10 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
         query?: UpdateManyQuery<E> & BaseCommandOption<T>,
     ): Promise<UpdateManyResult>;
 
-    deleteById(id: string, query?: BaseCommandOption<T>): Promise<E>;
+    deleteById(
+        id: string,
+        query?: DeleteByIdQuery<E> & BaseCommandOption<T>,
+    ): Promise<E>;
 
     deleteOne(
         conditions: QueryCondition<E>,
@@ -195,6 +201,6 @@ export interface BaseRepository<E extends BaseEntity, T = unknown> {
     getMap(
         keys: Array<keyof E>,
         condition: QueryCondition<E>,
-        query?: GetManyQuery<E> & BaseQueryOption<T> & { separator?: string },
+        query?: GetMapQuery<E> & BaseQueryOption<T>,
     ): Promise<Record<string, E>>;
 }

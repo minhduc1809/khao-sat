@@ -9,15 +9,14 @@ import { DataPartition } from "../entities/data-partition.entity";
 export class DataPartitionInternalService {
     constructor(private readonly clsService: ClsService<CommonClsState>) {}
 
-    getPartitionMapping<E extends BaseEntity>(
+    getCurrentDataPartition<E extends BaseEntity>(
         option: BaseRepositoryOption<E>["dataPartition"],
-    ): Partial<Record<keyof E, string>> {
-        option = option || { mapping: null };
+    ): Pick<BaseEntity, "dataPartitionCode"> {
+        if (!option?.enable) {
+            return {};
+        }
         const dataPartition: Partial<DataPartition> =
             this.clsService.get("dataPartition") || {};
-        const res = (
-            option.mapping ? { [option.mapping]: dataPartition.ma } : {}
-        ) as Partial<Record<keyof E, string>>;
-        return res;
+        return dataPartition ? { dataPartitionCode: dataPartition.ma } : {};
     }
 }

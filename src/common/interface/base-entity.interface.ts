@@ -5,4 +5,5 @@ export interface BaseEntity {
     tenantId?: string;
     createdAt?: Date;
     updatedAt?: Date;
+    dataPartitionCode?: string;
 }

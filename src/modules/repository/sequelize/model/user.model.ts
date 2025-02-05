@@ -4,7 +4,10 @@ import { Gender, SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
 import { Column, DataType, Model, Table } from "sequelize-typescript";
 
-@Table({ tableName: Entity.USER })
+@Table({
+    tableName: Entity.USER,
+    indexes: [{ fields: ["dataPartitionCode"] }],
+})
 export class UserModel extends Model implements User {
     @StrObjectId()
     _id: string;
@@ -43,4 +46,7 @@ export class UserModel extends Model implements User {
         allowNull: false,
     })
     systemRole: SystemRole;
+
+    @Column({})
+    dataPartitionCode?: string;
 }
