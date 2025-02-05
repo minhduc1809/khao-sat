@@ -11,17 +11,13 @@ export class DataPartitionInternalService {
 
     getPartitionMapping<E extends BaseEntity>(
         option: BaseRepositoryOption<E>["dataPartition"],
-    ): Partial<Record<keyof E, any>> {
-        option = option || { mapping: {} };
+    ): Partial<Record<keyof E, string>> {
+        option = option || { mapping: null };
         const dataPartition: Partial<DataPartition> =
             this.clsService.get("dataPartition") || {};
-        const res = Object.keys(dataPartition)
-            .filter((key) => key in option.mapping)
-            .reduce((data, key) => {
-                return Object.assign(data, {
-                    [option.mapping[key]]: dataPartition[key],
-                });
-            }, {});
+        const res = (
+            option.mapping ? { [option.mapping]: dataPartition.ma } : {}
+        ) as Partial<Record<keyof E, string>>;
         return res;
     }
 }

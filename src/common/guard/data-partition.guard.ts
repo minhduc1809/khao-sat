@@ -16,6 +16,7 @@ import { ClsService } from "nestjs-cls";
 export class DataPartitionGuard implements CanActivate {
     constructor(
         private readonly dataPartitionUserService: DataPartitionUserService,
+
         private readonly clsService: ClsService<CommonClsState>,
         private readonly reflector: Reflector,
     ) {}
@@ -58,13 +59,9 @@ export class DataPartitionGuard implements CanActivate {
             if (requestAuth instanceof RequestAuthData) {
                 const payload = requestAuth.getPayload() as AccessSsoJwtPayload;
                 const dataPartitionUser =
-                    await this.dataPartitionUserService.getOne(
-                        null,
-                        {
-                            dataPartitionCode,
-                            userId: payload.sub,
-                        },
-                        { population: [{ path: "dataPartition" }] },
+                    await this.dataPartitionUserService.getOneDpUser(
+                        dataPartitionCode,
+                        payload.sub,
                     );
                 if (dataPartitionUser?.dataPartition) {
                     this.clsService.set(

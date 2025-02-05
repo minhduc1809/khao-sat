@@ -16,7 +16,4 @@ export class DataPartitionModel
 
     @Column({ type: DataType.TEXT, allowNull: false })
     name: string;
-
-    // @Column({})
-    // tenantId?: string;
 }

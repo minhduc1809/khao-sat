@@ -1,4 +1,5 @@
 import { FileStorageType } from "@module/file/common/constant";
+import { TcpClients } from "@module/microservice/tcp/tcp-client.provider";
 import { Logger } from "@nestjs/common";
 import { Region } from "minio";
 
@@ -45,7 +46,12 @@ export interface Configuration {
         tcp: {
             host: string;
             port: number;
-            client: { [module: string]: { host: string; port: number } };
+            client: {
+                [module in (typeof TcpClients)[number]]: {
+                    host: string;
+                    port: number;
+                };
+            };
         };
         rabbitMQ: {
             url: string;
@@ -135,6 +141,12 @@ export default (): Configuration => {
     const microserviceTcpHost = getEnv("MICROSERVICE_TCP_HOST", "0.0.0.0");
     const microserviceTcpPort = Number(getEnv("MICROSERVICE_TCP_PORT", "3002"));
 
+    // Modify to local in core app
+    const microserviceTcpHostCore = getEnv("MICROSERVICE_TCP_HOST_CORE");
+    const microserviceTcpPortCore = Number(
+        getEnv("MICROSERVICE_TCP_PORT_CORE"),
+    );
+
     const microservice: Configuration["microservice"] = {
         gRPC: {
             url: `${microserviceGrpcHost}:${microserviceGrpcPort}`,
@@ -151,6 +163,10 @@ export default (): Configuration => {
                 local: {
                     host: microserviceTcpHost,
                     port: microserviceTcpPort,
+                },
+                core: {
+                    host: microserviceTcpHostCore,
+                    port: microserviceTcpPortCore,
                 },
             },
         },

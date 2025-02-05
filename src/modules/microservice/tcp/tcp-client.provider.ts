@@ -5,7 +5,7 @@ import { ClientProxyFactory, Transport } from "@nestjs/microservices";
 
 export const getTcpClientToken = (name: string) => `${name}TcpClient`;
 
-export const TcpClients: string[] = ["local"];
+export const TcpClients = ["local", "core"] as const;
 
 export const TcpClientProviders = TcpClients.map(
     (name: string): Provider => ({
@@ -30,5 +30,5 @@ export const TcpClientProviders = TcpClients.map(
     }),
 );
 
-export const InjectTcpClient = (name: string) =>
+export const InjectTcpClient = (name: (typeof TcpClients)[number]) =>
     Inject(getTcpClientToken(name));

@@ -7,7 +7,6 @@ import { HydratedDocument } from "mongoose";
 
 @Schema({ collection: Entity.DATA_PARTITION, timestamps: true })
 export class DataPartition implements BaseEntity {
-    // Common
     @StrObjectId()
     _id: string;
 
@@ -18,13 +17,6 @@ export class DataPartition implements BaseEntity {
     @IsString()
     @Prop({ required: true })
     name: string;
-
-    // Separate
-    // Example
-
-    // @Prop({ required: false })
-    // @IsString()
-    tenantId?: string;
 }
 
 export const DataPartitionSchema = SchemaFactory.createForClass(DataPartition);
