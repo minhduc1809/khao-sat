@@ -1,18 +1,11 @@
-import { EntityKeyOf } from "@common/constant";
+import { ArrayEntityKeyOf, EntityKeyOf } from "@common/constant";
 import { OperatorType } from "../constant/constant";
 
-type CommonFilterItemDto<E = any> = {
+export type FilterItemDto<E = any> = {
     [K in keyof E]: {
-        field?: keyof E | Array<string>;
-
+        field?: keyof E | ArrayEntityKeyOf<E>;
         operator?: OperatorType;
-
         values?: Array<string | number | Date | boolean | symbol>;
-
-        filters?: CommonFilterItemDto<EntityKeyOf<E[K]>>[];
+        filters?: FilterItemDto<EntityKeyOf<E[K]>>[];
     };
 }[keyof E];
-
-export type FilterItemDto<E = any> =
-    | CommonFilterItemDto<E>
-    | CommonFilterItemDto;
