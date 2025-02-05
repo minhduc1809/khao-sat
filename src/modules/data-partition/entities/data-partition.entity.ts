@@ -21,8 +21,9 @@ export class DataPartition implements BaseEntity {
 
     // Separate
     // Example
-    @Prop({ required: false })
-    @IsString()
+
+    // @Prop({ required: false })
+    // @IsString()
     tenantId?: string;
 }
 

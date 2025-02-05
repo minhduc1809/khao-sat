@@ -92,8 +92,9 @@ type BasePopulateOption<E extends BaseEntity> = {
 export type BaseRepositoryOption<E extends BaseEntity> = {
     populate?: BasePopulateOption<E>;
     dataPartition?: {
-        mapping: Partial<
-            Record<keyof Omit<DataPartition, "_id" | "ma" | "name">, keyof E>
+        mapping: Record<
+            keyof Omit<DataPartition, "_id" | "ma" | "name">,
+            keyof E
         >;
     };
 };
