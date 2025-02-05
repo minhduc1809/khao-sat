@@ -42,7 +42,6 @@ export class BaseImportService<
 > {
     @Inject(forwardRef(() => SettingService))
     private readonly biSettingService: SettingService;
-    private dateOnlyFormat: string;
     constructor(
         private readonly repository: R,
         private readonly property: {
