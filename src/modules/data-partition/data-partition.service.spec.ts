@@ -9,7 +9,9 @@ describe("DataPartitionService", () => {
             providers: [DataPartitionUserService],
         }).compile();
 
-        service = module.get<DataPartitionUserService>(DataPartitionUserService);
+        service = module.get<DataPartitionUserService>(
+            DataPartitionUserService,
+        );
     });
 
     it("should be defined", () => {
