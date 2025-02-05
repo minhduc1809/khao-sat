@@ -1,14 +1,16 @@
-import { RecKey, RecKeyValue } from "@common/constant";
+import { EntityKeyOf } from "@common/constant";
 import { QueryCondition } from "@module/repository/common/base-repository.interface";
 import { FilterItemDto } from "./filter-item.dto";
 
-export type PopulationDto<E = any> = {
-    [K in RecKey<E>]: {
+type CommonPopulate<E = any> = {
+    [K in keyof E]: {
         path: K;
         condition?: QueryCondition;
-        fields?: { [field in RecKey<RecKeyValue<E, K>>]?: 0 | 1 };
-        filter?: FilterItemDto<RecKeyValue<E, K>>[];
-        population?: PopulationDto<RecKeyValue<E, K>>[];
+        filter?: FilterItemDto<EntityKeyOf<E[K]>>[];
+        fields?: { [field: string]: 0 | 1 };
+        population?: CommonPopulate<EntityKeyOf<E[K]>>[];
         hasMany?: boolean;
     };
-}[RecKey<E>];
+}[keyof E];
+
+export type PopulationDto<E = any> = CommonPopulate<E> | CommonPopulate;

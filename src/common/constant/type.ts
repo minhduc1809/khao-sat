@@ -83,61 +83,20 @@ export type DeleteManyQuery<E extends BaseEntity = any> = Pick<
     BaseQueryOption<unknown>;
 
 export type EntityKeyOf<E> =
-    E extends Array<infer V> ? V : E extends object ? E : any;
+    E extends Array<infer V> ? V : E extends object ? E : never;
 
-type Prev = [0, 0, 1, 2, 3, 4, 5, 6, 7];
+type Prev = [0, 0, 1, 2, 3, 4];
 
-export type ArrayEntityKeyOf<E, Depth extends number = 8> = Depth extends 0
-    ? []
+export type ArrayEntityKeyOf<E, Depth extends number = 5> = Depth extends 0
+    ? string[]
     : E extends object
       ? {
             [K in keyof E]: [
                 K,
-                ...(
-                    | ArrayEntityKeyOf<
-                          E[K] extends Array<infer V> ? V : E[K],
-                          Prev[Depth]
-                      >
-                    | []
-                ),
+                ...ArrayEntityKeyOf<
+                    E[K] extends Array<infer V> ? V : E[K],
+                    Prev[Depth]
+                >,
             ];
         }[keyof E]
       : [];
-
-export type RecKey<
-    E,
-    P extends string = "",
-    Depth extends number = 8,
-> = Depth extends 0
-    ? never
-    : {
-          [K in keyof E]: E[K] extends Array<infer U>
-              ?
-                    | `${P}${K & string}`
-                    | RecKey<U, `${P}${K & string}.`, Prev[Depth]>
-              : E[K] extends object
-                ?
-                      | `${P}${K & string}`
-                      | RecKey<E[K], `${P}${K & string}.`, Prev[Depth]>
-                : `${P}${K & string}`;
-      }[keyof E];
-
-export type RecKeyValue<
-    E,
-    K extends string,
-    Depth extends number = 8,
-> = Depth extends 0
-    ? never
-    : K extends `${infer First}.${infer Rest}`
-      ? First extends keyof E
-          ? RecKeyValue<
-                E[First] extends Array<infer V> ? V : E[First],
-                Rest,
-                Prev[Depth]
-            >
-          : never
-      : K extends keyof E
-        ? E[K] extends Array<infer V>
-            ? V
-            : E[K]
-        : never;
