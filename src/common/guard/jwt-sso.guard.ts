@@ -66,7 +66,7 @@ export class JwtSsoGuard implements CanActivate {
                     }) as User,
             );
             req.user = requestAuthData;
-        } catch (err) {
+        } catch {
             success = false;
         }
         if (success) {

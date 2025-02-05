@@ -18,7 +18,7 @@ export class DataPartitionUserService extends BaseService<
         @InjectRepository(Entity.DATA_PARTITION_USER)
         private readonly dataPartitionUserRepository: DataPartitionUserRepository,
         @InjectTcpClient("core")
-        private readonly qldtTcpClient: ClientProxy,
+        private readonly coreTcpClient: ClientProxy,
     ) {
         super(dataPartitionUserRepository);
     }
@@ -32,24 +32,24 @@ export class DataPartitionUserService extends BaseService<
     ): Promise<DataPartition> {
         switch (option?.model) {
             case "core": {
-                return lastValueFrom(
-                    this.qldtTcpClient.send("data-partition-user/get-one", {
+                const res = await lastValueFrom<DataPartitionUser>(
+                    this.coreTcpClient.send("data-partition-user/get-one", {
                         conditions: { dataPartitionCode, userId },
                         query: { population: [{ path: "dataPartition" }] },
                     }),
-                ).then((res: DataPartitionUser) => res?.dataPartition);
+                );
+                return res?.dataPartition;
             }
             case "local":
             default: {
-                return this.dataPartitionUserRepository
-                    .getOne(
-                        {
-                            dataPartitionCode,
-                            userId,
-                        },
-                        { population: [{ path: "dataPartition" }] },
-                    )
-                    ?.then((res) => res?.dataPartition);
+                const res = await this.dataPartitionUserRepository.getOne(
+                    {
+                        dataPartitionCode,
+                        userId,
+                    },
+                    { population: [{ path: "dataPartition" }] },
+                );
+                return res?.dataPartition;
             }
         }
     }

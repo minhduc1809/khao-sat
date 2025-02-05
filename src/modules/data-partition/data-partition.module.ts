@@ -3,6 +3,7 @@ import { RepositoryProvider } from "@module/repository/common/repository";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
 import { SqlTransaction } from "@module/repository/sequelize/sql.transaction";
 import { Global, Module } from "@nestjs/common";
+import { DataPartitionInternalController } from "./controllers/data-partition-internal.controller";
 import { DataPartitionUserController } from "./controllers/data-partition-user.controller";
 import { DataPartitionController } from "./controllers/data-partition.controller";
 import { DataPartitionMongoRepository } from "./repository/data-partition-mongo.repository";
@@ -25,7 +26,11 @@ import { DataPartitionService } from "./services/data-partition.service";
         MongoTransaction,
         SqlTransaction,
     ],
-    controllers: [DataPartitionController, DataPartitionUserController],
+    controllers: [
+        DataPartitionController,
+        DataPartitionUserController,
+        DataPartitionInternalController,
+    ],
     exports: [
         DataPartitionService,
         DataPartitionUserService,

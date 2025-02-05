@@ -16,7 +16,7 @@ export class DataPartitionInternalService {
             return {};
         }
         const dataPartition: Partial<DataPartition> =
-            this.clsService.get("dataPartition") || {};
+            this.clsService.get("dataPartition");
         return dataPartition ? { dataPartitionCode: dataPartition.ma } : {};
     }
 }
