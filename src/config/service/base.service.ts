@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
     CreateQuery,
     DeleteManyQuery,
@@ -30,11 +29,6 @@ import { SqlTransaction } from "@module/repository/sequelize/sql.transaction";
 import { User } from "@module/user/entities/user.entity";
 import { Inject, OnModuleInit } from "@nestjs/common";
 import { BaseImportService } from "./base-import.service";
-
-type ExportTransformedData = {
-    fields: string[];
-    value: unknown;
-};
 
 export class BaseService<
     E extends BaseEntity,
