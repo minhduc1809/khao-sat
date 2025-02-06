@@ -7,7 +7,7 @@ type CommonPopulate<E = any> = {
         path: K;
         condition?: QueryCondition;
         filter?: FilterItemDto<EntityKeyOf<E[K]>>[];
-        fields?: { [field: string]: 0 | 1 };
+        fields?: { [field in keyof EntityKeyOf<E[K]>]: 0 | 1 };
         population?: CommonPopulate<EntityKeyOf<E[K]>>[];
         hasMany?: boolean;
     };

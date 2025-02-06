@@ -12,7 +12,7 @@ export class UserMongoRepository
     constructor(
         @InjectModel(Entity.USER) private readonly userModel: Model<User>,
     ) {
-        super(userModel, { dataPartition: { enable: true } });
+        super(userModel, { dataPartition: { mapping: "dataPartitionCode" } });
     }
 
     getMe(user: User): Promise<User> {

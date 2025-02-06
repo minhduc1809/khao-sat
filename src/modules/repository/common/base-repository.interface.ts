@@ -1,4 +1,5 @@
 import {
+    ArrayEntityKeyOf,
     CountQuery,
     CreateQuery,
     DeleteByIdQuery,
@@ -94,7 +95,7 @@ type BasePopulateOption<E extends BaseEntity> = {
 export type BaseRepositoryOption<E extends BaseEntity> = {
     populate?: BasePopulateOption<E>;
     dataPartition?: {
-        enable?: boolean;
+        mapping: keyof E | ArrayEntityKeyOf<E>;
     };
 };
 
@@ -107,6 +108,13 @@ export type BaseCommandOption<T> = {
 };
 
 export interface BaseRepository<E extends BaseEntity, T = unknown> {
+    getDataPartitionRecord(
+        options: Pick<CommonQueryDto, "enableDataPartition">,
+    ): Record<string, string>;
+    getDataPartitionCondition(
+        options: Pick<CommonQueryDto, "enableDataPartition">,
+    ): Record<string, string>;
+
     create(
         document: CreateDocument<E>,
         query?: CreateQuery<E> & BaseCommandOption<T>,

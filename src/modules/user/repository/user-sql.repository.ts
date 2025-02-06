@@ -13,7 +13,7 @@ export class UserSqlRepository
         @InjectModel(UserModel)
         private readonly userModel: ModelCtor<UserModel>,
     ) {
-        super(userModel, { dataPartition: { enable: true } });
+        super(userModel, { dataPartition: { mapping: "dataPartitionCode" } });
     }
     async getMe(user: User): Promise<User> {
         const res = await this.userModel.findOne({

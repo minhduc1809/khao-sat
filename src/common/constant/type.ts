@@ -7,34 +7,34 @@ export type DeleteManyResult = { n?: number; deleted: number };
 
 export type CreateQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "population" | "dataPartition"
+    "population" | "enableDataPartition"
 >;
 
 export type InsertManyQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "dataPartition"
+    "enableDataPartition"
 >;
 
 export type GetByIdQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "select" | "population" | "dataPartition"
+    "select" | "population" | "enableDataPartition"
 >;
 
 export type GetOneQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "select" | "sort" | "filters" | "population" | "dataPartition"
+    "select" | "sort" | "filters" | "population" | "enableDataPartition"
 > &
     BaseQueryOption<unknown>;
 
 export type GetManyQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "select" | "sort" | "filters" | "population" | "dataPartition"
+    "select" | "sort" | "filters" | "population" | "enableDataPartition"
 > &
     BaseQueryOption<unknown>;
 
 export type GetMapQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "select" | "sort" | "filters" | "population" | "dataPartition"
+    "select" | "sort" | "filters" | "population" | "enableDataPartition"
 > & { separator?: string };
 
 export type GetPageQuery<E extends BaseEntity = any> = Pick<
@@ -46,65 +46,65 @@ export type GetPageQuery<E extends BaseEntity = any> = Pick<
     | "skip"
     | "filters"
     | "population"
-    | "dataPartition"
+    | "enableDataPartition"
 > &
     BaseQueryOption<unknown>;
 
 export type GetBatchQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "select" | "limit" | "population" | "dataPartition"
+    "select" | "limit" | "population" | "enableDataPartition"
 > &
     BaseQueryOption<unknown>;
 
 export type ExistQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "filters" | "dataPartition"
+    "filters" | "enableDataPartition"
 > &
     BaseQueryOption<unknown>;
 
 export type DistinctQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "filters" | "population" | "dataPartition"
+    "filters" | "population" | "enableDataPartition"
 >;
 
 export type CountQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "filters" | "population" | "dataPartition"
+    "filters" | "population" | "enableDataPartition"
 > &
     BaseQueryOption<unknown>;
 
 type UpdateQuery<E extends BaseEntity = any> = {
     upsert?: boolean;
     new?: boolean;
-} & Pick<CommonQueryDto<E>, "dataPartition">;
+} & Pick<CommonQueryDto<E>, "enableDataPartition">;
 export type UpdateByIdQuery<E extends BaseEntity = any> = UpdateQuery<E> &
     BaseQueryOption<unknown>;
 export type UpdateOneQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "sort" | "filters" | "dataPartition"
+    "sort" | "filters" | "enableDataPartition"
 > &
     UpdateQuery<E> &
     BaseQueryOption<unknown>;
 export type UpdateManyQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "filters" | "dataPartition"
+    "filters" | "enableDataPartition"
 > &
     UpdateQuery<E> &
     BaseQueryOption<unknown>;
 
 export type DeleteByIdQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "dataPartition"
+    "enableDataPartition"
 >;
 
 export type DeleteOneQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "sort" | "filters" | "dataPartition"
+    "sort" | "filters" | "enableDataPartition"
 > &
     BaseQueryOption<unknown>;
 export type DeleteManyQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "filters" | "dataPartition"
+    "filters" | "enableDataPartition"
 > &
     BaseQueryOption<unknown>;
 

@@ -78,7 +78,7 @@ export class UserService
     }
 
     async internalGetById(id: string) {
-        return this.userRepository.getById(id, { dataPartition: false });
+        return this.userRepository.getById(id, { enableDataPartition: false });
     }
 
     async getMe(authData: RequestAuthData) {
