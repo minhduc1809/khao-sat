@@ -91,7 +91,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                 }
                 case "object": {
                     if (Array.isArray(key)) {
-                        return { [`$${key.join(".")}$ `]: dataPartition.ma };
+                        return { [`$${key.join(".")}$`]: dataPartition.ma };
                     }
                 }
             }

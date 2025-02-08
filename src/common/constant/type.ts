@@ -111,9 +111,9 @@ export type DeleteManyQuery<E extends BaseEntity = any> = Pick<
 export type EntityKeyOf<E> =
     E extends Array<infer V> ? V : E extends object ? E : never;
 
-type Prev = [0, 0, 1, 2, 3, 4];
+type Prev = [0, 0, 1, 2, 3];
 
-export type ArrayEntityKeyOf<E, Depth extends number = 5> = Depth extends 0
+export type ArrayEntityKeyOf<E, Depth extends number = 4> = Depth extends 0
     ? string[]
     : E extends object
       ? {
