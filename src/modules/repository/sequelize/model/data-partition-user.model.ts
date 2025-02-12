@@ -35,4 +35,13 @@ export class DataPartitionUserModel extends Model implements DataPartitionUser {
 
     @Column
     userId: string;
+
+    @Column
+    userFullname?: string;
+
+    @Column
+    userCode?: string;
+
+    @Column
+    userEmail?: string;
 }

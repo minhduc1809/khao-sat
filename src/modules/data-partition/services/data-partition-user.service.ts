@@ -2,6 +2,7 @@ import { BaseService } from "@config/service/base.service";
 import { InjectTcpClient } from "@module/microservice/tcp/tcp-client.provider";
 import { Entity } from "@module/repository";
 import { InjectRepository } from "@module/repository/common/repository";
+import { User } from "@module/user/entities/user.entity";
 import { Injectable } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
 import { lastValueFrom } from "rxjs";
@@ -52,5 +53,12 @@ export class DataPartitionUserService extends BaseService<
                 return res?.dataPartition;
             }
         }
+    }
+
+    async getManyMe(user: User) {
+        return this.dataPartitionUserRepository.getMany(
+            { userId: user.ssoId },
+            { population: [{ path: "dataPartition" }] },
+        );
     }
 }
