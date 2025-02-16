@@ -51,7 +51,7 @@ export abstract class SqlRepository<E extends BaseEntity>
     implements BaseRepository<E, Transaction>
 {
     @Inject(CommonProviderService)
-    private readonly cps: CommonProviderService;
+    public readonly cps: CommonProviderService;
 
     constructor(
         private readonly model: ModelCtor<Model<E>>,

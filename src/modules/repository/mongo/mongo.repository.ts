@@ -40,7 +40,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     implements BaseRepository<E, ClientSession>
 {
     @Inject(CommonProviderService)
-    private readonly cps: CommonProviderService;
+    public readonly cps: CommonProviderService;
 
     constructor(
         private readonly model: Model<E>,
