@@ -6,6 +6,7 @@ import { UserMongoRepository } from "@module/user/repository/user-mongo.reposito
 import { UserModule } from "@module/user/user.module";
 import { Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
+import { ScheduleModule } from "@nestjs/schedule";
 import { AuthPublicController } from "./auth-public.controller";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
@@ -13,7 +14,7 @@ import { JwtStrategy } from "./common/jwt.strategy";
 import { AuthMongoRepository } from "./repository/auth-mongo.repository";
 
 @Module({
-    imports: [JwtModule.register({}), UserModule],
+    imports: [JwtModule.register({}), UserModule, ScheduleModule.forRoot()],
     providers: [
         AuthService,
         RepositoryProvider(Entity.AUTH, AuthMongoRepository),

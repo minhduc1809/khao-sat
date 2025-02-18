@@ -1,4 +1,5 @@
 import { GetPageQuery } from "@common/constant";
+import { Configuration } from "@config/configuration";
 import { BaseService } from "@config/service/base.service";
 import { Entity } from "@module/repository";
 import { QueryCondition } from "@module/repository/common/base-repository.interface";
@@ -7,6 +8,9 @@ import { InjectRepository } from "@module/repository/common/repository";
 import { InjectTransaction } from "@module/repository/common/transaction";
 import { User } from "@module/user/entities/user.entity";
 import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { Cron } from "@nestjs/schedule";
+import moment from "moment";
 import { AuditLog } from "./entities/audit-log.entity";
 import { AuditLogRepository } from "./repository/audit-log-repository.interface";
 
@@ -17,6 +21,8 @@ export class AuditLogService extends BaseService<AuditLog, AuditLogRepository> {
         private readonly auditLogRepository: AuditLogRepository,
         @InjectTransaction()
         private readonly transaction: BaseTransaction,
+
+        private readonly configService: ConfigService<Configuration>,
     ) {
         super(auditLogRepository, { transaction });
     }
@@ -28,5 +34,18 @@ export class AuditLogService extends BaseService<AuditLog, AuditLogRepository> {
     ) {
         condition.uId = user._id;
         return this.getPage(user, condition, query);
+    }
+
+    @Cron("0 */12 * * *")
+    async clearOldLog() {
+        const serverMaster = this.configService.get("server.master", {
+            infer: true,
+        });
+        if (serverMaster === "1") {
+            const oneYearAgo = moment().subtract(1, "year");
+            await this.auditLogRepository.deleteMany({
+                createdAt: { $lte: oneYearAgo.toDate() },
+            });
+        }
     }
 }

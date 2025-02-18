@@ -36,7 +36,7 @@ export interface Configuration {
         defaultFileStorage: FileStorageType;
         gwAddress: string;
         gwApiKey: string;
-        master: string;
+        master: "0" | "1";
     };
     microservice: {
         gRPC: {
@@ -132,7 +132,7 @@ export default (): Configuration => {
         ) as FileStorageType,
         gwAddress: getEnv("SERVER_GW_ADDRESS"),
         gwApiKey: getEnv("SERVER_GW_API_KEY"),
-        master: getEnv("SERVER_MASTER", "0"),
+        master: getEnv("SERVER_MASTER", "0") === "1" ? "1" : "0",
     };
 
     const microserviceGrpcHost = getEnv("MICROSERVICE_GRPC_HOST", "0.0.0.0");

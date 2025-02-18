@@ -4,7 +4,7 @@ import { Entity } from "@module/repository";
 import { Column, DataType, Model, Table } from "sequelize-typescript";
 import { IResult } from "ua-parser-js";
 
-@Table({ tableName: Entity.AUDIT_LOG })
+@Table({ tableName: Entity.AUDIT_LOG, indexes: [{ fields: ["createdAt"] }] })
 export class AuditLogModel extends Model implements AuditLog {
     @StrObjectId()
     _id: string;
@@ -47,4 +47,7 @@ export class AuditLogModel extends Model implements AuditLog {
 
     @Column({ type: DataType.JSONB })
     response?: unknown;
+
+    @Column
+    createdAt?: Date;
 }
