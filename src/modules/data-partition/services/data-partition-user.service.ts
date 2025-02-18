@@ -56,13 +56,9 @@ export class DataPartitionUserService extends BaseService<
     }
 
     async getManyMe(user: User) {
-        return this.dataPartitionUserRepository
-            .getMany(
-                { userId: user.ssoId },
-                { population: [{ path: "dataPartition" }] },
-            )
-            .then((list) =>
-                list.map((item) => item.dataPartition).filter(Boolean),
-            );
+        return this.dataPartitionUserRepository.getMany(
+            { userId: user.ssoId },
+            { population: [{ path: "dataPartition" }] },
+        );
     }
 }
