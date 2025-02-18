@@ -1,4 +1,4 @@
-import { fromBuffer } from "file-type";
+import { fileTypeFromBuffer } from "file-type";
 import sharp from "sharp";
 
 export enum FileStorageType {
@@ -75,7 +75,7 @@ export type FileErrorCode =
     | "error-file-not-found";
 
 export const compressFile = async (buffer: Buffer) => {
-    const fileType = await fromBuffer(buffer);
+    const fileType = await fileTypeFromBuffer(buffer);
     const quality = Math.min(
         100,
         Math.max(Math.floor(((512 * 1024) / buffer.byteLength) * 100), 16),
