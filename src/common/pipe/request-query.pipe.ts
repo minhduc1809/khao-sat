@@ -15,7 +15,9 @@ export class RequestQueryPipe
             throw new BadRequestException("Invalid client query");
         }
 
-        const { select, sort, limit, page, skip, filters, population } = value;
+        const { select, sort, limit, page, skip } = value;
+        const filters: string[] = value.filters || value["filters[]"];
+        const population: string[] = value.population || value["population[]"];
         try {
             const parsedPage = page && parseInt(page, 10);
             const parsedLimit = limit && parseInt(limit, 10);
