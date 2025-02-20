@@ -147,6 +147,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: GetOneQuery<E> & BaseQueryOption<Transaction>,
     ): Promise<E> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         const include = SqlUtil.getIncludeable(
@@ -167,6 +168,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: GetManyQuery<E> & BaseQueryOption<Transaction>,
     ): Promise<E[]> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         const include = SqlUtil.getIncludeable(
@@ -187,6 +189,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: GetPageQuery<E> & BaseQueryOption<Transaction>,
     ): Promise<PageableDto<E>> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         const populate = query?.population || this.option?.populate?.getPage;
@@ -219,6 +222,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: any,
         query?: GetBatchQuery<E> & BaseQueryOption<Transaction>,
     ): AsyncGenerator<E[], E[], string> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         let previousId: string;
@@ -254,6 +258,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions?: QueryCondition<E>,
         query?: DistinctQuery<E> & BaseQueryOption<Transaction>,
     ): Promise<Type[]> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         const { transaction, filters, population } = query || {};
@@ -329,6 +334,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         update: Partial<CreateDocument<E>>,
         query?: UpdateOneQuery<E> & BaseCommandOption<Transaction>,
     ): Promise<E> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         query = query || {};
@@ -370,6 +376,7 @@ export abstract class SqlRepository<E extends BaseEntity>
 
         query?: UpdateManyQuery<E> & BaseCommandOption<Transaction>,
     ): Promise<UpdateManyResult> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         query = query || {};
@@ -407,6 +414,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: DeleteOneQuery<E> & BaseCommandOption<Transaction>,
     ): Promise<E> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
@@ -426,6 +434,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions: QueryCondition<E>,
         query?: DeleteManyQuery<E> & BaseCommandOption<Transaction>,
     ): Promise<DeleteManyResult> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
@@ -443,6 +452,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions?: QueryCondition<E>,
         query?: ExistQuery<E> & BaseQueryOption<Transaction>,
     ): Promise<boolean> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
@@ -458,6 +468,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         conditions?: QueryCondition<E>,
         query?: CountQuery<E> & BaseQueryOption<Transaction>,
     ): Promise<number> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
@@ -476,6 +487,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         query: CommonQueryDto<E>,
         exportQuery: ExportQueryDto & BaseQueryOption<Transaction>,
     ): Promise<E[]> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         query = query || {};
@@ -512,6 +524,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         query: GetManyQuery<E> &
             BaseQueryOption<Transaction> & { separator?: string },
     ): Promise<Record<string, E>> {
+        conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         const list = await this.getMany(conditions, query);
