@@ -16,8 +16,15 @@ export class RequestQueryPipe
         }
 
         const { select, sort, limit, page, skip } = value;
-        const filters: string[] = value.filters || value["filters[]"];
-        const population: string[] = value.population || value["population[]"];
+        let filters: string[] = value.filters || value["filters[]"];
+        console.log(typeof filters);
+        if (typeof filters === "string") {
+            filters = [filters];
+        }
+        let population: string[] = value.population || value["population[]"];
+        if (typeof population === "string") {
+            population = [population];
+        }
         try {
             const parsedPage = page && parseInt(page, 10);
             const parsedLimit = limit && parseInt(limit, 10);
@@ -43,7 +50,6 @@ export class RequestQueryPipe
             if (!("_id" in parsedSort)) {
                 Object.assign(parsedSort, { _id: -1 });
             }
-
             const parsedFilters =
                 (filters && filters.map((filter) => JSON.parse(filter))) || [];
             const parsedPopulation =
