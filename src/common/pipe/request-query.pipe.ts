@@ -17,7 +17,6 @@ export class RequestQueryPipe
 
         const { select, sort, limit, page, skip } = value;
         let filters: string[] = value.filters || value["filters[]"];
-        console.log(typeof filters);
         if (typeof filters === "string") {
             filters = [filters];
         }
