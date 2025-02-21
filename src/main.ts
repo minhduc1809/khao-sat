@@ -6,6 +6,7 @@ import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { GrpcOptions, TcpOptions, Transport } from "@nestjs/microservices";
+import { NestExpressApplication } from "@nestjs/platform-express";
 import {
     DocumentBuilder,
     SwaggerCustomOptions,
@@ -17,7 +18,8 @@ import "reflect-metadata";
 import { AppModule } from "./app.module";
 
 async function bootstrap() {
-    const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create<NestExpressApplication>(AppModule);
+    app.set("query parser", "extended");
     const configService = app.get(ConfigService<Configuration>);
     app.use(I18nMiddleware);
 
