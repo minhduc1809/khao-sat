@@ -26,8 +26,9 @@ import { MongoRepository } from "@module/repository/mongo/mongo.repository";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
 import { SqlRepository } from "@module/repository/sequelize/sql.repository";
 import { SqlTransaction } from "@module/repository/sequelize/sql.transaction";
+import { SettingService } from "@module/setting/setting.service";
 import { User } from "@module/user/entities/user.entity";
-import { Inject, OnModuleInit } from "@nestjs/common";
+import { forwardRef, Inject, OnModuleInit } from "@nestjs/common";
 import { BaseImportService } from "./base-import.service";
 
 export class BaseService<
@@ -40,6 +41,9 @@ export class BaseService<
 
     @Inject(SqlTransaction)
     private readonly sqlTransaction: SqlTransaction;
+
+    @Inject(forwardRef(() => SettingService))
+    private readonly biSettingService: SettingService;
 
     async onModuleInit() {
         const transaction: BaseTransaction =
@@ -56,6 +60,7 @@ export class BaseService<
                 useTransactionInsert: this.property.useTransactionInsert,
                 useSavepoint: this.property.useSavepoint,
                 concurentInsert: this.property.concurentInsert,
+                settingService: this.biSettingService,
             });
 
         this.property.transaction = transaction;

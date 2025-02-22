@@ -42,9 +42,11 @@ export class BaseImportService<
 > {
     @Inject(forwardRef(() => SettingService))
     private readonly biSettingService: SettingService;
+
     constructor(
         private readonly repository: R,
         private readonly property: {
+            settingService?: SettingService;
             transaction: BaseTransaction;
             useTransactionInsert?: boolean;
             useSavepoint?: boolean;
@@ -422,12 +424,16 @@ export class BaseImportService<
         return EntityDefinition.getExportDefinition(entity);
     }
 
-    private async getDateOnlyFormat() {
+    async getDateOnlyFormat() {
         let format = "YYYY-MM-DD";
-        const setting = await this.biSettingService.getSettingValue(
-            SettingKey.SERVER,
-        );
-        format = setting.dateOnlyExportFormat || format;
+        const settingService =
+            this.biSettingService || this.property.settingService;
+        if (settingService) {
+            const setting = await settingService.getSettingValue(
+                SettingKey.SERVER,
+            );
+            format = setting?.dateOnlyExportFormat || format;
+        }
         return format;
     }
 
