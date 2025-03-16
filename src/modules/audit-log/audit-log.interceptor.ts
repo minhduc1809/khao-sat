@@ -60,6 +60,8 @@ export class AuditLogInterceptor implements NestInterceptor {
                         uName: auditLogProps.uName || user?.fullname,
                         uEmail: auditLogProps.uEmail || user?.email,
                         requestType,
+                        sourceId: auditLogProps.sourceId,
+                        description: auditLogProps.description,
                         action:
                             auditLogProps?.action ||
                             `${req.method}${req.baseUrl}${req.route.path}`.toLowerCase(),
@@ -106,7 +108,7 @@ export class AuditLogInterceptor implements NestInterceptor {
                     return data;
                 }),
                 catchError((err) => {
-                    log.response = err;
+                    log.error = err;
                     this.auditLogQueue.add("emit-log", { log });
                     throw err;
                 }),

@@ -3,6 +3,7 @@ import { ApiRecordResponse } from "@common/decorator/api.decorator";
 import { BaseControllerFactory } from "@config/controller/base-controller-factory";
 import { Body, Controller, Get, Put, Req } from "@nestjs/common";
 
+import { UseAuditLog } from "@module/audit-log/common/constant";
 import { ApiTags } from "@nestjs/swagger";
 import { Request } from "express";
 import { ChangePasswordDto } from "../dto/change-password.dto";
@@ -44,6 +45,13 @@ export class UserController extends BaseControllerFactory<User>(
 
     @Get("me")
     @ApiRecordResponse(User)
+    @UseAuditLog({
+        action: "getMe",
+        sourceId: "response.data._id",
+        description:
+            "{{uName}} lấy thông tin user của mình (_id: {{response.data._id}})",
+        logResponse: true,
+    })
     async getMe(@Req() req: Request) {
         const authData = req.user as RequestAuthData;
         return this.userService.getMe(authData);
