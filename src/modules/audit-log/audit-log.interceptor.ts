@@ -108,8 +108,10 @@ export class AuditLogInterceptor implements NestInterceptor {
                     return data;
                 }),
                 catchError((err) => {
-                    log.error = err;
-                    this.auditLogQueue.add("emit-log", { log });
+                    if (auditLogProps.logError) {
+                        log.error = err;
+                        this.auditLogQueue.add("emit-log", { log });
+                    }
                     throw err;
                 }),
             );

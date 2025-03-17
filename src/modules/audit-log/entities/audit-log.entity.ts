@@ -44,8 +44,12 @@ export class AuditLog implements BaseEntity {
     sourceId?: string;
 
     @Allow()
-    // @Prop()
+    @Prop()
     logResponse?: boolean;
+
+    @Allow()
+    @Prop()
+    logError?: boolean;
 
     @Allow()
     @Prop()
