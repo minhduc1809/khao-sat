@@ -14,7 +14,15 @@ import { OneSignalUserMongoRepository } from "./repository/one-signal-user-mongo
 
 @Module({
     imports: [
-        BullModule.registerQueue({ name: QueueName.ONE_SIGNAL }),
+        BullModule.registerQueue({
+            name: QueueName.ONE_SIGNAL,
+            defaultJobOptions: {
+                attempts: 3,
+                removeOnComplete: true,
+                removeOnFail: true,
+                timeout: 60000,
+            },
+        }),
         HttpModule.register({
             timeout: 5000,
             maxRedirects: 5,

@@ -14,7 +14,17 @@ import { AuditLogService } from "./audit-log.service";
 import { AuditLogMongoRepository } from "./repository/audit-log-mongo.repository";
 
 @Module({
-    imports: [BullModule.registerQueue({ name: QueueName.AUDIT_LOG })],
+    imports: [
+        BullModule.registerQueue({
+            name: QueueName.AUDIT_LOG,
+            defaultJobOptions: {
+                attempts: 3,
+                removeOnComplete: true,
+                removeOnFail: true,
+                timeout: 60000,
+            },
+        }),
+    ],
     providers: [
         AuditLogService,
         AuditLogProcessor,
