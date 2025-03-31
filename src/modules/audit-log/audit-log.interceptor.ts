@@ -104,17 +104,43 @@ export class AuditLogInterceptor implements NestInterceptor {
             return next.handle().pipe(
                 map((data) => {
                     log.response = data;
-                    this.auditLogQueue.add("emit-log", { log });
+                    this.auditLogQueue.add(
+                        "emit-log",
+                        { log },
+                        {
+                            removeOnComplete: true,
+                            removeOnFail: true,
+                            attempts: 3,
+                        },
+                    );
                     return data;
                 }),
                 catchError((err) => {
-                    log.error = err;
-                    this.auditLogQueue.add("emit-log", { log });
+                    if (auditLogProps.logError) {
+                        log.error = err;
+                        this.auditLogQueue.add(
+                            "emit-log",
+                            { log },
+                            {
+                                removeOnComplete: true,
+                                removeOnFail: true,
+                                attempts: 3,
+                            },
+                        );
+                    }
                     throw err;
                 }),
             );
         } else {
-            this.auditLogQueue.add("emit-log", { log });
+            this.auditLogQueue.add(
+                "emit-log",
+                { log },
+                {
+                    removeOnComplete: true,
+                    removeOnFail: true,
+                    attempts: 3,
+                },
+            );
             return next.handle();
         }
     }

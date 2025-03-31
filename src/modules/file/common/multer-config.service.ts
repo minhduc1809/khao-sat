@@ -16,7 +16,9 @@ export class MulterConfigService implements MulterOptionsFactory {
                     !ALLOW_MIME_TYPES.data.some((t) => t.type === file.mimetype)
                 ) {
                     return callback(
-                        ApiError.BadRequest("error-file-invalid-mimetype"),
+                        ApiError.BadRequest("error-file-invalid-mimetype", {
+                            mime: file.mimetype,
+                        }),
                         false,
                     );
                 }

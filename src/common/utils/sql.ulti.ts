@@ -81,7 +81,7 @@ class SqlUtilLoader {
                 include: includes,
                 attributes,
                 where,
-                required: false,
+                required: p.required ?? false,
                 separate: p.hasMany,
             };
             if (!include.include) {

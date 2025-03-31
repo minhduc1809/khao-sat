@@ -11,6 +11,7 @@ export interface AuditLogProps
             | "uEmail"
             | "action"
             | "logResponse"
+            | "logError"
             | "description"
             | "sourceId"
         >
