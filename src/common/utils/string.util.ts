@@ -1,4 +1,8 @@
 export class StringUtil {
+    private static collator = new Intl.Collator("vi", {
+        numeric: true,
+        sensitivity: "base",
+    });
     static capitalize(s: string): string {
         if (!s) {
             return "";
@@ -47,11 +51,11 @@ export class StringUtil {
         const c1 = this.getNameComponent(name1);
         const c2 = this.getNameComponent(name2);
         return firstnameFirst
-            ? c1.firstname?.localeCompare(c2.firstname) ||
-                  c1.lastname?.localeCompare(c2.lastname) ||
+            ? this.collator.compare(c1.firstname, c2.firstname) ||
+                  this.collator.compare(c1.lastname, c2.lastname) ||
                   0
-            : c1.lastname?.localeCompare(c2.lastname) ||
-                  c1.firstname?.localeCompare(c2.firstname) ||
+            : this.collator.compare(c1.lastname, c2.lastname) ||
+                  this.collator.compare(c1.firstname, c2.firstname) ||
                   0;
     }
 
