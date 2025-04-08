@@ -127,7 +127,7 @@ export class BaseService<
         }
         const { transaction } = options;
         try {
-            const res = this.repository.insertMany(list, options);
+            const res = await this.repository.insertMany(list, options);
             if (internalTransaction) {
                 await this.property.transaction?.commitTransaction(transaction);
             }
@@ -343,7 +343,7 @@ export class BaseService<
         }
         const { transaction } = query;
         try {
-            const res = this.repository.deleteMany(
+            const res = await this.repository.deleteMany(
                 { _id: { $in: dto.ids } },
                 query,
             );
@@ -401,7 +401,7 @@ export class BaseService<
         }
         const { transaction } = query;
         try {
-            const res = this.repository.deleteMany(conditions, query);
+            const res = await this.repository.deleteMany(conditions, query);
             if (internalTransaction) {
                 await this.property.transaction?.commitTransaction(transaction);
             }
