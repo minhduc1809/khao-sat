@@ -415,7 +415,9 @@ export class FileService implements OnApplicationBootstrap {
 
     async getFileInfo(user: User, id: string, req: Request) {
         const { file } = await this.accessFile(id, req);
+        const url = await this.getUrl(file);
         delete file.data;
+        Object.assign(file, { url });
         return file;
     }
 }
