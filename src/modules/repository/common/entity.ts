@@ -15,4 +15,3 @@ export const AUDIT_LOG = "AuditLog";
 
 export const DATA_PARTITION = "DataPartition";
 export const DATA_PARTITION_USER = "DataPartitionUser";
-export const TIME_TABLE = "TimeTable";
