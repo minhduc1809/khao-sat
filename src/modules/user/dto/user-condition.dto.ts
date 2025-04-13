@@ -1,12 +1,4 @@
-import { IsOptional } from "class-validator";
+import { PartialType } from "@nestjs/swagger";
+import { User } from "../entities/user.entity";
 
-export class UserConditionDto {
-    @IsOptional()
-    firstname?: any;
-
-    @IsOptional()
-    lastname?: any;
-
-    @IsOptional()
-    fullname?: any;
-}
+export class UserConditionDto extends PartialType(User) {}

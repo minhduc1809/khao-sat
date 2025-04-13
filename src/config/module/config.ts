@@ -58,11 +58,9 @@ export const DefaultModules: Array<
     }),
     MongooseModule.forRootAsync({
         useClass: MongooseConfigService,
-        inject: [ConfigService],
     }),
     SequelizeModule.forRootAsync({
         useClass: SequelizeConfigService,
-        inject: [ConfigService],
     }),
     RepositoryModule,
     MicroserviceModule,
