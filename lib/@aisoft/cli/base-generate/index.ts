@@ -287,10 +287,6 @@ function generateSqlModel(options: { baseInfo: BaseInfo; project: Project }) {
     });
     modelFile.addImportDeclarations([
         {
-            namedImports: ["Entity"],
-            moduleSpecifier: "@module/repository",
-        },
-        {
             namedImports: ["Table", "Model"],
             moduleSpecifier: "sequelize-typescript",
         },
