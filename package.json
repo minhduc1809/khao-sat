@@ -6,7 +6,7 @@
   "private": true,
   "license": "UNLICENSED",
   "bin": {
-    "aisoft": "./lib/@aisoft/cli/bin/aisoft.js"
+    "aisoft": "lib/@aisoft/cli/bin/aisoft.js"
   },
   "scripts": {
     "prepare": "husky",
