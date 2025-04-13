@@ -311,9 +311,7 @@ function generateSqlModel(options: { baseInfo: BaseInfo; project: Project }) {
         decorators: [
             {
                 name: "Table",
-                arguments: [
-                    `{ tableName: Entity.${baseInfo.entityConstantName} }`,
-                ],
+                arguments: [`{}`],
             },
         ],
     });
