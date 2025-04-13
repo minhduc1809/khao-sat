@@ -8,7 +8,7 @@ import {
     SyntaxKind,
     VariableDeclarationKind,
 } from "ts-morph";
-import { CliError, CliImportantError } from "../util";
+import { CliError } from "../util";
 import { BaseInfo, RepositoryType } from "./type";
 import { getBaseInfo } from "./util";
 
@@ -747,6 +747,13 @@ export function generateBase(options: {
     repositoryType: RepositoryType;
 }) {
     const { entity } = options;
+    if (!entity) {
+        CliError(
+            `"entity" must be provided: aisoft base [entity] ([sql|mongo])`,
+        );
+        return;
+    }
+
     const repositoryType = options.repositoryType || RepositoryType.SQL;
     if (!Object.values(RepositoryType).includes(repositoryType)) {
         CliError(
@@ -769,9 +776,6 @@ export function generateBase(options: {
         generateController(generateOptions);
         project.saveSync();
     } catch (err) {
-        CliImportantError(
-            `Error generating Base module ${entity} - Repository type ${repositoryType.toUpperCase()}`,
-        );
         CliError(err.stack);
     }
 }
