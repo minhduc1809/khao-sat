@@ -307,7 +307,7 @@ function generateSqlModel(options: { baseInfo: BaseInfo; project: Project }) {
         decorators: [
             {
                 name: "Table",
-                arguments: [`{}`],
+                arguments: [`{ underscored: false }`],
             },
         ],
     });
