@@ -224,7 +224,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
 
         @BaseRouteSetup("upsert", config, "post")
         @ApiBody({ type: updateDto })
-        @ApiRecordResponse(entity, config.routes?.updateById?.document)
+        @ApiRecordResponse(entity, config.routes?.upsert?.document)
         @UsePipes(updatePipe)
         async upsert(@ReqUser() user: User, @Body() dto: UpdateDocument<E>) {
             return this.service.upsert(user, dto);
