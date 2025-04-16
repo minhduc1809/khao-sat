@@ -217,6 +217,29 @@ export class BaseService<
         }
     }
 
+    async getOneOrUpsert(user: User, dto: UpdateDocument<E>) {
+        if (!this.property.upsertKeys) {
+            throw new BadRequestException("Upsert keys are missing");
+        }
+        const transaction = await this.sqlTransaction.startTransaction();
+        try {
+            const condition = _.pick(
+                dto as QueryCondition<E>,
+                ...this.property.upsertKeys,
+            );
+            const update = _.omit(dto, ...this.property.upsertKeys);
+            let res = await this.repository.getOne(condition, { transaction });
+            res ??= await this.repository.updateOne(condition, update, {
+                transaction,
+            });
+            await this.sqlTransaction.commitTransaction(transaction);
+            return res;
+        } catch (err) {
+            await this.sqlTransaction.abortTransaction(transaction);
+            throw err;
+        }
+    }
+
     async upsert(user: User, dto: UpdateDocument<E>) {
         if (!this.property.upsertKeys) {
             throw new BadRequestException("Upsert keys are missing");
@@ -225,7 +248,8 @@ export class BaseService<
             dto as QueryCondition<E>,
             ...this.property.upsertKeys,
         );
-        return this.repository.updateOne(condition, dto, { upsert: true });
+        const update = _.omit(dto, ...this.property.upsertKeys);
+        return this.repository.updateOne(condition, update, { upsert: true });
     }
 
     async updateOne(

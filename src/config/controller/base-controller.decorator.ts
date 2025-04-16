@@ -43,6 +43,7 @@ const BaseRoutePath: { [key in BaseRoute]: string } = {
     updateById: ":id",
     updateByIds: "many/ids",
     upsert: "upsert",
+    getOneOrUpsert: "/one/upsert",
     deleteById: ":id",
     deleteByIds: "many/ids",
     importDefinition: "import/definition",

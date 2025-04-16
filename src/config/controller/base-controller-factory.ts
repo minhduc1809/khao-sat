@@ -230,6 +230,17 @@ export function BaseControllerFactory<E extends BaseEntity>(
             return this.service.upsert(user, dto);
         }
 
+        @BaseRouteSetup("getOneOrUpsert", config, "post")
+        @ApiBody({ type: updateDto })
+        @ApiRecordResponse(entity, config.routes?.getOneOrUpsert?.document)
+        @UsePipes(updatePipe)
+        async getOneOrUpsert(
+            @ReqUser() user: User,
+            @Body() dto: UpdateDocument<E>,
+        ) {
+            return this.service.getOneOrUpsert(user, dto);
+        }
+
         @BaseRouteSetup("updateById", config, "put")
         @ApiBody({ type: updateDto })
         @ApiRecordResponse(entity, config.routes?.updateById?.document)

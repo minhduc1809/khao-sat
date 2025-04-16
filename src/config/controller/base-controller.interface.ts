@@ -149,6 +149,7 @@ export type BaseRoute =
     | "updateById"
     | "updateByIds"
     | "upsert"
+    | "getOneOrUpsert"
     | "deleteById"
     | "deleteByIds"
     | BaseImportRoute;
