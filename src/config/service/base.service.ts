@@ -225,7 +225,7 @@ export class BaseService<
             dto as QueryCondition<E>,
             ...this.property.upsertKeys,
         );
-        return this.repository.updateOne(condition, dto);
+        return this.repository.updateOne(condition, dto, { upsert: true });
     }
 
     async updateOne(
