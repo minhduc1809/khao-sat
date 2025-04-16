@@ -42,6 +42,7 @@ const BaseRoutePath: { [key in BaseRoute]: string } = {
     getPage: "page",
     updateById: ":id",
     updateByIds: "many/ids",
+    upsert: "upsert",
     deleteById: ":id",
     deleteByIds: "many/ids",
     importDefinition: "import/definition",

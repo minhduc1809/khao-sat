@@ -28,7 +28,13 @@ import { SqlRepository } from "@module/repository/sequelize/sql.repository";
 import { SqlTransaction } from "@module/repository/sequelize/sql.transaction";
 import { SettingService } from "@module/setting/setting.service";
 import { User } from "@module/user/entities/user.entity";
-import { forwardRef, Inject, OnModuleInit } from "@nestjs/common";
+import {
+    BadRequestException,
+    forwardRef,
+    Inject,
+    OnModuleInit,
+} from "@nestjs/common";
+import _ from "lodash";
 import { BaseImportService } from "./base-import.service";
 
 export class BaseService<
@@ -75,6 +81,7 @@ export class BaseService<
             useTransactionInsert?: boolean;
             useSavepoint?: boolean;
             concurentInsert?: number;
+            upsertKeys?: Array<keyof E>;
         } = {},
     ) {}
 
@@ -208,6 +215,17 @@ export class BaseService<
             }
             throw err;
         }
+    }
+
+    async upsert(user: User, dto: UpdateDocument<E>) {
+        if (!this.property.upsertKeys) {
+            throw new BadRequestException("Upsert keys are missing");
+        }
+        const condition = _.pick(
+            dto as QueryCondition<E>,
+            ...this.property.upsertKeys,
+        );
+        return this.repository.updateOne(condition, dto);
     }
 
     async updateOne(
