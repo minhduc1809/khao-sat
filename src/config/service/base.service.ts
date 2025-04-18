@@ -231,6 +231,7 @@ export class BaseService<
             let res = await this.repository.getOne(condition, { transaction });
             res ??= await this.repository.updateOne(condition, update, {
                 transaction,
+                upsert: true,
             });
             await this.sqlTransaction.commitTransaction(transaction);
             return res;
