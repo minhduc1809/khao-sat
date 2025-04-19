@@ -227,11 +227,9 @@ export class BaseService<
                 dto as QueryCondition<E>,
                 ...this.property.upsertKeys,
             );
-            const update = _.omit(dto, ...this.property.upsertKeys);
             let res = await this.repository.getOne(condition, { transaction });
-            res ??= await this.repository.updateOne(condition, update, {
+            res ??= await this.repository.create(dto as CreateDocument<E>, {
                 transaction,
-                upsert: true,
             });
             await this.sqlTransaction.commitTransaction(transaction);
             return res;
