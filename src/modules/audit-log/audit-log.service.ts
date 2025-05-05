@@ -42,9 +42,9 @@ export class AuditLogService extends BaseService<AuditLog, AuditLogRepository> {
             infer: true,
         });
         if (serverMaster === "1") {
-            const oneYearAgo = moment().subtract(1, "year");
+            const twoYearAgo = moment().subtract(2, "year");
             await this.auditLogRepository.deleteMany({
-                createdAt: { $lte: oneYearAgo.toDate() },
+                createdAt: { $lte: twoYearAgo.toDate() },
             });
         }
     }
