@@ -447,22 +447,41 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     async getMap(
-        keys: Array<keyof E>,
+        keys: (keyof E)[],
+        condition: QueryCondition<E>,
+        query?: Omit<GetMapQuery<E>, "listValue"> &
+            BaseQueryOption<ClientSession>,
+    ): Promise<Record<string, E>>;
+
+    async getMap(
+        keys: (keyof E)[],
+        condition: QueryCondition<E>,
+        query?: Omit<GetMapQuery<E>, "listValue"> &
+            BaseQueryOption<ClientSession> & { listValue: true },
+    ): Promise<Record<string, E[]>>;
+
+    async getMap(
+        keys: (keyof E)[],
         conditions: QueryCondition<E>,
-        query?: GetMapQuery<E> & {
-            separator?: string;
-        } & BaseQueryOption<ClientSession>,
-    ): Promise<Record<string, E>> {
+        query?: GetMapQuery<E> & BaseQueryOption<ClientSession>,
+    ): Promise<Record<string, E | E[]>> {
         conditions = conditions || {};
+        query ??= {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         const list = await this.getMany(conditions, query);
-        const separator = query?.separator || ",";
-        return list.reduce<Record<string, E>>((map, item) => {
+        const separator = query.separator || ",";
+        return list.reduce<Record<string, E | E[]>>((map, item) => {
             const dataKeys = keys.map((key) => item[key]).join(separator);
-            return Object.assign(map, {
-                [dataKeys]: item,
-            });
+            if (!query.listValue) {
+                return Object.assign(map, {
+                    [dataKeys]: item,
+                });
+            } else {
+                map[dataKeys] ??= [];
+                (map[dataKeys] as E[]).push(item);
+                return map;
+            }
         }, {});
     }
 }

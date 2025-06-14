@@ -35,7 +35,7 @@ export type GetManyQuery<E extends BaseEntity = any> = Pick<
 export type GetMapQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
     "select" | "sort" | "filters" | "population" | "enableDataPartition"
-> & { separator?: string };
+> & { separator?: string; listValue?: boolean };
 
 export type GetPageQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
