@@ -209,6 +209,11 @@ export interface BaseRepository<E extends BaseEntity, T = any> {
     getMap(
         keys: Array<keyof E>,
         condition: QueryCondition<E>,
+        query?: Omit<GetMapQuery<E>, "listValue"> & BaseQueryOption<T>,
+    ): Promise<Record<string, E>>;
+    getMap(
+        keys: Array<keyof E>,
+        condition: QueryCondition<E>,
         query?: Omit<GetMapQuery<E>, "listValue"> &
             BaseQueryOption<T> & { listValue: false | undefined | null },
     ): Promise<Record<string, E>>;

@@ -518,6 +518,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         }
         return defaultErrors;
     }
+
     async getMap(
         keys: (keyof E)[],
         condition: QueryCondition<E>,
