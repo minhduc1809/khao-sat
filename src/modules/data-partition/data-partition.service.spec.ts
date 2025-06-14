@@ -1,5 +1,5 @@
 import { Test, TestingModule } from "@nestjs/testing";
-import { DataPartitionUserService } from "./data-partition-user.service";
+import { DataPartitionUserService } from "./services/data-partition-user.service";
 
 describe("DataPartitionService", () => {
     let service: DataPartitionUserService;
