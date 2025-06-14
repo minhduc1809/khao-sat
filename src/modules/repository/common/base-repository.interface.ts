@@ -107,7 +107,7 @@ export type BaseCommandOption<T> = {
     transaction?: T;
 };
 
-export interface BaseRepository<E extends BaseEntity, T = unknown> {
+export interface BaseRepository<E extends BaseEntity, T = any> {
     getDataPartitionRecord(
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ): Record<string, string>;

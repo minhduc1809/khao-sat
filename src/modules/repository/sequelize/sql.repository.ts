@@ -10,6 +10,7 @@ import {
     GetBatchQuery,
     GetByIdQuery,
     GetManyQuery,
+    GetMapQuery,
     GetOneQuery,
     GetPageQuery,
     InsertManyQuery,
@@ -517,23 +518,48 @@ export abstract class SqlRepository<E extends BaseEntity>
         }
         return defaultErrors;
     }
-
     async getMap(
-        keys: Array<keyof E>,
+        keys: (keyof E)[],
+        condition: QueryCondition<E>,
+        query?: Omit<GetMapQuery<E>, "listValue"> &
+            BaseQueryOption<Transaction> & {
+                listValue: false | undefined | null;
+            },
+    ): Promise<Record<string, E>>;
+    async getMap(
+        keys: (keyof E)[],
+        condition: QueryCondition<E>,
+        query?: Omit<GetMapQuery<E>, "listValue"> &
+            BaseQueryOption<Transaction> & { listValue: true },
+    ): Promise<Record<string, E[]>>;
+    async getMap(
+        keys: (keyof E)[],
         conditions: QueryCondition<E>,
-        query: GetManyQuery<E> &
-            BaseQueryOption<Transaction> & { separator?: string },
-    ): Promise<Record<string, E>> {
+        query?: Pick<
+            CommonQueryDto<E>,
+            "select" | "sort" | "filters" | "population" | "enableDataPartition"
+        > & {
+            separator?: string;
+            listValue?: boolean;
+        } & BaseQueryOption<Transaction>,
+    ): Promise<Record<string, E | E[]>> {
         conditions = conditions || {};
+        query ??= {};
         const partitionCondition = this.getDataPartitionCondition(query);
         Object.assign(conditions, partitionCondition);
         const list = await this.getMany(conditions, query);
-        const separator = query?.separator || ",";
-        return list.reduce<Record<string, E>>((map, item) => {
+        const separator = query.separator || ",";
+        return list.reduce<Record<string, E | E[]>>((map, item) => {
             const dataKeys = keys.map((key) => item[key]).join(separator);
-            return Object.assign(map, {
-                [dataKeys]: item,
-            });
+            if (!query.listValue) {
+                return Object.assign(map, {
+                    [dataKeys]: item,
+                });
+            } else {
+                map[dataKeys] ??= [];
+                (map[dataKeys] as E[]).push(item);
+                return map;
+            }
         }, {});
     }
 }

@@ -452,14 +452,12 @@ export abstract class MongoRepository<E extends BaseEntity>
         query?: Omit<GetMapQuery<E>, "listValue"> &
             BaseQueryOption<ClientSession>,
     ): Promise<Record<string, E>>;
-
     async getMap(
         keys: (keyof E)[],
         condition: QueryCondition<E>,
         query?: Omit<GetMapQuery<E>, "listValue"> &
             BaseQueryOption<ClientSession> & { listValue: true },
     ): Promise<Record<string, E[]>>;
-
     async getMap(
         keys: (keyof E)[],
         conditions: QueryCondition<E>,
