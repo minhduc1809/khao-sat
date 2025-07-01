@@ -97,13 +97,7 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             @Query() query: unknown,
             @Param() params: unknown,
         ) {
-            const importFields = EntityDefinition.getImportDefinition(
-                entity,
-            ).map((def) => def.field);
-            const RowClass = PickType(
-                config.import?.dto || entity,
-                importFields as any,
-            );
+            const RowClass = config.import?.dto || entity;
             return this.service.insertImport(user, dto, RowClass, {
                 dryRun: true,
                 query,

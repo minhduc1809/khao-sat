@@ -164,6 +164,7 @@ export class FileService implements OnApplicationBootstrap {
                     );
                 } catch (err) {
                     Sentry.captureException(err);
+                    console.error(err);
                     throw ApiError.NotFound("error-file-not-found");
                 }
                 if (file.author !== payload.sub) {

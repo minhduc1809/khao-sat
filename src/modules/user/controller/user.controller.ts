@@ -21,6 +21,7 @@ export class UserController extends BaseControllerFactory<User>(
             enable: false,
         },
         routes: {
+            deleteById: {},
             create: {
                 enable: true,
                 document: {
@@ -30,6 +31,12 @@ export class UserController extends BaseControllerFactory<User>(
                             "Create a new User record. Throw error if User with the same username existed",
                     },
                     response: { description: "Created User data" },
+                },
+                auditLog: {
+                    enable: true,
+                    logError: true,
+                    logResponse: true,
+                    sourceId: "response.data._id",
                 },
             },
         },
@@ -44,13 +51,6 @@ export class UserController extends BaseControllerFactory<User>(
 
     @Get("me")
     @ApiRecordResponse(User)
-    // @UseAuditLog({
-    //     action: "getMe",
-    //     sourceId: "response.data._id",
-    //     description:
-    //         "{{uName}} lấy thông tin user của mình (_id: {{response.data._id}})",
-    //     logResponse: true,
-    // })
     async getMe(@Req() req: Request) {
         const authData = req.user as RequestAuthData;
         return this.userService.getMe(authData);
