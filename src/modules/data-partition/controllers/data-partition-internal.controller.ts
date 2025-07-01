@@ -20,21 +20,21 @@ export class DataPartitionInternalController {
         return "Hello world";
     }
 
-    // @MessagePattern("data-partition-user/get-one", Transport.TCP)
-    // async getMe(data: {
-    //     conditions: QueryCondition<DataPartitionUser>;
-    //     query: GetOneQuery<DataPartitionUser>;
-    // }) {
-    //     const { conditions, query } = data;
-    //     return this.dataPartitionUserService.getOne(null, conditions, query);
-    // }
+    @MessagePattern("data-partition-user/get-one", Transport.TCP)
+    async getMe(data: {
+        conditions: QueryCondition<DataPartitionUser>;
+        query: GetOneQuery<DataPartitionUser>;
+    }) {
+        const { conditions, query } = data;
+        return this.dataPartitionUserService.getOne(null, conditions, query);
+    }
 
-    // @MessagePattern("data-partition/page", Transport.TCP)
-    // async getPage(data: {
-    //     conditions: QueryCondition<DataPartition>;
-    //     query: GetPageQuery<DataPartition>;
-    // }) {
-    //     const { conditions, query } = data;
-    //     return this.dataPartitionService.getPage(null, conditions, query);
-    // }
+    @MessagePattern("data-partition/page", Transport.TCP)
+    async getPage(data: {
+        conditions: QueryCondition<DataPartition>;
+        query: GetPageQuery<DataPartition>;
+    }) {
+        const { conditions, query } = data;
+        return this.dataPartitionService.getPage(null, conditions, query);
+    }
 }
