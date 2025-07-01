@@ -1,5 +1,4 @@
 import { GetPageQuery } from "@common/constant";
-import { EntityDefinition } from "@common/constant/class/entity-definition";
 import {
     ApiCondition,
     ApiGet,
@@ -32,7 +31,6 @@ import {
 import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
 import { Body, Next, Param, Query, Res, Type } from "@nestjs/common";
-import { PickType } from "@nestjs/swagger";
 import { NextFunction, Response } from "express";
 
 export function BaseImportControllerFactory<E extends BaseEntity>(
@@ -116,13 +114,7 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             @Query() query: unknown,
             @Param() params: unknown,
         ) {
-            const importFields = EntityDefinition.getImportDefinition(
-                entity,
-            ).map((def) => def.field);
-            const RowClass = PickType(
-                config.import?.dto || entity,
-                importFields as any,
-            );
+            const RowClass = config.import?.dto || entity;
             return this.service.insertImport(user, dto, RowClass, {
                 dryRun: false,
                 query,
