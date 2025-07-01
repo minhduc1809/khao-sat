@@ -240,7 +240,10 @@ export class BaseImportService<
         RowClass: Type,
     ): Promise<string[]> {
         const rowClass = plainToClass(RowClass, rowData.row);
-        const errorData = validateSync(rowClass, { whitelist: true });
+        const errorData = validateSync(rowClass, {
+            whitelist: true,
+            forbidUnknownValues: false,
+        });
         const defaultErrors = errorData.reduce(
             (list, e) => list.concat(Object.values(e.constraints)),
             [],
