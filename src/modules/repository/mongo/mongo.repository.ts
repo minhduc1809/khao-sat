@@ -123,7 +123,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                 ),
             )
             .setOptions({ ...mongooseOptions, session: query?.transaction })
-            .lean<E>({ defaults: true, getter: true, virtual: true })
+            .lean<E>({ defaults: true, getters: true, virtuals: true })
             .exec();
     }
 
@@ -143,7 +143,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                 ),
             )
             .setOptions({ ...mongooseOptions, session: query?.transaction })
-            .lean<E>({ defaults: true, getter: true, virtual: true })
+            .lean<E>({ defaults: true, getters: true, virtuals: true })
             .exec();
     }
 
@@ -163,7 +163,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                 ),
             )
             .setOptions({ ...mongooseOptions, session: query?.transaction })
-            .lean<E[]>({ defaults: true, getter: true, virtual: true })
+            .lean<E[]>({ defaults: true, getters: true, virtuals: true })
             .exec();
     }
 
@@ -191,7 +191,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                 .setOptions({
                     session: query?.transaction,
                 })
-                .lean({ defaults: true, getter: true, virtual: true }),
+                .lean({ defaults: true, getters: true, virtuals: true }),
         ]);
         return PageableDto.create(query, total, result);
     }
@@ -222,7 +222,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                     ...mongooseOptions,
                     session: query?.transaction,
                 })
-                .lean<E[]>({ defaults: true, getter: true, virtual: true });
+                .lean<E[]>({ defaults: true, getters: true, virtuals: true });
             if (res.length > 0) {
                 yield res;
                 previousId = res[res.length - 1]._id;
@@ -262,7 +262,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                 ...options,
                 session: transaction,
             })
-            .lean<E>({ defaults: true, getter: true, virtual: true })
+            .lean<E>({ defaults: true, getters: true, virtuals: true })
             .exec();
     }
 
@@ -285,7 +285,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                     session: transaction,
                 },
             )
-            .lean<E>({ defaults: true, getter: true, virtual: true })
+            .lean<E>({ defaults: true, getters: true, virtuals: true })
             .exec();
     }
 
@@ -320,7 +320,7 @@ export abstract class MongoRepository<E extends BaseEntity>
         const { transaction } = query || {};
         return this.model
             .findOneAndDelete(condition, { session: transaction })
-            .lean<E>({ defaults: true, getter: true, virtual: true })
+            .lean<E>({ defaults: true, getters: true, virtuals: true })
             .exec();
     }
 
@@ -340,7 +340,7 @@ export abstract class MongoRepository<E extends BaseEntity>
                     session: transaction,
                 },
             )
-            .lean<E>({ defaults: true, getter: true, virtual: true })
+            .lean<E>({ defaults: true, getters: true, virtuals: true })
             .exec();
     }
 
@@ -438,7 +438,7 @@ export abstract class MongoRepository<E extends BaseEntity>
             .select(select)
             .populate(populate)
             .session(transaction)
-            .lean<E[]>({ defaults: true, getter: true, virtual: true });
+            .lean<E[]>({ defaults: true, getters: true, virtuals: true });
         return res;
     }
 
