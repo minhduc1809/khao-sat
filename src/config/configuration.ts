@@ -111,6 +111,13 @@ export interface Configuration {
         bucket: string;
         multipartPartSize: number;
     };
+    otel: {
+        tracesExporter: string;
+        serviceName: string;
+        nodeResourceDetectors: string;
+        exporterOtlpEndpoint: string;
+        ingestionKey: string;
+    };
 }
 
 export default (): Configuration => {
@@ -239,6 +246,16 @@ export default (): Configuration => {
             getEnv("MINIO_MULTIPART_PART_SIZE", "16777216"),
         ),
     };
+    const otel: Configuration["otel"] = {
+        serviceName: getEnv("OTEL_SERVICE_NAME", "aisoft-backend"),
+        tracesExporter: getEnv("OTEL_TRACES_EXPORTER", "otlp"),
+        exporterOtlpEndpoint: getEnv("OTEL_EXPORTER_OTLP_ENDPOINT"),
+        ingestionKey: getEnv("OTEL_INGESTION_KEY"),
+        nodeResourceDetectors: getEnv(
+            "OTEL_NODE_RESOURCE_DETECTORS",
+            "env,host,os",
+        ),
+    };
 
     return {
         server,
@@ -251,5 +268,6 @@ export default (): Configuration => {
         sso,
         sentry,
         minio,
+        otel,
     };
 };
