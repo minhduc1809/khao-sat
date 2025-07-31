@@ -1,5 +1,4 @@
 import { Logger } from "@nestjs/common";
-import { diag, DiagConsoleLogger, DiagLogLevel } from "@opentelemetry/api";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
@@ -16,8 +15,6 @@ export const startTracing = () => {
     config();
     const enable = getEnv("OTEL_ENABLED", "0");
     if (enable === "1") {
-        diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.WARN);
-
         const serviceName = getEnv("OTEL_SERVICE_NAME", "aisoft-backend");
         getEnv("OTEL_TRACES_EXPORTER", "otlp");
         const exporterOtlpEndpoint = getEnv("OTEL_EXPORTER_OTLP_ENDPOINT");
