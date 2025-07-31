@@ -1,7 +1,9 @@
-import { Logger } from "@nestjs/common";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
-import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-base";
+import {
+    BatchSpanProcessor,
+    TraceIdRatioBasedSampler,
+} from "@opentelemetry/sdk-trace-base";
 
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
@@ -28,7 +30,6 @@ const metricEndpoint = getEnv(
 );
 const ingestionKey = getEnv("OTEL_INGESTION_KEY");
 getEnv("OTEL_NODE_RESOURCE_DETECTORS", "env,host,os");
-const logger = new Logger("OTLP");
 
 const traceExporter = new OTLPTraceExporter({
     url: traceEndpoint,
@@ -68,7 +69,7 @@ const sdk = new NodeSDK({
         exportTimeoutMillis: 5000,
         scheduledDelayMillis: 2000,
     }),
-    // sampler: new TraceIdRatioBasedSampler(0.25),
+    sampler: new TraceIdRatioBasedSampler(0.25),
 });
 
 export default sdk;
