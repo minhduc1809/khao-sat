@@ -1,4 +1,3 @@
-import { Sentry } from "@common/constant";
 import { StringUtil } from "@common/utils/string.util";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
@@ -152,7 +151,7 @@ export class FileService implements OnApplicationBootstrap {
                         req.headers.authorization,
                     );
                 } catch (err) {
-                    Sentry.captureException(err);
+                    console.error(err);
                     throw ApiError.NotFound("error-file-not-found");
                 }
                 break;
@@ -163,7 +162,6 @@ export class FileService implements OnApplicationBootstrap {
                         req.headers.authorization,
                     );
                 } catch (err) {
-                    Sentry.captureException(err);
                     console.error(err);
                     throw ApiError.NotFound("error-file-not-found");
                 }

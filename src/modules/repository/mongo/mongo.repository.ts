@@ -33,8 +33,7 @@ import {
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
 import { Inject, Type } from "@nestjs/common";
-import { ClientSession } from "mongodb";
-import { FilterQuery, Model } from "mongoose";
+import { ClientSession, FilterQuery, Model } from "mongoose";
 
 export abstract class MongoRepository<E extends BaseEntity>
     implements BaseRepository<E, ClientSession>

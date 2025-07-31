@@ -1,6 +1,7 @@
+import tracer from "@config/traces";
+
 import { Configuration } from "@config/configuration";
 import { TcpSocket } from "@config/tcp/tcp-socket";
-import { startTracing } from "@config/traces";
 import { getServerGrpcConfig } from "@module/microservice/grpc/common/constant";
 import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -18,14 +19,11 @@ import "reflect-metadata";
 import { AppModule } from "./app.module";
 
 async function bootstrap() {
-    startTracing();
+    tracer.start();
     const app = await NestFactory.create<NestExpressApplication>(AppModule);
     app.set("query parser", "extended");
     const configService = app.get(ConfigService<Configuration>);
     app.use(I18nMiddleware);
-
-    // const { dsn } = configService.get("sentry", { infer: true });
-    // Sentry.init({ dsn });
 
     const {
         port,

@@ -2,7 +2,7 @@ import { StrObjectId } from "@common/constant";
 import { Entity } from "@module/repository";
 import { TopicSubscription } from "@module/topic/entities/topic-subscription.entity";
 import { UserTopic } from "@module/topic/entities/user-topic.entity";
-import { User } from "@sentry/types";
+import { User } from "@module/user/entities/user.entity";
 import {
     BelongsTo,
     Column,
