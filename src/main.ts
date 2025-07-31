@@ -1,6 +1,6 @@
 import tracer from "@config/traces";
 
-import { Configuration } from "@config/configuration";
+import { Configuration, getEnv } from "@config/configuration";
 import { TcpSocket } from "@config/tcp/tcp-socket";
 import { getServerGrpcConfig } from "@module/microservice/grpc/common/constant";
 import { ValidationPipe } from "@nestjs/common";
@@ -19,7 +19,10 @@ import "reflect-metadata";
 import { AppModule } from "./app.module";
 
 async function bootstrap() {
-    tracer.start();
+    const enable = getEnv("OTEL_ENABLED", "0");
+    if (enable) {
+        tracer.start();
+    }
     const app = await NestFactory.create<NestExpressApplication>(AppModule);
     app.set("query parser", "extended");
     const configService = app.get(ConfigService<Configuration>);
