@@ -20,8 +20,8 @@ import { AppModule } from "./app.module";
 
 async function bootstrap() {
     const enable = getEnv("OTEL_ENABLED", "0");
-    if (enable) {
-        tracer.start();
+    if (enable === "1") {
+        tracer?.start();
     }
     const app = await NestFactory.create<NestExpressApplication>(AppModule);
     app.set("query parser", "extended");
