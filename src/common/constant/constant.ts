@@ -16,7 +16,7 @@ export const StrObjectId = () =>
             default: () => new ObjectID().toString(),
             index: -1,
         }),
-        Index({ name: "_id_desc", order: "DESC" }) as PropertyDecorator,
+        Index({ order: "DESC" }) as PropertyDecorator,
         Column({
             primaryKey: true,
             defaultValue: () => new ObjectID().toString(),
