@@ -4,14 +4,19 @@ import { compare, hash } from "bcryptjs";
 import { Response } from "express";
 import { Types } from "mongoose";
 import { Op } from "sequelize";
-import { Column } from "sequelize-typescript";
+import { Column, Index } from "sequelize-typescript";
 
 export type ObjectID = Types.ObjectId;
 export const ObjectID = Types.ObjectId;
 
 export const StrObjectId = () =>
     applyDecorators(
-        Prop({ type: String, default: () => new ObjectID().toString() }),
+        Prop({
+            type: String,
+            default: () => new ObjectID().toString(),
+            index: -1,
+        }),
+        Index({ name: "_id_desc", order: "DESC" }) as PropertyDecorator,
         Column({
             primaryKey: true,
             defaultValue: () => new ObjectID().toString(),
