@@ -1,3 +1,4 @@
+import { DPQueryScope } from "@common/constant";
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import { DataPartitionGuard } from "@common/guard/data-partition.guard";
 import { JwtAuthGuard } from "@common/guard/jwt-auth.guard";
@@ -22,12 +23,16 @@ export const AllowSystemRoles = (...systemRoles: SystemRole[]) => {
 
 export const ENABLE_DATA_PARTITION_METADATA = "enable-data-partition";
 export const REQUIRE_DATA_PARTITION_METADATA = "require-data-partition";
+export const DATA_PARTITION_QUERY_SCOPE_METADATA = "data-partition-query-scope";
 
 export const EnableDataPartition = (value: boolean) =>
     SetMetadata(ENABLE_DATA_PARTITION_METADATA, value);
 
 export const RequireDataPartition = (value: boolean) =>
     SetMetadata(REQUIRE_DATA_PARTITION_METADATA, value);
+
+export const DataPartitionQueryScope = (value: DPQueryScope) =>
+    SetMetadata(DATA_PARTITION_QUERY_SCOPE_METADATA, value);
 
 export const Authorization = () =>
     applyDecorators(

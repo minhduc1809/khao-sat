@@ -3,6 +3,7 @@ import { ApiRecordResponse } from "@common/decorator/api.decorator";
 import { BaseControllerFactory } from "@config/controller/base-controller-factory";
 import { Body, Controller, Get, Put, Req } from "@nestjs/common";
 
+import { DPQueryScope } from "@common/constant";
 import { ApiTags } from "@nestjs/swagger";
 import { Request } from "express";
 import { ChangePasswordDto } from "../dto/change-password.dto";
@@ -37,6 +38,12 @@ export class UserController extends BaseControllerFactory<User>(
                     logError: true,
                     logResponse: true,
                     sourceId: "response.data._id",
+                },
+            },
+            getMany: {
+                enable: true,
+                dataPartition: {
+                    queryScope: DPQueryScope.NODE,
                 },
             },
         },

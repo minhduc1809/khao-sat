@@ -1,5 +1,7 @@
+import { DPQueryScope } from "@common/constant";
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
 import {
+    DATA_PARTITION_QUERY_SCOPE_METADATA,
     ENABLE_DATA_PARTITION_METADATA,
     REQUIRE_DATA_PARTITION_METADATA,
 } from "@common/decorator/auth.decorator";
@@ -64,7 +66,36 @@ export class DataPartitionGuard implements CanActivate {
                         payload.sub,
                     );
                 if (dataPartition) {
+                    const queryScope: DPQueryScope =
+                        this.reflector.getAllAndOverride(
+                            DATA_PARTITION_QUERY_SCOPE_METADATA,
+                            [context.getHandler(), context.getClass()],
+                        ) || DPQueryScope.NODE;
+
                     this.clsService.set("dataPartition", dataPartition);
+                    this.clsService.set("dataPartitionQueryScope", queryScope);
+                    this.clsService.set("model", "local");
+
+                    switch (queryScope) {
+                        case DPQueryScope.ROOT_PATH: {
+                            const dpRootPath =
+                                await this.dataPartitionUserService.getOneDpUserRootPath(
+                                    dataPartitionCode,
+                                    payload.sub,
+                                );
+                            this.clsService.set("dpRootPath", dpRootPath);
+                            break;
+                        }
+                        case DPQueryScope.SUBTREE: {
+                            const dpSubtree =
+                                await this.dataPartitionUserService.getOneDpUserSubtree(
+                                    dataPartitionCode,
+                                    payload.sub,
+                                );
+                            this.clsService.set("dpSubtree", dpSubtree);
+                            break;
+                        }
+                    }
                     return true;
                 }
             }

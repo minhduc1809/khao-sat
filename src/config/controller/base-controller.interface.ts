@@ -1,4 +1,9 @@
-import { GetManyQuery, GetOneQuery, GetPageQuery } from "@common/constant";
+import {
+    DPQueryScope,
+    GetManyQuery,
+    GetOneQuery,
+    GetPageQuery,
+} from "@common/constant";
 import { ErrorData } from "@common/decorator/api.decorator";
 import { ExportDefinitionDto } from "@common/dto/entity-definition/export-definition.dto";
 import { ImportDefinitionDto } from "@common/dto/entity-definition/import-definition.dto";
@@ -90,6 +95,7 @@ export interface BaseControllerConfig {
          * Chỉ hoạt động nếu `enable: true`
          */
         require?: boolean;
+        queryScope?: DPQueryScope;
     };
     routes?: {
         [key in BaseRoute]?: BaseRouteConfig;
@@ -122,6 +128,7 @@ export interface BaseRouteConfig {
          * Chỉ hoạt động nếu `enable: true`
          */
         require?: boolean;
+        queryScope?: DPQueryScope;
     };
     document?: {
         operator?: ApiOperationOptions;

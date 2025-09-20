@@ -9,4 +9,15 @@ export class DataPartitionInternalService {
     getClsDataPartition() {
         return this.clsService.get("dataPartition");
     }
+
+    getClsDPSubtree() {
+        return this.clsService.get("dpSubtree");
+    }
+    getClsDPRootPath() {
+        return this.clsService.get("dpRootPath");
+    }
+
+    getQueryMode() {
+        return this.clsService.get("dataPartitionQueryScope");
+    }
 }

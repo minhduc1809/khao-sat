@@ -29,6 +29,24 @@ export class DataPartitionInternalController {
         return this.dataPartitionUserService.getOne(null, conditions, query);
     }
 
+    @MessagePattern("data-partition-user/get-root-path", Transport.TCP)
+    async getRootPath(data: { userId: string; dataPartitionCode: string }) {
+        const { dataPartitionCode, userId } = data;
+        return this.dataPartitionUserService.getOneDpUserRootPath(
+            dataPartitionCode,
+            userId,
+        );
+    }
+
+    @MessagePattern("data-partition-user/get-subtree", Transport.TCP)
+    async getSubtree(data: { userId: string; dataPartitionCode: string }) {
+        const { dataPartitionCode, userId } = data;
+        return this.dataPartitionUserService.getOneDpUserSubtree(
+            dataPartitionCode,
+            userId,
+        );
+    }
+
     @MessagePattern("data-partition/page", Transport.TCP)
     async getPage(data: {
         conditions: QueryCondition<DataPartition>;

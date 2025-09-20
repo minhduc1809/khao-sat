@@ -113,7 +113,7 @@ export interface BaseRepository<E extends BaseEntity, T = any> {
     ): Record<string, string>;
     getDataPartitionCondition(
         options: Pick<CommonQueryDto, "enableDataPartition">,
-    ): Record<string, string>;
+    ): QueryCondition<E>;
 
     create(
         document: CreateDocument<E>,

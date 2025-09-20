@@ -6,6 +6,7 @@ import {
     DeleteManyResult,
     DeleteOneQuery,
     DistinctQuery,
+    DPQueryScope,
     ExistQuery,
     GetBatchQuery,
     GetByIdQuery,
@@ -30,13 +31,13 @@ import { CommonProviderService } from "@module/common-provider/common-provider.s
 import { Inject, Type } from "@nestjs/common";
 import {
     BaseError,
+    col,
     DatabaseError,
     FindAttributeOptions,
+    fn,
     Op,
     Transaction,
     ValidationError,
-    col,
-    fn,
 } from "sequelize";
 import { Model, ModelCtor } from "sequelize-typescript";
 import {
@@ -79,20 +80,52 @@ export abstract class SqlRepository<E extends BaseEntity>
 
     getDataPartitionCondition(
         options: Pick<CommonQueryDto, "enableDataPartition">,
-    ): Record<string, string> {
+    ): QueryCondition<E> {
         if (options?.enableDataPartition === false) {
             return {};
         }
         const dataPartition = this.cps.dpiService.getClsDataPartition();
+        const queryMode = this.cps.dpiService.getQueryMode();
         if (dataPartition) {
             const key = this.option.dataPartition?.mapping;
+            let filterKey: string;
             switch (typeof key) {
                 case "string": {
-                    return { [key]: dataPartition.ma };
+                    filterKey = key;
+                    break;
                 }
                 case "object": {
                     if (Array.isArray(key)) {
-                        return { [`$${key.join(".")}$`]: dataPartition.ma };
+                        filterKey = `$${key.join(".")}$`;
+                    }
+                }
+            }
+            if (filterKey) {
+                switch (queryMode) {
+                    case DPQueryScope.NODE: {
+                        return {
+                            [filterKey]: dataPartition.ma,
+                        } as QueryCondition<E>;
+                    }
+                    case DPQueryScope.SUBTREE: {
+                        return {
+                            [filterKey]: {
+                                $in:
+                                    this.cps.dpiService
+                                        .getClsDPSubtree()
+                                        ?.map((item) => item.ma) || [],
+                            },
+                        } as QueryCondition<E>;
+                    }
+                    case DPQueryScope.ROOT_PATH: {
+                        return {
+                            [filterKey]: {
+                                $in:
+                                    this.cps.dpiService
+                                        .getClsDPRootPath()
+                                        ?.map((item) => item.ma) || [],
+                            },
+                        } as QueryCondition<E>;
                     }
                 }
             }

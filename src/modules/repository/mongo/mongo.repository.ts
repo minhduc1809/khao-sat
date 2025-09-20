@@ -5,6 +5,7 @@ import {
     DeleteManyQuery,
     DeleteOneQuery,
     DistinctQuery,
+    DPQueryScope,
     ExistQuery,
     GetBatchQuery,
     GetByIdQuery,
@@ -71,8 +72,57 @@ export abstract class MongoRepository<E extends BaseEntity>
 
     getDataPartitionCondition(
         options: Pick<CommonQueryDto, "enableDataPartition">,
-    ): Record<string, string> {
-        return this.getDataPartitionRecord(options);
+    ): QueryCondition<E> {
+        if (options?.enableDataPartition === false) {
+            return {};
+        }
+        const dataPartition = this.cps.dpiService.getClsDataPartition();
+        const queryMode = this.cps.dpiService.getQueryMode();
+        if (dataPartition) {
+            const key = this.option.dataPartition?.mapping;
+            let filterKey: string;
+            switch (typeof key) {
+                case "string": {
+                    filterKey = key;
+                    break;
+                }
+                case "object": {
+                    if (Array.isArray(key)) {
+                        filterKey = `${key.join(".")}`;
+                    }
+                }
+            }
+            if (filterKey) {
+                switch (queryMode) {
+                    case DPQueryScope.NODE: {
+                        return {
+                            [filterKey]: dataPartition.ma,
+                        } as QueryCondition<E>;
+                    }
+                    case DPQueryScope.SUBTREE: {
+                        return {
+                            [filterKey]: {
+                                $in:
+                                    this.cps.dpiService
+                                        .getClsDPSubtree()
+                                        ?.map((item) => item.ma) || [],
+                            },
+                        } as QueryCondition<E>;
+                    }
+                    case DPQueryScope.ROOT_PATH: {
+                        return {
+                            [filterKey]: {
+                                $in:
+                                    this.cps.dpiService
+                                        .getClsDPRootPath()
+                                        ?.map((item) => item.ma) || [],
+                            },
+                        } as QueryCondition<E>;
+                    }
+                }
+            }
+        }
+        return {};
     }
 
     async create(

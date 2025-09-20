@@ -16,4 +16,49 @@ export class DataPartitionService extends BaseService<
     ) {
         super(dataPartitionRepository);
     }
+
+    async getRootPath(dataPartition: string | DataPartition) {
+        if (typeof dataPartition === "string") {
+            dataPartition = await this.dataPartitionRepository.getOne({
+                ma: dataPartition,
+            });
+        }
+        const res: DataPartition[] = [];
+        if (dataPartition) {
+            const used = new Set<string>();
+            while (!used.has(dataPartition.ma)) {
+                used.add(dataPartition.ma);
+                res.push(dataPartition);
+                if (dataPartition.parentCode) {
+                    dataPartition = await this.dataPartitionRepository.getOne({
+                        ma: dataPartition.parentCode,
+                    });
+                } else {
+                    break;
+                }
+            }
+        }
+        return res;
+    }
+
+    async getSubtree(dataPartition: string | DataPartition) {
+        if (typeof dataPartition === "string") {
+            dataPartition = await this.dataPartitionRepository.getOne({
+                ma: dataPartition,
+            });
+        }
+        const res: DataPartition[] = [];
+        if (dataPartition) {
+            let children: DataPartition[] = [dataPartition];
+            while (children.length > 0) {
+                res.push(...children);
+                const parentCodeList = children.map((item) => item.ma);
+                children = await this.dataPartitionRepository.getMany({
+                    parentCode: { $in: parentCodeList },
+                    ma: { $nin: parentCodeList },
+                });
+            }
+        }
+        return res;
+    }
 }

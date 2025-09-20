@@ -1,3 +1,4 @@
+import { CommonClsState } from "@common/interface/common-cls-state";
 import { BaseService } from "@config/service/base.service";
 import { InjectTcpClient } from "@module/microservice/tcp/tcp-client.provider";
 import { Entity } from "@module/repository";
@@ -5,10 +6,12 @@ import { InjectRepository } from "@module/repository/common/repository";
 import { User } from "@module/user/entities/user.entity";
 import { Injectable } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
+import { ClsService } from "nestjs-cls";
 import { lastValueFrom } from "rxjs";
 import { DataPartitionUser } from "../entities/data-partition-user.entity";
 import { DataPartition } from "../entities/data-partition.entity";
 import { DataPartitionUserRepository } from "../repository/data-partition-user-repository.interface";
+import { DataPartitionService } from "./data-partition.service";
 
 @Injectable()
 export class DataPartitionUserService extends BaseService<
@@ -20,6 +23,8 @@ export class DataPartitionUserService extends BaseService<
         private readonly dataPartitionUserRepository: DataPartitionUserRepository,
         @InjectTcpClient("core")
         private readonly coreTcpClient: ClientProxy,
+        private readonly dataPartitionService: DataPartitionService,
+        private readonly clsService: ClsService<CommonClsState>,
     ) {
         super(dataPartitionUserRepository);
     }
@@ -27,11 +32,9 @@ export class DataPartitionUserService extends BaseService<
     async getOneDpUser(
         dataPartitionCode: string,
         userId: string,
-        option?: {
-            model?: "local" | "core";
-        },
     ): Promise<DataPartition> {
-        switch (option?.model) {
+        const model = this.clsService.get("model");
+        switch (model) {
             case "core": {
                 const res = await lastValueFrom<DataPartitionUser>(
                     this.coreTcpClient.send("data-partition-user/get-one", {
@@ -51,6 +54,60 @@ export class DataPartitionUserService extends BaseService<
                     { population: [{ path: "dataPartition" }] },
                 );
                 return res?.dataPartition;
+            }
+        }
+    }
+
+    async getOneDpUserRootPath(dataPartitionCode: string, userId: string) {
+        const model = this.clsService.get("model");
+        switch (model) {
+            case "core": {
+                const res = await lastValueFrom<DataPartition[]>(
+                    this.coreTcpClient.send(
+                        "data-partition-user/get-root-path",
+                        { dataPartitionCode, userId },
+                    ),
+                );
+                return res;
+            }
+            case "local":
+            default: {
+                const res = await this.dataPartitionUserRepository.getOne(
+                    {
+                        dataPartitionCode,
+                        userId,
+                    },
+                    { population: [{ path: "dataPartition" }] },
+                );
+                return this.dataPartitionService.getRootPath(
+                    res?.dataPartition,
+                );
+            }
+        }
+    }
+
+    async getOneDpUserSubtree(dataPartitionCode: string, userId: string) {
+        const model = this.clsService.get("model");
+        switch (model) {
+            case "core": {
+                const res = await lastValueFrom<DataPartition[]>(
+                    this.coreTcpClient.send("data-partition-user/get-subtree", {
+                        dataPartitionCode,
+                        userId,
+                    }),
+                );
+                return res;
+            }
+            case "local":
+            default: {
+                const res = await this.dataPartitionUserRepository.getOne(
+                    {
+                        dataPartitionCode,
+                        userId,
+                    },
+                    { population: [{ path: "dataPartition" }] },
+                );
+                return this.dataPartitionService.getSubtree(res?.dataPartition);
             }
         }
     }

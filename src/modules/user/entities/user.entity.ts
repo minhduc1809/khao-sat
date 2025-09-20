@@ -106,6 +106,7 @@ export class User implements BaseEntity {
     })
     authList?: Auth[];
 
+    @Prop({})
     dataPartitionCode?: string;
 }
 

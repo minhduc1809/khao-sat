@@ -2,6 +2,7 @@ import { ApiCommonErrorDocs } from "@common/decorator/api.decorator";
 import {
     AllowSystemRoles,
     Authorization,
+    DataPartitionQueryScope,
     EnableDataPartition,
     RequireDataPartition,
 } from "@common/decorator/auth.decorator";
@@ -25,10 +26,10 @@ export const BaseControllerSetup = (config: BaseControllerConfig) => {
         }
         const enableDataPartition = config?.dataPartition?.enable;
         decorators.push(EnableDataPartition(enableDataPartition));
-        if (enableDataPartition) {
-            const requireDataPartition = config?.dataPartition?.require;
-            decorators.push(RequireDataPartition(requireDataPartition));
-        }
+        const requireDataPartition = config?.dataPartition?.require;
+        decorators.push(RequireDataPartition(requireDataPartition));
+        const queryScope = config?.dataPartition?.queryScope;
+        decorators.push(DataPartitionQueryScope(queryScope));
     }
 
     return applyDecorators(...decorators, ApiCommonErrorDocs());
@@ -88,10 +89,10 @@ export const BaseRouteSetup = (
 
         const enableDataPartition = routeConfig?.dataPartition?.enable;
         decorators.push(EnableDataPartition(enableDataPartition));
-        if (enableDataPartition) {
-            const requireDataPartition = routeConfig?.dataPartition?.require;
-            decorators.push(RequireDataPartition(requireDataPartition));
-        }
+        const requireDataPartition = routeConfig?.dataPartition?.require;
+        decorators.push(RequireDataPartition(requireDataPartition));
+        const queryScope = routeConfig?.dataPartition?.queryScope;
+        decorators.push(DataPartitionQueryScope(queryScope));
     }
 
     if (routeConfig.auditLog) {

@@ -148,3 +148,14 @@ export const exportFileHelper = (
     }
     res.end(buffer);
 };
+
+export enum DPQueryScope {
+    // Current and children
+    SUBTREE = "subtree",
+
+    // Current
+    NODE = "node",
+
+    // Current to root
+    ROOT_PATH = "root_path",
+}
