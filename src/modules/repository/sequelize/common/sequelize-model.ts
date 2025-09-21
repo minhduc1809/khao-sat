@@ -34,7 +34,6 @@ export const SequelizeModel: ModelCtor<Model>[] = [
 ];
 
 SequelizeModel.forEach((model) => {
-    const originalInit = model.init;
     model.addHook("beforeDefine", (attributes, options) => {
         attributes.dataPartitionCode = {
             type: DataTypes.STRING,
