@@ -28,6 +28,7 @@ import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ObjectUtil } from "@common/utils/object.util";
 import { SqlUtil } from "@common/utils/sql.ulti";
 import { CommonProviderService } from "@module/common-provider/common-provider.service";
+import { DATA_PARTITION_FIELD } from "@module/data-partition/common/constant";
 import { Inject, Type } from "@nestjs/common";
 import {
     BaseError,
@@ -68,7 +69,8 @@ export abstract class SqlRepository<E extends BaseEntity>
         }
         const dataPartition = this.cps.dpiService.getClsDataPartition();
         if (dataPartition) {
-            const key = this.option.dataPartition?.mapping;
+            const key =
+                this.option.dataPartition?.mapping || DATA_PARTITION_FIELD;
             switch (typeof key) {
                 case "string": {
                     return { [key]: dataPartition.ma };
@@ -87,7 +89,8 @@ export abstract class SqlRepository<E extends BaseEntity>
         const dataPartition = this.cps.dpiService.getClsDataPartition();
         const queryMode = this.cps.dpiService.getQueryMode();
         if (dataPartition) {
-            const key = this.option.dataPartition?.mapping;
+            const key =
+                this.option.dataPartition?.mapping || DATA_PARTITION_FIELD;
             let filterKey: string;
             switch (typeof key) {
                 case "string": {

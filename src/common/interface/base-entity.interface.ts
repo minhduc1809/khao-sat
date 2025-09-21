@@ -1,3 +1,5 @@
+import { DATA_PARTITION_FIELD } from "@module/data-partition/common/constant";
+
 export interface BaseEntity {
     _id: string;
     ma?: any;
@@ -5,5 +7,5 @@ export interface BaseEntity {
     tenantId?: string;
     createdAt?: Date;
     updatedAt?: Date;
-    dataPartitionCode?: string;
+    [DATA_PARTITION_FIELD]?: string;
 }

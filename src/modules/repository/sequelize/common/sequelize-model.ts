@@ -1,11 +1,7 @@
+import { DATA_PARTITION_FIELD } from "@module/data-partition/common/constant";
 import { HamSinhMaModel } from "@module/quy-tac-ma/models/ham-sinh-ma.model";
 import { QuyTacMaModel } from "@module/quy-tac-ma/models/quy-tac-ma.model";
-import {
-    DataTypes,
-    InitOptions,
-    ModelAttributeColumnOptions,
-    Op,
-} from "sequelize";
+import { DataTypes, Op } from "sequelize";
 import { Model, ModelCtor } from "sequelize-typescript";
 import { AuditLogModel } from "../model/audit-log.model";
 import { AuthModel } from "../model/auth.model";
@@ -39,22 +35,19 @@ export const SequelizeModel: ModelCtor<Model>[] = [
 
 SequelizeModel.forEach((model) => {
     const originalInit = model.init;
-    model.init = function (
-        attributes: Record<string, ModelAttributeColumnOptions>,
-        options: InitOptions,
-    ) {
+    model.addHook("beforeDefine", (attributes, options) => {
         attributes.dataPartitionCode = {
             type: DataTypes.STRING,
             allowNull: true,
         };
-        const cloneOptions = {
-            ...options,
-            indexes: [...(options.indexes || [])],
-        };
-        cloneOptions.indexes.push({
-            fields: ["dataPartitionCode"],
-            where: { dataPartitionCode: { [Op.not]: null } },
+        Object.assign(options, {
+            indexes: [
+                ...(options.indexes || []),
+                {
+                    fields: [DATA_PARTITION_FIELD],
+                    where: { [DATA_PARTITION_FIELD]: { [Op.not]: null } },
+                },
+            ],
         });
-        return originalInit.call(this, attributes, cloneOptions);
-    } as typeof model.init;
+    });
 });
