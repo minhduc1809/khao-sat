@@ -32,6 +32,16 @@ const SCHEMA_LIST: Schema[] = [
     DataPartitionUserSchema,
 ];
 
+SCHEMA_LIST.forEach((schema) => {
+    schema.add({
+        dataPartitionCode: {
+            type: String,
+            index: true,
+            sparse: true,
+        },
+    });
+});
+
 const MongooseModel = MongooseModule.forFeature(
     SCHEMA_LIST.map((schema) => ({ name: schema.get("collection"), schema })),
 );
