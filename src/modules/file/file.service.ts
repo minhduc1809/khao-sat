@@ -26,12 +26,16 @@ import pLimit from "p-limit";
 import { extname } from "path";
 import { v4 } from "uuid";
 import { compressFile, FileScope, FileStorageType } from "./common/constant";
+import { InternalUpsertDto } from "./dto/internal-upsert.dto";
 import { ClientCompleteMultipartUploadDto } from "./dto/client-complete-multipart-upload.dto";
 import { ClientInitMultipartUploadResponseDto } from "./dto/client-init-multipart-upload-response.dto";
 import { ClientInitMultipartUploadDto } from "./dto/client-init-multipart-upload.dto";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { CreateFileDto } from "./dto/create-file.dto";
 import { File } from "./entities/file.entity";
+import { MigrateDataToCommonDto } from "./dto/migrate-data-to-common.dto";
+import axios from "axios";
+import { CleanupUnusedDto } from "./dto/cleanup-unused.dto";
 
 @Injectable()
 export class FileService implements OnApplicationBootstrap {
@@ -72,6 +76,20 @@ export class FileService implements OnApplicationBootstrap {
         return `${serverAddress}/file/${file._id}/${encodeURIComponent(
             file.name,
         )}`;
+    }
+
+    private async resolveS3ObjectKey(file: File): Promise<{ objectKey: string; refFile?: File }> {
+        // Nếu data là id của record khác, deref để lấy object key
+        try {
+            const ref = await this.fileRepository.getById(file.data as unknown as string);
+            if (ref && ref.storageType === FileStorageType.S3 && ref.data) {
+                return { objectKey: ref.data, refFile: ref };
+            }
+        } catch (_) {
+            // ignore
+        }
+        // Fallback: data chính là object key
+        return { objectKey: file.data, refFile: undefined };
     }
 
     private async createFileData(file: Express.Multer.File) {
@@ -208,10 +226,8 @@ export class FileService implements OnApplicationBootstrap {
                     const { bucket } = this.configService.get("minio", {
                         infer: true,
                     });
-                    const stream = await this.minioClient.getObject(
-                        bucket,
-                        file.data,
-                    );
+                    const { objectKey } = await this.resolveS3ObjectKey(file);
+                    const stream = await this.minioClient.getObject(bucket, objectKey);
                     res.setHeader("Content-Type", file.mimetype);
                     return stream.pipe(res);
                 } else {
@@ -235,10 +251,8 @@ export class FileService implements OnApplicationBootstrap {
                 const { bucket } = this.configService.get("minio", {
                     infer: true,
                 });
-                const stream = await this.minioClient.getObject(
-                    bucket,
-                    file.data,
-                );
+                const { objectKey } = await this.resolveS3ObjectKey(file);
+                const stream = await this.minioClient.getObject(bucket, objectKey);
                 const chunks = [];
                 for await (const chunk of stream) {
                     chunks.push(chunk);
@@ -258,6 +272,213 @@ export class FileService implements OnApplicationBootstrap {
             throw ApiError.NotFound("error-file-not-found");
         }
         return res;
+    }
+
+    private buildS3ObjectKeyByYearSubsystem(params: {
+        year: number;
+        subsystem: string;
+        filename: string;
+    }) {
+        const normalizedSubsystem = StringUtil.normalizeFileName(
+            params.subsystem || "unknown",
+        );
+        const normalizedFilename = StringUtil.normalizeFileName(
+            params.filename,
+        );
+        return `${params.year}/${normalizedSubsystem}/${Date.now()}_${v4()}_${normalizedFilename}`;
+    }
+
+    async internalUpsertFromLink(body: InternalUpsertDto) {
+        const { year, subsystem, sourceUrl, filename, mimetype, scope } = body;
+        const { bucket } = this.configService.get("minio", { infer: true });
+
+       
+        const response = await fetch(sourceUrl);
+        if (!response.ok) {
+            throw ApiError.BadRequest("error-file-not-found");
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
+        const objectKey = this.buildS3ObjectKeyByYearSubsystem({
+            year,
+            subsystem,
+            filename,
+        });
+        await this.minioClient.putObject(
+            bucket,
+            objectKey,
+            buffer,
+            buffer.byteLength,
+            { filename: encodeURIComponent(filename) },
+        );
+
+        const doc: CreateDocument<File> = {
+            name: filename,
+            author: null,
+            authorName: "internal",
+            mimetype,
+            storageType: FileStorageType.S3,
+            size: buffer.byteLength,
+            scope: scope ?? FileScope.INTERNAL,
+            data: objectKey,
+        } as unknown as CreateDocument<File>;
+
+        const resFile = await this.fileRepository.create(doc);
+        const url = await this.getUrl(resFile);
+        resFile.data = undefined;
+        return { file: resFile, url };
+    }
+
+    async migrateDataToCommon(body: MigrateDataToCommonDto) {
+        // Bước 1: Convert DB -> S3 (nếu có file DB)
+        const dbTargets = await this.fileRepository.getMany(
+            body.fileIds?.length
+                ? { _id: { $in: body.fileIds } as any, storageType: FileStorageType.DATABASE }
+                : { storageType: FileStorageType.DATABASE },
+        );
+        
+        const limit = pLimit(4);
+        const internalUser: User = {
+            _id: "internal",
+            username: "internal",
+            firstname: "",
+            lastname: "",
+            fullname: "internal",
+            email: "",
+            phone: "",
+            password: "",
+            active: true,
+            createdAt: null,
+            updatedAt: null,
+        } as unknown as User;
+
+        // Convert DB files to S3
+        await Promise.all(
+            dbTargets.map((file) =>
+                limit(async () => {
+                    const buffer = Buffer.from(file.data, "base64");
+                    const mimetype = file.mimetype;
+                    const filename = file.name;
+                    const fakeMulterFile = {
+                        fieldname: "file",
+                        originalname: filename,
+                        encoding: "7bit",
+                        mimetype,
+                        size: buffer.byteLength,
+                        buffer,
+                        stream: null,
+                        destination: "",
+                        filename: filename,
+                        path: "",
+                    } as unknown as Express.Multer.File;
+                    const res = await this.create(
+                        internalUser,
+                        { scope: file.scope } as unknown as CreateFileDto,
+                        fakeMulterFile,
+                    );
+                    // Gán id record S3 mới vào data của record cũ và đổi storageType
+                    await this.fileRepository.updateById(file._id, {
+                        storageType: FileStorageType.S3,
+                        data: (res.file as any)._id,
+                        size: buffer.byteLength,
+                    });
+                }),
+            ),
+        );
+
+        // Nếu chỉ convert mà không migrate sang chung
+        if (body.convertOnly) {
+            return { 
+                converted: dbTargets.length, 
+                migrated: 0, 
+                results: [] 
+            };
+        }
+
+        // Bước 2: Migrate sang server chung (tất cả file S3)
+        const s3Targets = await this.fileRepository.getMany(
+            body.fileIds?.length
+                ? { _id: { $in: body.fileIds } as any }
+                : { storageType: FileStorageType.S3 },
+        );
+        
+        const results: Array<{ id: string; url?: string; error?: string }> = [];
+        await Promise.all(
+            s3Targets.map((file) =>
+                limit(async () => {
+                    try {
+                        const fileUrl = await this.getUrl(file);
+                        const payload = {
+                            subsystem: body.subsystem,
+                            year: body.year,
+                            filename: file.name,
+                            mimetype: file.mimetype,
+                            sourceUrl: fileUrl,
+                            scope: file.scope,
+                        } as InternalUpsertDto;
+                        const res = await axios.post(body.internalFileUrl, payload, {
+                            timeout: 30000,
+                        });
+                        const { url } = res.data || {};
+                        results.push({ id: file._id, url });
+                    } catch (err) {
+                        results.push({ id: file._id, error: String(err) });
+                    }
+                }),
+            ),
+        );
+
+        return { 
+            converted: dbTargets.length, 
+            migrated: s3Targets.length, 
+            results 
+        };
+    }
+
+    async cleanupUnused(body: CleanupUnusedDto) {
+        const { bucket } = this.configService.get("minio", { infer: true });
+        const prefixParts = [] as string[];
+        if (body.year) prefixParts.push(String(body.year));
+        if (body.subsystem) prefixParts.push(StringUtil.normalizeFileName(body.subsystem));
+        const prefix = prefixParts.length ? `${prefixParts.join("/")}/` : "";
+
+        const listed: string[] = [];
+        const stream = this.minioClient.listObjectsV2(bucket, prefix, true);
+        for await (const obj of stream as any) {
+            if (!obj?.name) continue;
+            listed.push(obj.name);
+        }
+
+        const existing = new Set<string>();
+        const files = await this.fileRepository.getMany({}, { select: { data: 1 } });
+        files.forEach((f) => f?.data && existing.add(f.data));
+
+        const olderMs = (body.olderThanMinutes ?? 60) * 60 * 1000;
+        const now = Date.now();
+        const candidates = listed.filter((key) => !existing.has(key));
+
+        let deleted = 0;
+        if (!body.dryRun) {
+            const limit = pLimit(8);
+            await Promise.all(
+                candidates.map((key) =>
+                    limit(async () => {
+                        // best-effort: nếu key có timestamp ở phần giữa, có thể parse; nếu không, bỏ qua tuổi file
+                        const parts = key.split("/");
+                        const base = parts[parts.length - 1];
+                        const ts = Number(base.split("_")[0]);
+                        const isOldEnough = !Number.isNaN(ts)
+                            ? now - ts >= olderMs
+                            : true;
+                        if (!isOldEnough) return;
+                        await this.minioClient.removeObject(bucket, key);
+                        deleted++;
+                    }),
+                ),
+            );
+        }
+
+        return { prefix, totalListed: listed.length, unreferenced: candidates.length, deleted, dryRun: !!body.dryRun };
     }
 
     async compressFiles() {
@@ -291,19 +512,20 @@ export class FileService implements OnApplicationBootstrap {
                             const { bucket } = this.configService.get("minio", {
                                 infer: true,
                             });
-                            const filedata = await this.fileRepository
-                                .getById(file._id, { select: { data: 1 } })
-                                .then((item) => item?.data);
+                            const { objectKey, refFile } = await this.resolveS3ObjectKey(
+                                file,
+                            );
                             await this.minioClient.putObject(
                                 bucket,
-                                filedata,
+                                objectKey,
                                 compressData.buffer,
                                 compressData.buffer.byteLength,
                                 {
                                     filename: encodeURIComponent(file.name),
                                 },
                             );
-                            await this.fileRepository.updateById(file._id, {
+                            const targetId = refFile ? refFile._id : file._id;
+                            await this.fileRepository.updateById(targetId, {
                                 compressed: true,
                                 size: compressData.buffer.byteLength,
                             });
