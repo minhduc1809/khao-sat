@@ -1,5 +1,6 @@
 import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
+import { TransactionProvider } from "@module/repository/common/transaction";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
 import { SqlTransaction } from "@module/repository/sequelize/sql.transaction";
 import { Global, Module } from "@nestjs/common";
@@ -22,6 +23,7 @@ import { DataPartitionService } from "./services/data-partition.service";
         ),
         MongoTransaction,
         SqlTransaction,
+        TransactionProvider(MongoTransaction),
     ],
     controllers: [
         // DataPartitionController,
