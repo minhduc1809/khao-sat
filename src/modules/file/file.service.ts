@@ -33,7 +33,7 @@ import { ClientInitMultipartUploadDto } from "./dto/client-init-multipart-upload
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { CreateFileDto } from "./dto/create-file.dto";
 import { File } from "./entities/file.entity";
-import { MigrateDataToCommonDto } from "./dto/migrate-data-to-common.dto";
+import { MigrateDataDto } from "./dto/migrate-data-to-common.dto";
 import axios from "axios";
 import { CleanupUnusedDto } from "./dto/cleanup-unused.dto";
 
@@ -329,7 +329,7 @@ export class FileService implements OnApplicationBootstrap {
         return { file: resFile, url };
     }
 
-    async migrateDataToCommon(body: MigrateDataToCommonDto) {
+    async migrateData(body: MigrateDataDto) {
         // Bước 1: Convert DB -> S3 (nếu có file DB)
         const dbTargets = await this.fileRepository.getMany(
             body.fileIds?.length

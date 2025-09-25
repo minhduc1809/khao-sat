@@ -1,7 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsArray, IsInt, IsOptional, IsString, Max, Min } from "class-validator";
 
-export class MigrateDataToCommonDto {
+export class MigrateDataDto {
     @ApiProperty({ required: false, description: "Danh sách fileId cần migrate; nếu rỗng sẽ lấy theo query/điều kiện khác" })
     @IsOptional()
     @IsArray()
@@ -17,7 +17,7 @@ export class MigrateDataToCommonDto {
     @Max(3000)
     year: number;
 
-    @ApiProperty({ description: "INTERNAL_FILE_URL chung", example: "http://10.170.100.127:3009/file/internal" })
+    @ApiProperty({ description: "INTERNAL_FILE_URL ", example: "http://10.170.100.127:3009/file/internal" })
     @IsString()
     internalFileUrl: string;
 
