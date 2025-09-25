@@ -1,4 +1,5 @@
 import { Configuration } from "@config/configuration";
+import { TcpSocket } from "@config/tcp/tcp-socket";
 import { Inject, Provider } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ClientProxyFactory, Transport } from "@nestjs/microservices";
@@ -23,6 +24,7 @@ export const TcpClientProviders = TcpClients.map(
                 options: {
                     host: client.host,
                     port: client.port,
+                    socketClass: TcpSocket,
                 },
             });
             return clientProxy;
