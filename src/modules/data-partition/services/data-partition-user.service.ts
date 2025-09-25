@@ -2,12 +2,17 @@ import { CommonClsState } from "@common/interface/common-cls-state";
 import { BaseService } from "@config/service/base.service";
 import { InjectTcpClient } from "@module/microservice/tcp/tcp-client.provider";
 import { Entity } from "@module/repository";
+import { BaseTransaction } from "@module/repository/common/base-transaction.interface";
 import { InjectRepository } from "@module/repository/common/repository";
+import { InjectTransaction } from "@module/repository/common/transaction";
 import { User } from "@module/user/entities/user.entity";
 import { Injectable } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
 import { ClsService } from "nestjs-cls";
 import { lastValueFrom } from "rxjs";
+import { v7 } from "uuid";
+import { CleanSyncDpUserSessionDto } from "../dto/clean-sync-dp-user-session.dto";
+import { SyncDpUserBulkDto } from "../dto/sync-dp-user-bulk.dto";
 import { DataPartitionUser } from "../entities/data-partition-user.entity";
 import { DataPartition } from "../entities/data-partition.entity";
 import { DataPartitionUserRepository } from "../repository/data-partition-user-repository.interface";
@@ -25,6 +30,8 @@ export class DataPartitionUserService extends BaseService<
         private readonly coreTcpClient: ClientProxy,
         private readonly dataPartitionService: DataPartitionService,
         private readonly clsService: ClsService<CommonClsState>,
+        @InjectTransaction()
+        private readonly transaction: BaseTransaction,
     ) {
         super(dataPartitionUserRepository);
     }
@@ -117,5 +124,42 @@ export class DataPartitionUserService extends BaseService<
             { userId: user.ssoId },
             { population: [{ path: "dataPartition" }] },
         );
+    }
+
+    async initSyncSession() {
+        const sessionId = v7();
+        await this.dataPartitionUserRepository.updateMany(
+            {},
+            { syncSessionId: sessionId },
+        );
+        return sessionId;
+    }
+
+    async cleanSyncSession(dto: CleanSyncDpUserSessionDto) {
+        await this.dataPartitionUserRepository.deleteMany({
+            syncSessionId: dto.syncSessionId,
+        });
+    }
+
+    async syncBulk(dto: SyncDpUserBulkDto) {
+        const syncSessionId = v7();
+        const transaction = await this.transaction.startTransaction();
+        try {
+            for (const item of dto.bulk) {
+                const { userId, dataPartitionCode, ...update } = item;
+                await this.dataPartitionUserRepository.updateOne(
+                    {
+                        userId,
+                        dataPartitionCode,
+                    },
+                    { ...update, syncSessionId },
+                    { upsert: true, transaction },
+                );
+            }
+            await this.transaction.commitTransaction(TrackEvent);
+        } catch (err) {
+            await this.transaction.abortTransaction(transaction);
+            throw err;
+        }
     }
 }
