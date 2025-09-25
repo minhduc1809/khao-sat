@@ -156,7 +156,7 @@ export class DataPartitionUserService extends BaseService<
                     { upsert: true, transaction },
                 );
             }
-            await this.transaction.commitTransaction(TrackEvent);
+            await this.transaction.commitTransaction(transaction);
         } catch (err) {
             await this.transaction.abortTransaction(transaction);
             throw err;
