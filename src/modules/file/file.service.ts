@@ -270,8 +270,6 @@ export class FileService implements OnApplicationBootstrap {
         return res;
     }
 
-    
-
     async migrateDbToS3() {
         const dbTargets = await this.fileRepository.getMany({
             storageType: FileStorageType.DATABASE,
@@ -502,5 +500,32 @@ export class FileService implements OnApplicationBootstrap {
         delete file.data;
         Object.assign(file, { url });
         return file;
+    }
+
+    async UpsertFileTcp(fileId: string, updateData: Partial<File>): Promise<File> {
+        try {
+           
+            const existingFile = await this.fileRepository.getById(fileId);
+            
+            if (existingFile) {
+               
+                const updatedFile = await this.fileRepository.updateById(fileId, updateData);
+                if (!updatedFile) {
+                    throw ApiError.NotFound("error-file-not-found");
+                }
+                return updatedFile;
+            } else {
+               
+                const createData: CreateDocument<File> = {
+                    _id: fileId,
+                    ...updateData,
+                };
+                const newFile = await this.fileRepository.create(createData);
+                return newFile;
+            }
+        } catch (error) {
+            Logger.error(`Error in UpsertFileTcp: ${error.message}`, FileService.name);
+            throw error;
+        }
     }
 }
