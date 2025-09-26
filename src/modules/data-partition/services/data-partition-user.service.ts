@@ -157,6 +157,7 @@ export class DataPartitionUserService extends BaseService<
                 );
             }
             await this.transaction.commitTransaction(transaction);
+            return syncSessionId;
         } catch (err) {
             await this.transaction.abortTransaction(transaction);
             throw err;

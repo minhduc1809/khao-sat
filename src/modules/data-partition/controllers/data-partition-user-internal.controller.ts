@@ -11,6 +11,6 @@ export class DataPartitionUserInternalController {
 
     @Post("sync/bulk")
     async syncBulk(@Body() dto: SyncDpUserBulkDto) {
-        await this.dataPartitionUserService.syncBulk(dto);
+        return this.dataPartitionUserService.syncBulk(dto);
     }
 }
