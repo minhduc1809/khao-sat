@@ -6,6 +6,7 @@ import {
     SequelizeOptionsFactory,
 } from "@nestjs/sequelize";
 import { Dialect } from "sequelize";
+import { DataType } from "sequelize-typescript";
 import { SequelizeModel } from "./common/sequelize-model";
 
 @Injectable()
@@ -47,6 +48,19 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
                 useUTC: false,
             },
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            hooks: {
+                beforeDefine: (attribute, options) => {
+                    attribute.dataPartitionCode = {
+                        type: DataType.STRING,
+                    };
+                    Object.assign(options, {
+                        indexes: [
+                            ...(options.indexes || []),
+                            { fields: ["dataPartitionCode"] },
+                        ],
+                    });
+                },
+            },
         };
     }
 }
