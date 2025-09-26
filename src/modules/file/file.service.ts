@@ -26,16 +26,12 @@ import pLimit from "p-limit";
 import { extname } from "path";
 import { v4 } from "uuid";
 import { compressFile, FileScope, FileStorageType } from "./common/constant";
-import { InternalUpsertDto } from "./dto/internal-upsert.dto";
 import { ClientCompleteMultipartUploadDto } from "./dto/client-complete-multipart-upload.dto";
 import { ClientInitMultipartUploadResponseDto } from "./dto/client-init-multipart-upload-response.dto";
 import { ClientInitMultipartUploadDto } from "./dto/client-init-multipart-upload.dto";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { CreateFileDto } from "./dto/create-file.dto";
 import { File } from "./entities/file.entity";
-import { MigrateDataDto } from "./dto/migrate-data-to-common.dto";
-import axios from "axios";
-import { CleanupUnusedDto } from "./dto/cleanup-unused.dto";
 
 @Injectable()
 export class FileService implements OnApplicationBootstrap {
@@ -274,69 +270,13 @@ export class FileService implements OnApplicationBootstrap {
         return res;
     }
 
-    private buildS3ObjectKeyByYearSubsystem(params: {
-        year: number;
-        subsystem: string;
-        filename: string;
-    }) {
-        const normalizedSubsystem = StringUtil.normalizeFileName(
-            params.subsystem || "unknown",
-        );
-        const normalizedFilename = StringUtil.normalizeFileName(
-            params.filename,
-        );
-        return `${params.year}/${normalizedSubsystem}/${Date.now()}_${v4()}_${normalizedFilename}`;
-    }
+    
 
-    async internalUpsertFromLink(body: InternalUpsertDto) {
-        const { year, subsystem, sourceUrl, filename, mimetype, scope } = body;
-        const { bucket } = this.configService.get("minio", { infer: true });
-
-       
-        const response = await fetch(sourceUrl);
-        if (!response.ok) {
-            throw ApiError.BadRequest("error-file-not-found");
-        }
-        const arrayBuffer = await response.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
-        const objectKey = this.buildS3ObjectKeyByYearSubsystem({
-            year,
-            subsystem,
-            filename,
+    async migrateDbToS3() {
+        const dbTargets = await this.fileRepository.getMany({
+            storageType: FileStorageType.DATABASE,
         });
-        await this.minioClient.putObject(
-            bucket,
-            objectKey,
-            buffer,
-            buffer.byteLength,
-            { filename: encodeURIComponent(filename) },
-        );
 
-        const doc: CreateDocument<File> = {
-            name: filename,
-            author: null,
-            authorName: "internal",
-            mimetype,
-            storageType: FileStorageType.S3,
-            size: buffer.byteLength,
-            scope: scope ?? FileScope.INTERNAL,
-            data: objectKey,
-        } as unknown as CreateDocument<File>;
-
-        const resFile = await this.fileRepository.create(doc);
-        const url = await this.getUrl(resFile);
-        resFile.data = undefined;
-        return { file: resFile, url };
-    }
-
-    async migrateData(body: MigrateDataDto) {
-        // Bước 1: Convert DB -> S3 (nếu có file DB)
-        const dbTargets = await this.fileRepository.getMany(
-            body.fileIds?.length
-                ? { _id: { $in: body.fileIds } as any, storageType: FileStorageType.DATABASE }
-                : { storageType: FileStorageType.DATABASE },
-        );
-        
         const limit = pLimit(4);
         const internalUser: User = {
             _id: "internal",
@@ -352,75 +292,42 @@ export class FileService implements OnApplicationBootstrap {
             updatedAt: null,
         } as unknown as User;
 
-        // Convert DB files to S3
+        let converted = 0;
+        const results: Array<{ id: string; newId?: string; error?: string }> = [];
+
         await Promise.all(
             dbTargets.map((file) =>
                 limit(async () => {
-                    const buffer = Buffer.from(file.data, "base64");
-                    const mimetype = file.mimetype;
-                    const filename = file.name;
-                    const fakeMulterFile = {
-                        fieldname: "file",
-                        originalname: filename,
-                        encoding: "7bit",
-                        mimetype,
-                        size: buffer.byteLength,
-                        buffer,
-                        stream: null,
-                        destination: "",
-                        filename: filename,
-                        path: "",
-                    } as unknown as Express.Multer.File;
-                    const res = await this.create(
-                        internalUser,
-                        { scope: file.scope } as unknown as CreateFileDto,
-                        fakeMulterFile,
-                    );
-                    // Gán id record S3 mới vào data của record cũ và đổi storageType
-                    await this.fileRepository.updateById(file._id, {
-                        storageType: FileStorageType.S3,
-                        data: (res.file as any)._id,
-                        size: buffer.byteLength,
-                    });
-                }),
-            ),
-        );
-
-        // Nếu chỉ convert mà không migrate sang chung
-        if (body.convertOnly) {
-            return { 
-                converted: dbTargets.length, 
-                migrated: 0, 
-                results: [] 
-            };
-        }
-
-        // Bước 2: Migrate sang server chung (tất cả file S3)
-        const s3Targets = await this.fileRepository.getMany(
-            body.fileIds?.length
-                ? { _id: { $in: body.fileIds } as any }
-                : { storageType: FileStorageType.S3 },
-        );
-        
-        const results: Array<{ id: string; url?: string; error?: string }> = [];
-        await Promise.all(
-            s3Targets.map((file) =>
-                limit(async () => {
                     try {
-                        const fileUrl = await this.getUrl(file);
-                        const payload = {
-                            subsystem: body.subsystem,
-                            year: body.year,
-                            filename: file.name,
-                            mimetype: file.mimetype,
-                            sourceUrl: fileUrl,
-                            scope: file.scope,
-                        } as InternalUpsertDto;
-                        const res = await axios.post(body.internalFileUrl, payload, {
-                            timeout: 30000,
+                        const buffer = Buffer.from(file.data, "base64");
+                        const mimetype = file.mimetype;
+                        const filename = file.name;
+                        const fakeMulterFile = {
+                            fieldname: "file",
+                            originalname: filename,
+                            encoding: "7bit",
+                            mimetype,
+                            size: buffer.byteLength,
+                            buffer,
+                            stream: null,
+                            destination: "",
+                            filename: filename,
+                            path: "",
+                        } as unknown as Express.Multer.File;
+
+                        const res = await this.create(
+                            internalUser,
+                            { scope: file.scope } as unknown as CreateFileDto,
+                            fakeMulterFile,
+                        );
+
+                        await this.fileRepository.updateById(file._id, {
+                            storageType: FileStorageType.S3,
+                            data: (res.file as any)._id,
+                            size: buffer.byteLength,
                         });
-                        const { url } = res.data || {};
-                        results.push({ id: file._id, url });
+                        converted++;
+                        results.push({ id: file._id, newId: (res.file as any)._id });
                     } catch (err) {
                         results.push({ id: file._id, error: String(err) });
                     }
@@ -428,58 +335,13 @@ export class FileService implements OnApplicationBootstrap {
             ),
         );
 
-        return { 
-            converted: dbTargets.length, 
-            migrated: s3Targets.length, 
-            results 
+        return {
+            total: dbTargets.length,
+            converted,
+            results,
         };
     }
-
-    async cleanupUnused(body: CleanupUnusedDto) {
-        const { bucket } = this.configService.get("minio", { infer: true });
-        const prefixParts = [] as string[];
-        if (body.year) prefixParts.push(String(body.year));
-        if (body.subsystem) prefixParts.push(StringUtil.normalizeFileName(body.subsystem));
-        const prefix = prefixParts.length ? `${prefixParts.join("/")}/` : "";
-
-        const listed: string[] = [];
-        const stream = this.minioClient.listObjectsV2(bucket, prefix, true);
-        for await (const obj of stream as any) {
-            if (!obj?.name) continue;
-            listed.push(obj.name);
-        }
-
-        const existing = new Set<string>();
-        const files = await this.fileRepository.getMany({}, { select: { data: 1 } });
-        files.forEach((f) => f?.data && existing.add(f.data));
-
-        const olderMs = (body.olderThanMinutes ?? 60) * 60 * 1000;
-        const now = Date.now();
-        const candidates = listed.filter((key) => !existing.has(key));
-
-        let deleted = 0;
-        if (!body.dryRun) {
-            const limit = pLimit(8);
-            await Promise.all(
-                candidates.map((key) =>
-                    limit(async () => {
-                        // best-effort: nếu key có timestamp ở phần giữa, có thể parse; nếu không, bỏ qua tuổi file
-                        const parts = key.split("/");
-                        const base = parts[parts.length - 1];
-                        const ts = Number(base.split("_")[0]);
-                        const isOldEnough = !Number.isNaN(ts)
-                            ? now - ts >= olderMs
-                            : true;
-                        if (!isOldEnough) return;
-                        await this.minioClient.removeObject(bucket, key);
-                        deleted++;
-                    }),
-                ),
-            );
-        }
-
-        return { prefix, totalListed: listed.length, unreferenced: candidates.length, deleted, dryRun: !!body.dryRun };
-    }
+    
 
     async compressFiles() {
         const files = await this.fileRepository.getMany(
