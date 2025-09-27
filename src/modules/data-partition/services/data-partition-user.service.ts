@@ -136,14 +136,13 @@ export class DataPartitionUserService extends BaseService<
             }
             for (const item of dto.bulk) {
                 const { userId, dataPartitionCode, ...update } = item;
-                update.syncGroup = dto.syncGroup;
                 const upserted =
                     await this.dataPartitionUserRepository.updateOne(
                         {
                             userId,
                             dataPartitionCode,
                         },
-                        update,
+                        { ...update, syncGroup: dto.syncGroup },
                         { upsert: true, transaction },
                     );
                 if (dto.fullSync) {
