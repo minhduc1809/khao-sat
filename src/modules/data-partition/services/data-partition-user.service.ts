@@ -6,12 +6,10 @@ import { BaseTransaction } from "@module/repository/common/base-transaction.inte
 import { InjectRepository } from "@module/repository/common/repository";
 import { InjectTransaction } from "@module/repository/common/transaction";
 import { User } from "@module/user/entities/user.entity";
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
 import { ClsService } from "nestjs-cls";
 import { lastValueFrom } from "rxjs";
-import { v7 } from "uuid";
-import { CleanSyncDpUserSessionDto } from "../dto/clean-sync-dp-user-session.dto";
 import { SyncDpUserBulkDto } from "../dto/sync-dp-user-bulk.dto";
 import { DataPartitionUser } from "../entities/data-partition-user.entity";
 import { DataPartition } from "../entities/data-partition.entity";
@@ -126,38 +124,39 @@ export class DataPartitionUserService extends BaseService<
         );
     }
 
-    async initSyncSession() {
-        const sessionId = v7();
-        await this.dataPartitionUserRepository.updateMany(
-            {},
-            { syncSessionId: sessionId },
-        );
-        return sessionId;
-    }
-
-    async cleanSyncSession(dto: CleanSyncDpUserSessionDto) {
-        await this.dataPartitionUserRepository.deleteMany({
-            syncSessionId: dto.syncSessionId,
-        });
-    }
-
     async syncBulk(dto: SyncDpUserBulkDto) {
-        const syncSessionId = v7();
+        if (dto.fullSync && !dto.syncGroup) {
+            throw new BadRequestException("Sync Group empty");
+        }
         const transaction = await this.transaction.startTransaction();
         try {
+            let upsertedIds: string[];
+            if (dto.fullSync) {
+                upsertedIds = [];
+            }
             for (const item of dto.bulk) {
                 const { userId, dataPartitionCode, ...update } = item;
-                await this.dataPartitionUserRepository.updateOne(
-                    {
-                        userId,
-                        dataPartitionCode,
-                    },
-                    { ...update, syncSessionId },
-                    { upsert: true, transaction },
-                );
+                update.syncGroup = dto.syncGroup;
+                const upserted =
+                    await this.dataPartitionUserRepository.updateOne(
+                        {
+                            userId,
+                            dataPartitionCode,
+                        },
+                        update,
+                        { upsert: true, transaction },
+                    );
+                if (dto.fullSync) {
+                    upsertedIds.push(upserted._id);
+                }
+            }
+            if (dto.fullSync) {
+                await this.dataPartitionUserRepository.deleteMany({
+                    syncGroup: dto.syncGroup,
+                    _id: { $nin: upsertedIds },
+                });
             }
             await this.transaction.commitTransaction(transaction);
-            return syncSessionId;
         } catch (err) {
             await this.transaction.abortTransaction(transaction);
             throw err;

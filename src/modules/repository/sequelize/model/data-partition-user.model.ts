@@ -46,5 +46,5 @@ export class DataPartitionUserModel extends Model implements DataPartitionUser {
     userEmail?: string;
 
     @Column
-    syncSessionId?: string;
+    syncGroup?: string;
 }

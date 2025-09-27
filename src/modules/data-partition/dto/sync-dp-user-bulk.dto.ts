@@ -1,8 +1,20 @@
 import { Type } from "class-transformer";
-import { ValidateNested } from "class-validator";
+import {
+    IsBoolean,
+    IsOptional,
+    IsString,
+    ValidateNested,
+} from "class-validator";
 import { SyncDpUserDto } from "./sync-dp-user.dto";
 
 export class SyncDpUserBulkDto {
+    @IsString()
+    syncGroup: string;
+
+    @IsBoolean()
+    @IsOptional()
+    fullSync?: boolean;
+
     @Type(() => SyncDpUserBulkDto)
     @ValidateNested({ each: true })
     bulk: SyncDpUserDto[];
