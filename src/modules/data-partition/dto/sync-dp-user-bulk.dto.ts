@@ -15,7 +15,7 @@ export class SyncDpUserBulkDto {
     @IsOptional()
     fullSync?: boolean;
 
-    @Type(() => SyncDpUserBulkDto)
+    @Type(() => SyncDpUserDto)
     @ValidateNested({ each: true })
     bulk: SyncDpUserDto[];
 }
