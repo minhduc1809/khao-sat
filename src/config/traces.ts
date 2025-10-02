@@ -12,10 +12,11 @@ import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
 
 import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
 
+import { Logger } from "@nestjs/common";
 import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentations-node";
 import { config } from "dotenv";
 import { getEnv } from "./configuration";
-config();
+config({ quiet: true });
 
 let sdk: NodeSDK;
 
@@ -75,7 +76,7 @@ try {
         sampler: new TraceIdRatioBasedSampler(0.25),
     });
 } catch (err) {
-    console.error("Error setting otel", err);
+    Logger.error(`Error setting otel: ${err.message}`, "OpenTelemetry");
 }
 
 export default sdk;

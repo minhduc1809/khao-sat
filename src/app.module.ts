@@ -17,6 +17,7 @@ import { QuyTacMaModule } from "./modules/quy-tac-ma/quy-tac-ma.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
+import { InternalHttpModule } from './modules/internal-http/internal-http.module';
 
 @Module({
     imports: [
@@ -37,6 +38,7 @@ import { UserModule } from "./modules/user/user.module";
         DataProcessModule,
         DataPartitionModule,
         CommonProviderModule,
+        InternalHttpModule,
     ],
     providers: [...DefaultProviders],
     controllers: [AppController],

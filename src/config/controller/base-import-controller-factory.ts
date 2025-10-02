@@ -96,7 +96,7 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             @Param() params: unknown,
         ) {
             const RowClass = config.import?.dto || entity;
-            return this.service.insertImport(user, dto, RowClass, {
+            return this.service.insertImport(user, dto, RowClass, entity, {
                 dryRun: true,
                 query,
                 params,
@@ -115,7 +115,7 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             @Param() params: unknown,
         ) {
             const RowClass = config.import?.dto || entity;
-            return this.service.insertImport(user, dto, RowClass, {
+            return this.service.insertImport(user, dto, RowClass, entity, {
                 dryRun: false,
                 query,
                 params,

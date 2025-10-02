@@ -41,6 +41,10 @@ export class DataPartitionUser implements BaseEntity {
     @IsOptional()
     @Prop()
     userEmail?: string;
+
+    @IsString()
+    @IsOptional()
+    syncGroup?: string;
 }
 
 export const DataPartitionUserSchema =

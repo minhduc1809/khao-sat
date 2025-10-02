@@ -24,6 +24,7 @@ export class DataPartitionGuard implements CanActivate {
     ) {}
 
     async canActivate(context: ExecutionContext) {
+        this.clsService.set("model", "local");
         const enableDataPartition =
             this.reflector.get<boolean>(
                 ENABLE_DATA_PARTITION_METADATA,
@@ -74,7 +75,6 @@ export class DataPartitionGuard implements CanActivate {
 
                     this.clsService.set("dataPartition", dataPartition);
                     this.clsService.set("dataPartitionQueryScope", queryScope);
-                    this.clsService.set("model", "local");
 
                     switch (queryScope) {
                         case DPQueryScope.ROOT_PATH: {

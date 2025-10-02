@@ -54,11 +54,11 @@ export class BaseImportService<
         },
     ) {}
 
-    async getImportDefinition(user: User, entity: Type<E>) {
+    getImportDefinition(user: User, entity: Type<E>) {
         return EntityDefinition.getImportDefinition(entity);
     }
 
-    private async getImportTemplateData(entity: Type<E>) {
+    private getImportTemplateData(entity: Type<E>) {
         const definition = EntityDefinition.getImportDefinition(entity);
         const example = definition.map((d) => d.example ?? null);
         return example;
@@ -77,19 +77,18 @@ export class BaseImportService<
         options = options || {};
         try {
             let { exampleData, definition } = options;
-            exampleData =
-                exampleData || (await this.getImportTemplateData(entity));
-            definition = (
-                definition || (await this.getImportDefinition(user, entity))
-            )
-                .map((item, index) => ({ item, index }))
-                .sort(
-                    (a, b) =>
-                        (a.item.order || 0) - (b.item.order || 0) ||
-                        a.index ||
-                        b.index,
-                )
-                .map((item) => item.item);
+            exampleData = exampleData || this.getImportTemplateData(entity);
+            definition =
+                definition ||
+                this.getImportDefinition(user, entity)
+                    .map((item, index) => ({ item, index }))
+                    .sort(
+                        (a, b) =>
+                            (a.item.order || 0) - (b.item.order || 0) ||
+                            a.index ||
+                            b.index,
+                    )
+                    .map((item) => item.item);
             const header = definition.map((d) => d.label);
             const wb = new exceljs.Workbook();
             const dataSheet = wb.addWorksheet("Data", {
@@ -255,6 +254,7 @@ export class BaseImportService<
         user: User,
         dto: BaseImportDto,
         RowClass: Type<any>,
+        entity: Type<E>,
         options?: {
             dryRun: boolean;
             query: unknown;
@@ -321,14 +321,12 @@ export class BaseImportService<
                                 }
                             }
                             try {
-                                const keys = await this.getImportDefinition(
+                                const keys = this.getImportDefinition(
                                     user,
-                                    RowClass,
-                                ).then((list) =>
-                                    list
-                                        .filter((item) => item.key)
-                                        .map((item) => item.field),
-                                );
+                                    entity,
+                                )
+                                    .filter((item) => item.key)
+                                    .map((item) => item.field);
                                 Logger.debug(`${index + 1} / ${rows.length}`);
                                 insertResult = await this.insertRowData(
                                     doc,
