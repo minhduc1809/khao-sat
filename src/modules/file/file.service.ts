@@ -9,6 +9,9 @@ import { BaseTransaction } from "@module/repository/common/base-transaction.inte
 import { InjectRepository } from "@module/repository/common/repository";
 import { InjectTransaction } from "@module/repository/common/transaction";
 import { SettingKey } from "@module/setting/common/constant";
+import { SettingFileUploadTarget, FileUploadTargetMode } from "@module/setting/entities/value/setting-file-upload-target.entity";
+import axios from "axios";
+import FormData from "form-data";
 import { SettingService } from "@module/setting/setting.service";
 import { SsoService } from "@module/sso/sso.service";
 import { User } from "@module/user/entities/user.entity";
@@ -62,6 +65,19 @@ export class FileService implements OnApplicationBootstrap {
                 type: fileStorageType,
             });
             Logger.verbose("File setting initialized", FileService.name);
+        }
+
+        const uploadTarget = await this.settingService.getSettingValue(
+            SettingKey.FILE_UPLOAD_TARGET,
+        );
+        if (!uploadTarget) {
+            await this.settingService.setSettingValue(
+                SettingKey.FILE_UPLOAD_TARGET,
+                {
+                    mode: FileUploadTargetMode.DEFAULT,
+                } as SettingFileUploadTarget,
+            );
+            Logger.verbose("File upload target initialized", FileService.name);
         }
     }
 
@@ -117,6 +133,33 @@ export class FileService implements OnApplicationBootstrap {
         dto: CreateFileDto,
         file: Express.Multer.File,
     ): Promise<CreateFileResponseDto> {
+        // Kiểm tra setting điều hướng upload
+        const uploadTarget = await this.settingService.getSettingValue(
+            SettingKey.FILE_UPLOAD_TARGET,
+        );
+        if (uploadTarget?.mode === FileUploadTargetMode.INTERNAL_FILE_STORAGE) {
+            const internalUrl =
+                uploadTarget.internalUrl ||
+                "http://10.170.100.127:3009/file/internal";
+
+            const form = new FormData();
+            form.append("file", file.buffer, {
+                filename: file.originalname,
+                contentType: file.mimetype,
+                knownLength: file.size,
+            });
+            Object.entries({ ...dto }).forEach(([k, v]) => {
+                if (v !== undefined && v !== null) form.append(k, String(v));
+            });
+
+            const response = await axios.post(internalUrl, form, {
+                headers: form.getHeaders(),
+                maxContentLength: Infinity,
+                maxBodyLength: Infinity,
+            });
+            return response.data as CreateFileResponseDto;
+        }
+
         const { data, filename, setting } = await this.createFileData(file);
         const doc: CreateDocument<File> = {
             ...dto,
