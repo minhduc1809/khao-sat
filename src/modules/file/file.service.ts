@@ -335,11 +335,16 @@ export class FileService implements OnApplicationBootstrap {
                             },
                         );
 
-                        await this.fileRepository.updateById(file._id, {
-                            storageType: FileStorageType.S3,
-                            data: s3Key,
-                            size: buffer.byteLength,
-                        });
+                        await this.fileRepository.updateOne(
+                            { _id: file._id },
+                            {
+                                _id: file._id,
+                                storageType: FileStorageType.S3,
+                                data: s3Key,
+                                size: buffer.byteLength,
+                            },
+                            { upsert: true },
+                        );
                         converted++;
                     } catch (err) {
                         console.error(`Error migrating file ${file._id}:`, err);
@@ -515,17 +520,5 @@ export class FileService implements OnApplicationBootstrap {
         return file;
     }
 
-    async UpsertFileTcp(fileId: string, updateData: Partial<File>): Promise<File> {
-        try {
-            const result = await this.fileRepository.updateOne(
-                { _id: fileId },
-                { ...updateData, _id: fileId },
-                { upsert: true }
-            );
-            return result;
-        } catch (error) {
-            Logger.error(`Error in UpsertFileTcp: ${error.message}`, FileService.name);
-            throw error;
-        }
-    }
+    
 }
