@@ -267,7 +267,6 @@ export class FileService implements OnApplicationBootstrap {
 
         const limit = pLimit(4);
         let converted = 0;
-        const results: Array<{ id: string; newId?: string; error?: string }> = [];
 
         await Promise.all(
             dbTargets.map((file) =>
@@ -299,9 +298,8 @@ export class FileService implements OnApplicationBootstrap {
                             size: buffer.byteLength,
                         });
                         converted++;
-                        results.push({ id: file._id });
                     } catch (err) {
-                        results.push({ id: file._id, error: String(err) });
+                        console.error(`Error migrating file ${file._id}:`, err);
                     }
                 }),
             ),
@@ -309,8 +307,7 @@ export class FileService implements OnApplicationBootstrap {
 
         return {
             total: dbTargets.length,
-            converted,
-            results,
+            success: converted,
         };
     }
     
@@ -477,25 +474,12 @@ export class FileService implements OnApplicationBootstrap {
 
     async UpsertFileTcp(fileId: string, updateData: Partial<File>): Promise<File> {
         try {
-           
-            const existingFile = await this.fileRepository.getById(fileId);
-            
-            if (existingFile) {
-               
-                const updatedFile = await this.fileRepository.updateById(fileId, updateData);
-                if (!updatedFile) {
-                    throw ApiError.NotFound("error-file-not-found");
-                }
-                return updatedFile;
-            } else {
-               
-                const createData: CreateDocument<File> = {
-                    _id: fileId,
-                    ...updateData,
-                };
-                const newFile = await this.fileRepository.create(createData);
-                return newFile;
-            }
+            const result = await this.fileRepository.updateOne(
+                { _id: fileId },
+                { ...updateData, _id: fileId },
+                { upsert: true }
+            );
+            return result;
         } catch (error) {
             Logger.error(`Error in UpsertFileTcp: ${error.message}`, FileService.name);
             throw error;
