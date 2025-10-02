@@ -14,7 +14,7 @@ export class FileInternalController {
     }
 
 
-    @MessagePattern("file/upsert", Transport.TCP)
+    @MessagePattern("file/migrate", Transport.TCP)
     async migrateDataTcp() {
         return this.fileService.migrateDbToS3();
     }
