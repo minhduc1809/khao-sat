@@ -266,20 +266,6 @@ export class FileService implements OnApplicationBootstrap {
         });
 
         const limit = pLimit(4);
-        const internalUser: User = {
-            _id: "internal",
-            username: "internal",
-            firstname: "",
-            lastname: "",
-            fullname: "internal",
-            email: "",
-            phone: "",
-            password: "",
-            active: true,
-            createdAt: null,
-            updatedAt: null,
-        } as unknown as User;
-
         let converted = 0;
         const results: Array<{ id: string; newId?: string; error?: string }> = [];
 
@@ -290,32 +276,30 @@ export class FileService implements OnApplicationBootstrap {
                         const buffer = Buffer.from(file.data, "base64");
                         const mimetype = file.mimetype;
                         const filename = file.name;
-                        const fakeMulterFile = {
-                            fieldname: "file",
-                            originalname: filename,
-                            encoding: "7bit",
-                            mimetype,
-                            size: buffer.byteLength,
-                            buffer,
-                            stream: null,
-                            destination: "",
-                            filename: filename,
-                            path: "",
-                        } as unknown as Express.Multer.File;
 
-                        const res = await this.create(
-                            internalUser,
-                            { scope: file.scope } as unknown as CreateFileDto,
-                            fakeMulterFile,
+                        // Upload file lên S3
+                        const { bucket } = this.configService.get("minio", {
+                            infer: true,
+                        });
+                        const s3Key = `${Date.now()}_${v4()}${extname(filename).toLowerCase()}`;
+                        
+                        await this.minioClient.putObject(
+                            bucket,
+                            s3Key,
+                            buffer,
+                            buffer.byteLength,
+                            {
+                                filename: encodeURIComponent(filename),
+                            },
                         );
 
                         await this.fileRepository.updateById(file._id, {
                             storageType: FileStorageType.S3,
-                            data: (res.file as any)._id,
+                            data: s3Key,
                             size: buffer.byteLength,
                         });
                         converted++;
-                        results.push({ id: file._id, newId: (res.file as any)._id });
+                        results.push({ id: file._id });
                     } catch (err) {
                         results.push({ id: file._id, error: String(err) });
                     }
