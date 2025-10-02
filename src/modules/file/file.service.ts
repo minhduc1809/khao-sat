@@ -74,20 +74,6 @@ export class FileService implements OnApplicationBootstrap {
         )}`;
     }
 
-    private async resolveS3ObjectKey(file: File): Promise<{ objectKey: string; refFile?: File }> {
-        // Nếu data là id của record khác, deref để lấy object key
-        try {
-            const ref = await this.fileRepository.getById(file.data as unknown as string);
-            if (ref && ref.storageType === FileStorageType.S3 && ref.data) {
-                return { objectKey: ref.data, refFile: ref };
-            }
-        } catch (_) {
-            // ignore
-        }
-        // Fallback: data chính là object key
-        return { objectKey: file.data, refFile: undefined };
-    }
-
     private async createFileData(file: Express.Multer.File) {
         const setting = await this.settingService.getSettingValue(
             SettingKey.FILE_STORAGE,
@@ -222,8 +208,10 @@ export class FileService implements OnApplicationBootstrap {
                     const { bucket } = this.configService.get("minio", {
                         infer: true,
                     });
-                    const { objectKey } = await this.resolveS3ObjectKey(file);
-                    const stream = await this.minioClient.getObject(bucket, objectKey);
+                    const stream = await this.minioClient.getObject(
+                        bucket,
+                        file.data,
+                    );
                     res.setHeader("Content-Type", file.mimetype);
                     return stream.pipe(res);
                 } else {
@@ -247,8 +235,10 @@ export class FileService implements OnApplicationBootstrap {
                 const { bucket } = this.configService.get("minio", {
                     infer: true,
                 });
-                const { objectKey } = await this.resolveS3ObjectKey(file);
-                const stream = await this.minioClient.getObject(bucket, objectKey);
+                const stream = await this.minioClient.getObject(
+                    bucket,
+                    file.data,
+                );
                 const chunks = [];
                 for await (const chunk of stream) {
                     chunks.push(chunk);
@@ -372,20 +362,19 @@ export class FileService implements OnApplicationBootstrap {
                             const { bucket } = this.configService.get("minio", {
                                 infer: true,
                             });
-                            const { objectKey, refFile } = await this.resolveS3ObjectKey(
-                                file,
-                            );
+                            const filedata = await this.fileRepository
+                                .getById(file._id, { select: { data: 1 } })
+                                .then((item) => item?.data);
                             await this.minioClient.putObject(
                                 bucket,
-                                objectKey,
+                                filedata,
                                 compressData.buffer,
                                 compressData.buffer.byteLength,
                                 {
                                     filename: encodeURIComponent(file.name),
                                 },
                             );
-                            const targetId = refFile ? refFile._id : file._id;
-                            await this.fileRepository.updateById(targetId, {
+                            await this.fileRepository.updateById(file._id, {
                                 compressed: true,
                                 size: compressData.buffer.byteLength,
                             });
