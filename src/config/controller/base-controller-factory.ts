@@ -321,16 +321,14 @@ export function BaseControllerFactory<E extends BaseEntity>(
             @Query() query: unknown,
             @Param() params: unknown,
         ) {
-            const importFields = EntityDefinition.getImportDefinition(
-                entity,
-            ).map((def) => def.field);
+            const importFields = EntityDefinition.getImportFields(entity);
             const RowClass = PickType(
                 config.import?.dto || entity,
                 importFields as any,
             );
             return this.service
                 .getImportService()
-                .insertImport(user, dto, RowClass, {
+                .insertImport(user, dto, RowClass, entity, {
                     dryRun: true,
                     query,
                     params,
@@ -357,7 +355,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
             );
             return this.service
                 .getImportService()
-                .insertImport(user, dto, RowClass, {
+                .insertImport(user, dto, RowClass, entity, {
                     dryRun: false,
                     query,
                     params,

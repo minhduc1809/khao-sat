@@ -1,7 +1,14 @@
 import { StrObjectId } from "@common/constant";
 import { DataPartition } from "@module/data-partition/entities/data-partition.entity";
 import { Entity } from "@module/repository";
-import { Column, DataType, Model, Table } from "sequelize-typescript";
+import {
+    BelongsTo,
+    Column,
+    DataType,
+    ForeignKey,
+    Model,
+    Table,
+} from "sequelize-typescript";
 
 @Table({ tableName: Entity.DATA_PARTITION })
 export class DataPartitionModel
@@ -13,6 +20,16 @@ export class DataPartitionModel
 
     @Column({ allowNull: false, unique: true })
     ma: string;
+
+    @Column({})
+    @ForeignKey(() => DataPartitionModel)
+    parentCode?: string;
+
+    @BelongsTo(() => DataPartitionModel, {
+        targetKey: "ma",
+        foreignKey: "parentCode",
+    })
+    parent?: DataPartition;
 
     @Column({ type: DataType.TEXT, allowNull: false })
     name: string;

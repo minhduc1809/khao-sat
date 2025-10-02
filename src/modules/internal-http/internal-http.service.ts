@@ -1,0 +1,43 @@
+import { Configuration } from "@config/configuration";
+import { HttpService } from "@nestjs/axios";
+import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { Method } from "axios";
+import { lastValueFrom } from "rxjs";
+import { InternalHttpClients } from "./common/constant";
+
+@Injectable()
+export class InternalHttpService {
+    constructor(
+        private httpService: HttpService,
+        private readonly configService: ConfigService<Configuration>,
+    ) {}
+
+    async request(
+        client: (typeof InternalHttpClients)[number],
+        method: Method,
+        endpoint: string,
+        options: {
+            params?: Record<string, unknown>;
+            body: Record<string, unknown>;
+            header?: Record<string, string>;
+        },
+    ) {
+        const httpConfig = this.configService.get("internal.http", {
+            infer: true,
+        })?.[client];
+        const apiKey =
+            httpConfig?.apiKey ||
+            this.configService.get("server.gwApiKey", { infer: true });
+        const url = `${httpConfig?.address}/${endpoint}`;
+        return lastValueFrom(
+            this.httpService.request({
+                method,
+                url,
+                data: options.body,
+                params: options.params,
+                headers: { ...options.header, "x-gw-api-key": apiKey },
+            }),
+        );
+    }
+}

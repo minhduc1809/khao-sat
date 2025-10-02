@@ -1,9 +1,7 @@
 import { Configuration, Environment } from "@config/configuration";
-import { DATA_PARTITION_FIELD } from "@module/data-partition/common/constant";
 import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import pLimit from "p-limit";
-import { DataTypes, Op } from "sequelize";
 import { Sequelize } from "sequelize-typescript";
 
 @Injectable()
@@ -18,7 +16,6 @@ export class SequelizeService implements OnModuleInit {
         if (env !== Environment.PRODUCTION) {
             await this.removeDuplicatedConstraints("f");
             await this.removeDuplicatedConstraints("u");
-            await this.addDataPartitionCode();
         }
     }
 
@@ -104,45 +101,5 @@ export class SequelizeService implements OnModuleInit {
                 SequelizeService.name,
             );
         }
-    }
-
-    async addDataPartitionCode() {
-        const limit = pLimit(16);
-        const queryInterface = this.sequelize.getQueryInterface();
-        await Promise.all(
-            Object.values(this.sequelize.models).map((model) =>
-                limit(async () => {
-                    const attributes = model.getAttributes();
-                    if (!(DATA_PARTITION_FIELD in attributes)) {
-                        await queryInterface.addColumn(
-                            model.tableName,
-                            DATA_PARTITION_FIELD,
-                            {
-                                type: DataTypes.STRING,
-                                allowNull: true,
-                            },
-                        );
-                    }
-
-                    const indexes = (await queryInterface.showIndex(
-                        model.tableName,
-                    )) as unknown as any[];
-                    const indexName = `${model.tableName}_data_partition_code`;
-                    if (!indexes.some((item) => item.name === indexName)) {
-                        await queryInterface.addIndex(model.tableName, {
-                            name: indexName,
-                            fields: [DATA_PARTITION_FIELD],
-                            where: {
-                                [DATA_PARTITION_FIELD]: { [Op.not]: null },
-                            },
-                        });
-                    }
-                    Logger.verbose(
-                        `Initialized Data Partition Code: ${model.tableName}`,
-                        SequelizeService.name,
-                    );
-                }),
-            ),
-        );
     }
 }

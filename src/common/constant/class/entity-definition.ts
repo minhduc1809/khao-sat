@@ -111,6 +111,13 @@ class EntityDefinitionLoader {
         });
         return res.length > 0 ? res : undefined;
     }
+
+    getImportFields(entity: Type) {
+        const importFields = EntityDefinition.getImportDefinition(entity).map(
+            (def) => def.field,
+        );
+        return importFields;
+    }
 }
 
 const EntityDefinition: EntityDefinitionLoader =

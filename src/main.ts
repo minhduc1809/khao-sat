@@ -1,7 +1,6 @@
 import tracer from "@config/traces";
 
 import { Configuration, getEnv } from "@config/configuration";
-import { TcpSocket } from "@config/tcp/tcp-socket";
 import { getServerGrpcConfig } from "@module/microservice/grpc/common/constant";
 import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -185,8 +184,7 @@ async function bootstrap() {
             host: tcp.host,
             port: tcp.port,
             retryAttempts: 5,
-            retryDelay: 64,
-            socketClass: TcpSocket,
+            retryDelay: 1000,
         },
     });
     await app.startAllMicroservices();

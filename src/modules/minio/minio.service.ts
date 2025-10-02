@@ -22,7 +22,7 @@ export class MinioService implements OnModuleInit {
         try {
             const exists = await this.minioClient.bucketExists(bucket);
             if (exists) {
-                this.logger.warn(`Bucket "${bucket}" initialized`);
+                this.logger.verbose(`Bucket "${bucket}" initialized`);
             } else {
                 await this.minioClient.makeBucket(bucket, region);
                 this.logger.verbose(`Bucket "${bucket}" created`);

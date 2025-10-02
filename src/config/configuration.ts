@@ -1,4 +1,5 @@
 import { FileStorageType } from "@module/file/common/constant";
+import { InternalHttpClients } from "@module/internal-http/common/constant";
 import { TcpClients } from "@module/microservice/tcp/tcp-client.provider";
 import { Logger } from "@nestjs/common";
 import { Region } from "minio";
@@ -55,6 +56,14 @@ export interface Configuration {
         };
         rabbitMQ: {
             url: string;
+        };
+    };
+    internal: {
+        http: {
+            [client in (typeof InternalHttpClients)[number]]: {
+                address?: string;
+                apiKey?: string;
+            };
         };
     };
     jwt: {
@@ -256,10 +265,17 @@ export default (): Configuration => {
             "env,host,os",
         ),
     };
+    const internalHttp: Configuration["internal"]["http"] = {
+        core: {
+            address: getEnv("CORE_INTERNAL_HTTP_ADDRESS"),
+            apiKey: getEnv("CORE_INTERNAL_HTTP_API_KEY"),
+        },
+    };
 
     return {
         server,
         microservice,
+        internal: { http: internalHttp },
         jwt,
         mongodb,
         sql,
