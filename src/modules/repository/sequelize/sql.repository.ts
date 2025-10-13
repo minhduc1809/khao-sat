@@ -413,7 +413,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             });
         } else {
             const doc = await this.model.findOne({
-                where: finalCondition,
+                where: finalSqlCondition,
                 transaction: query.transaction,
                 order: SqlUtil.getOrder(query.sort),
             });
