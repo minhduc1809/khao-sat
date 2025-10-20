@@ -1,3 +1,4 @@
+import { PopulationDto } from "@common/dto/population.dto";
 import { applyDecorators } from "@nestjs/common";
 import { Prop } from "@nestjs/mongoose";
 import { compare, hash } from "bcryptjs";
@@ -5,6 +6,7 @@ import { Response } from "express";
 import { Types } from "mongoose";
 import { Op } from "sequelize";
 import { Column } from "sequelize-typescript";
+import { ArrayEntityKeyOf } from "./type";
 
 export type ObjectID = Types.ObjectId;
 export const ObjectID = Types.ObjectId;
@@ -159,3 +161,20 @@ export enum DPQueryScope {
     // Current to root
     ROOT_PATH = "root_path",
 }
+
+export const convertArrayToPopulate = <E = any>(
+    array: ArrayEntityKeyOf<E>,
+    i = 0,
+): PopulationDto<E>[] => {
+    if (i + 1 < array.length - 1) {
+        const res: PopulationDto<E>[] = [
+            {
+                path: array[i],
+                population: convertArrayToPopulate(array, i + 1) as any[],
+            },
+        ];
+        return res;
+    } else {
+        return [];
+    }
+};

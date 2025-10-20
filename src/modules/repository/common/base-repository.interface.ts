@@ -114,6 +114,9 @@ export interface BaseRepository<E extends BaseEntity, T = any> {
     getDataPartitionCondition(
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ): QueryCondition<E>;
+    getDataPartitionPopulate(
+        options: Pick<CommonQueryDto, "enableDataPartition">,
+    ): PopulationDto<E>[];
 
     create(
         document: CreateDocument<E>,
