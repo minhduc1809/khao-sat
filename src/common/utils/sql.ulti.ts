@@ -14,6 +14,7 @@ import {
     UpdateOperator,
 } from "@module/repository/common/base-repository.interface";
 import { Type } from "@nestjs/common";
+import _ from "lodash";
 import { FilterQuery } from "mongoose";
 import {
     FindOptions,
