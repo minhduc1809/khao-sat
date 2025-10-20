@@ -1,4 +1,5 @@
 import {
+    convertArrayToPopulate,
     CountQuery,
     CreateQuery,
     DeleteByIdQuery,
@@ -129,6 +130,26 @@ export abstract class MongoRepository<E extends BaseEntity>
             }
         }
         return {};
+    }
+
+    getDataPartitionPopulate(
+        options: Pick<CommonQueryDto, "enableDataPartition">,
+    ) {
+        if (!options?.enableDataPartition === false) {
+            return [];
+        }
+        const key = this.option.dataPartition?.mapping || DATA_PARTITION_FIELD;
+        switch (typeof key) {
+            case "string": {
+                return [];
+            }
+            case "object": {
+                if (Array.isArray(key)) {
+                    return convertArrayToPopulate(key);
+                }
+                return [];
+            }
+        }
     }
 
     async create(
