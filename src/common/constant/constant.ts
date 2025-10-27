@@ -166,7 +166,7 @@ export const convertArrayToPopulate = <E = any>(
     array: ArrayEntityKeyOf<E>,
     i = 0,
 ): PopulationDto<E>[] => {
-    if (i + 1 < array.length - 1) {
+    if (i + 1 < array.length) {
         const res: PopulationDto<E>[] = [
             {
                 path: array[i],
