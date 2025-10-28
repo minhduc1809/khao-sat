@@ -396,9 +396,11 @@ export abstract class SqlRepository<E extends BaseEntity>
                 transaction: query.transaction,
             });
         } else {
+            const population = this.getDataPartitionPopulate(query);
             const doc = await this.model.findOne({
                 where: { _id: id as any },
                 transaction: query.transaction,
+                include: SqlUtil.getIncludeable(population),
             });
             if (doc) {
                 res = await doc.update(update, {
@@ -441,10 +443,12 @@ export abstract class SqlRepository<E extends BaseEntity>
                 transaction: query.transaction,
             });
         } else {
+            const population = this.getDataPartitionPopulate(query);
             const doc = await this.model.findOne({
                 where: finalSqlCondition,
                 transaction: query.transaction,
                 order: SqlUtil.getOrder(query.sort),
+                include: SqlUtil.getIncludeable(population),
             });
             if (doc) {
                 res = await doc.update(update, {
@@ -490,10 +494,11 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<E> {
         const partitionCondition = this.getDataPartitionCondition(query);
         const condition = { _id: id, ...partitionCondition } as any;
-
+        const population = this.getDataPartitionPopulate(query);
         const res = await this.model.findOne({
             where: condition,
             transaction: query?.transaction,
+            include: SqlUtil.getIncludeable(population),
         });
         if (res) {
             await res.destroy({
@@ -518,10 +523,12 @@ export abstract class SqlRepository<E extends BaseEntity>
             finalCondition,
             query?.filters,
         );
+        const population = this.getDataPartitionPopulate(query);
         const res = await this.model.findOne({
             where: finalSqlCondition,
             order: SqlUtil.getOrder(query?.sort),
             transaction: query?.transaction,
+            include: SqlUtil.getIncludeable(population),
         });
         if (res) {
             await res.destroy({ transaction: query?.transaction });
