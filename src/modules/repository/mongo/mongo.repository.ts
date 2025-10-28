@@ -55,7 +55,9 @@ export abstract class MongoRepository<E extends BaseEntity>
     getDataPartitionRecord(
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ): Record<string, string> {
-        if (options?.enableDataPartition === false) {
+        const enable =
+            options?.enableDataPartition ?? this.cps.dpiService.isEnabled();
+        if (enable) {
             return {};
         }
         const dataPartition = this.cps.dpiService.getClsDataPartition();
@@ -79,7 +81,9 @@ export abstract class MongoRepository<E extends BaseEntity>
     getDataPartitionCondition(
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ): QueryCondition<E> {
-        if (options?.enableDataPartition === false) {
+        const enable =
+            options?.enableDataPartition ?? this.cps.dpiService.isEnabled();
+        if (enable) {
             return {};
         }
         const dataPartition = this.cps.dpiService.getClsDataPartition();
@@ -135,7 +139,9 @@ export abstract class MongoRepository<E extends BaseEntity>
     getDataPartitionPopulate(
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ) {
-        if (!options?.enableDataPartition === false) {
+        const enable =
+            options?.enableDataPartition ?? this.cps.dpiService.isEnabled();
+        if (enable) {
             return [];
         }
         const key = this.option.dataPartition?.mapping || DATA_PARTITION_FIELD;

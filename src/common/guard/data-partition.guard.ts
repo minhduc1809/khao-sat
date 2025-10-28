@@ -35,6 +35,7 @@ export class DataPartitionGuard implements CanActivate {
                 context.getClass(),
             ) ??
             false;
+        this.clsService.set("enableDataPartition", enableDataPartition);
         if (!enableDataPartition) {
             return true;
         }
