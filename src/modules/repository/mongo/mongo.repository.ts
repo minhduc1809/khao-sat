@@ -57,7 +57,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     ): Record<string, string> {
         const enable =
             options?.enableDataPartition ?? this.cps.dpiService.isEnabled();
-        if (enable) {
+        if (enable === false) {
             return {};
         }
         const dataPartition = this.cps.dpiService.getClsDataPartition();
@@ -83,7 +83,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     ): QueryCondition<E> {
         const enable =
             options?.enableDataPartition ?? this.cps.dpiService.isEnabled();
-        if (enable) {
+        if (enable === false) {
             return {};
         }
         const dataPartition = this.cps.dpiService.getClsDataPartition();
@@ -141,7 +141,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     ) {
         const enable =
             options?.enableDataPartition ?? this.cps.dpiService.isEnabled();
-        if (enable) {
+        if (enable === false) {
             return [];
         }
         const key = this.option.dataPartition?.mapping || DATA_PARTITION_FIELD;
