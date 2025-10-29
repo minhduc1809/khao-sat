@@ -30,6 +30,7 @@ import {
     combineConditions,
     DATA_PARTITION_FIELD,
 } from "@module/data-partition/common/constant";
+import { DpConfig } from "@module/data-partition/common/type";
 import {
     BaseCommandOption,
     BaseQueryOption,
@@ -40,23 +41,40 @@ import {
 } from "@module/repository/common/base-repository.interface";
 import { Inject, Type } from "@nestjs/common";
 import { ClientSession, FilterQuery, Model } from "mongoose";
+import { EntityValue } from "..";
 
 export abstract class MongoRepository<E extends BaseEntity>
     implements BaseRepository<E, ClientSession>
 {
     @Inject(CommonProviderService)
     public readonly cps: CommonProviderService;
+    private dpConfig: DpConfig;
+    private entity: EntityValue;
 
     constructor(
         private readonly model: Model<E>,
         private readonly option: BaseRepositoryOption<E> = {},
     ) {}
 
+    getEntity(): EntityValue {
+        return this.entity;
+    }
+    setEntity(entity: EntityValue) {
+        this.entity = entity;
+    }
+    getDpConfig(): DpConfig {
+        return this.dpConfig;
+    }
+    setDpConfig(dpConfig: DpConfig): void {
+        this.dpConfig = dpConfig;
+    }
+
     getDataPartitionRecord(
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ): Record<string, string> {
         const enable =
-            options?.enableDataPartition ?? this.cps.dpiService.isEnabled();
+            options?.enableDataPartition ??
+            this.cps.isDpEnable(this.getDpConfig());
         if (enable === false) {
             return {};
         }
@@ -82,7 +100,8 @@ export abstract class MongoRepository<E extends BaseEntity>
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ): QueryCondition<E> {
         const enable =
-            options?.enableDataPartition ?? this.cps.dpiService.isEnabled();
+            options?.enableDataPartition ??
+            this.cps.isDpEnable(this.getDpConfig());
         if (enable === false) {
             return {};
         }
@@ -140,7 +159,8 @@ export abstract class MongoRepository<E extends BaseEntity>
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ) {
         const enable =
-            options?.enableDataPartition ?? this.cps.dpiService.isEnabled();
+            options?.enableDataPartition ??
+            this.cps.isDpEnable(this.getDpConfig());
         if (enable === false) {
             return [];
         }
