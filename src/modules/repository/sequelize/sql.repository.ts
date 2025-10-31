@@ -370,7 +370,9 @@ export abstract class SqlRepository<E extends BaseEntity>
             conditions,
             partitionCondition,
         );
-        const { transaction, filters, population } = query || {};
+        query ||= {};
+        const { transaction, filters } = query;
+        const population = query.population || [];
         population.push(...this.getDataPartitionPopulate(query));
         const distintField = "_distinct_field";
         const attributes: FindAttributeOptions = [
