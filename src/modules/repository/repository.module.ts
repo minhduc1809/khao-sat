@@ -17,6 +17,7 @@ import MongooseModel from "./mongo/mongoose-model";
         MongooseModel,
         ...MongooseSchemaProvider,
         // SequelizeModule,
+        // SequelizeService,
     ],
 })
 export class RepositoryModule {}

@@ -25,7 +25,10 @@ import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { PageableDto } from "@common/dto/pageable.dto";
 import { PopulationDto } from "@common/dto/population.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
+import { CommonProviderService } from "@module/common-provider/common-provider.service";
+import { DpConfig } from "@module/data-partition/common/type";
 import { Type } from "@nestjs/common";
+import { EntityValue } from "..";
 
 export type PartialKeyOf<E> = keyof E | (string & {});
 
@@ -108,12 +111,23 @@ export type BaseCommandOption<T> = {
 };
 
 export interface BaseRepository<E extends BaseEntity, T = any> {
+    cps: CommonProviderService;
+
+    getEntity(): EntityValue;
+    setEntity(entity: EntityValue): void;
+
+    getDpConfig(): DpConfig;
+    setDpConfig(dpConfig: DpConfig): void;
+
     getDataPartitionRecord(
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ): Record<string, string>;
     getDataPartitionCondition(
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ): QueryCondition<E>;
+    getDataPartitionPopulate(
+        options: Pick<CommonQueryDto, "enableDataPartition">,
+    ): PopulationDto<E>[];
 
     create(
         document: CreateDocument<E>,

@@ -1,4 +1,5 @@
 import {
+    convertArrayToPopulate,
     CountQuery,
     CreateQuery,
     DeleteByIdQuery,
@@ -28,7 +29,11 @@ import { BaseEntity } from "@common/interface/base-entity.interface";
 import { ObjectUtil } from "@common/utils/object.util";
 import { SqlUtil } from "@common/utils/sql.ulti";
 import { CommonProviderService } from "@module/common-provider/common-provider.service";
-import { DATA_PARTITION_FIELD } from "@module/data-partition/common/constant";
+import {
+    combineConditions,
+    DATA_PARTITION_FIELD,
+} from "@module/data-partition/common/constant";
+import { DpConfig } from "@module/data-partition/common/type";
 import { Inject, Type } from "@nestjs/common";
 import {
     BaseError,
@@ -41,6 +46,7 @@ import {
     ValidationError,
 } from "sequelize";
 import { Model, ModelCtor } from "sequelize-typescript";
+import { EntityValue } from "..";
 import {
     BaseCommandOption,
     BaseQueryOption,
@@ -55,16 +61,34 @@ export abstract class SqlRepository<E extends BaseEntity>
 {
     @Inject(CommonProviderService)
     public readonly cps: CommonProviderService;
+    private dpConfig: DpConfig;
+    private entity: EntityValue;
 
     constructor(
         private readonly model: ModelCtor<Model<E>>,
         private readonly option: BaseRepositoryOption<E> = {},
     ) {}
 
+    getEntity(): EntityValue {
+        return this.entity;
+    }
+    setEntity(entity: EntityValue) {
+        this.entity = entity;
+    }
+    getDpConfig(): DpConfig {
+        return this.dpConfig;
+    }
+    setDpConfig(dpConfig: DpConfig): void {
+        this.dpConfig = dpConfig;
+    }
+
     getDataPartitionRecord(
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ): Record<string, string> {
-        if (options?.enableDataPartition === false) {
+        const enable =
+            options?.enableDataPartition ??
+            this.cps.isDpEnable(this.getDpConfig());
+        if (enable === false) {
             return {};
         }
         const dataPartition = this.cps.dpiService.getClsDataPartition();
@@ -83,7 +107,10 @@ export abstract class SqlRepository<E extends BaseEntity>
     getDataPartitionCondition(
         options: Pick<CommonQueryDto, "enableDataPartition">,
     ): QueryCondition<E> {
-        if (options?.enableDataPartition === false) {
+        const enable =
+            options?.enableDataPartition ??
+            this.cps.isDpEnable(this.getDpConfig());
+        if (enable === false) {
             return {};
         }
         const dataPartition = this.cps.dpiService.getClsDataPartition();
@@ -101,6 +128,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                     if (Array.isArray(key)) {
                         filterKey = `$${key.join(".")}$`;
                     }
+                    break;
                 }
             }
             if (filterKey) {
@@ -136,6 +164,29 @@ export abstract class SqlRepository<E extends BaseEntity>
         return {};
     }
 
+    getDataPartitionPopulate(
+        options: Pick<CommonQueryDto, "enableDataPartition">,
+    ) {
+        const enable =
+            options?.enableDataPartition ??
+            this.cps.isDpEnable(this.getDpConfig());
+        if (enable === false) {
+            return [];
+        }
+        const key = this.option.dataPartition?.mapping || DATA_PARTITION_FIELD;
+        switch (typeof key) {
+            case "string": {
+                return [];
+            }
+            case "object": {
+                if (Array.isArray(key)) {
+                    return convertArrayToPopulate(key);
+                }
+                return [];
+            }
+        }
+    }
+
     async create(
         document: CreateDocument<E>,
         query?: CreateQuery<E> & BaseCommandOption<Transaction>,
@@ -165,9 +216,10 @@ export abstract class SqlRepository<E extends BaseEntity>
         id: string,
         query?: GetByIdQuery<E> & BaseQueryOption<Transaction>,
     ): Promise<E> {
-        const include = SqlUtil.getIncludeable(
-            query?.population || this.option?.populate?.getById,
-        );
+        const population =
+            query?.population || this.option?.populate?.getById || [];
+        population.push(...this.getDataPartitionPopulate(query));
+        const include = SqlUtil.getIncludeable(population);
         const partitionCondition = this.getDataPartitionCondition(query);
         const condition = { _id: id, ...partitionCondition } as any;
         const attributes = SqlUtil.getAttributes(query?.select, include);
@@ -186,15 +238,19 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<E> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
-        const include = SqlUtil.getIncludeable(
-            query?.population || this.option?.populate?.getOne,
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
         );
+        const population =
+            query?.population || this.option?.populate?.getOne || [];
+        population.push(...this.getDataPartitionPopulate(query));
+        const include = SqlUtil.getIncludeable(population);
         const attributes = SqlUtil.getAttributes(query?.select, include);
         const res = await this.model.findOne({
             include,
             attributes,
-            where: SqlUtil.getCondition(conditions, query?.filters),
+            where: SqlUtil.getCondition(finalCondition, query?.filters),
             order: SqlUtil.getOrder(query?.sort),
             transaction: query?.transaction,
         });
@@ -207,13 +263,17 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<E[]> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
-        const include = SqlUtil.getIncludeable(
-            query?.population || this.option?.populate?.getMany,
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
         );
+        const population =
+            query?.population || this.option?.populate?.getMany || [];
+        population.push(...this.getDataPartitionPopulate(query));
+        const include = SqlUtil.getIncludeable(population);
         const attributes = SqlUtil.getAttributes(query?.select, include);
         const res = await this.model.findAll({
-            where: SqlUtil.getCondition(conditions, query?.filters),
+            where: SqlUtil.getCondition(finalCondition, query?.filters),
             include,
             attributes,
             order: SqlUtil.getOrder(query?.sort),
@@ -228,14 +288,19 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<PageableDto<E>> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
-        const populate = query?.population || this.option?.populate?.getPage;
-        const include = SqlUtil.getIncludeable(populate);
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
+        );
+        const population =
+            query?.population || this.option?.populate?.getPage || [];
+        population.push(...this.getDataPartitionPopulate(query));
+        const include = SqlUtil.getIncludeable(population);
         const attributes = SqlUtil.getAttributes(query?.select, include);
         const [rows, count] = await Promise.all([
             await this.model
                 .findAll({
-                    where: SqlUtil.getCondition(conditions, query?.filters),
+                    where: SqlUtil.getCondition(finalCondition, query?.filters),
                     include,
                     attributes,
                     offset: query?.skip,
@@ -245,8 +310,8 @@ export abstract class SqlRepository<E extends BaseEntity>
                 })
                 .then((list) => list.map((row) => row.toJSON())),
             await this.model.count({
-                where: SqlUtil.getCondition(conditions, query?.filters),
-                include: SqlUtil.getIncludeable(populate),
+                where: SqlUtil.getCondition(finalCondition, query?.filters),
+                include,
                 transaction: query?.transaction,
                 col: this.model.primaryKeyAttribute,
                 distinct: true,
@@ -261,19 +326,23 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): AsyncGenerator<E[], E[], string> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
+        );
         let previousId: string;
         while (true) {
             if (previousId) {
-                Object.assign(conditions, { _id: { [Op.gt]: previousId } });
+                Object.assign(finalCondition, { _id: { [Op.gt]: previousId } });
             }
-            const include = SqlUtil.getIncludeable(
-                query?.population || this.option?.populate?.getBatch,
-            );
+            const population =
+                query?.population || this.option?.populate?.getBatch || [];
+            population.push(...this.getDataPartitionPopulate(query));
+            const include = SqlUtil.getIncludeable(population);
             const attributes = SqlUtil.getAttributes(query?.select, include);
             const res = await this.model
                 .findAll({
-                    where: conditions,
+                    where: finalCondition,
                     include,
                     attributes,
                     limit: query?.limit,
@@ -297,9 +366,14 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<Type[]> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
-        const { transaction, filters, population } = query || {};
-        const finalCondition = SqlUtil.getCondition(conditions, filters);
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
+        );
+        query ||= {};
+        const { transaction, filters } = query;
+        const population = query.population || [];
+        population.push(...this.getDataPartitionPopulate(query));
         const distintField = "_distinct_field";
         const attributes: FindAttributeOptions = [
             [fn("DISTINCT", col(field)), distintField],
@@ -309,7 +383,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         }
         return this.model
             .findAll({
-                where: finalCondition,
+                where: SqlUtil.getCondition(finalCondition, filters),
                 transaction,
                 include: SqlUtil.getIncludeable(population),
                 attributes,
@@ -350,9 +424,11 @@ export abstract class SqlRepository<E extends BaseEntity>
                 transaction: query.transaction,
             });
         } else {
+            const population = this.getDataPartitionPopulate(query);
             const doc = await this.model.findOne({
                 where: { _id: id as any },
                 transaction: query.transaction,
+                include: SqlUtil.getIncludeable(population),
             });
             if (doc) {
                 res = await doc.update(update, {
@@ -373,27 +449,34 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<E> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
+        );
         query = query || {};
         query.new = query.new ?? true;
         update = SqlUtil.getUpdate(update);
         let res: Model<E, E>;
-        const finalCondition = SqlUtil.getCondition<E>(
-            conditions,
+        const finalSqlCondition = SqlUtil.getCondition<E>(
+            finalCondition,
             query.filters,
         );
         if (query.upsert === true) {
-            const doc = Object.assign({}, finalCondition, update) as any;
+            const doc = Object.assign({}, finalSqlCondition, update) as any;
             [res] = await this.model.upsert(doc as any, {
-                conflictFields: Object.keys(finalCondition) as Array<keyof E>,
-                conflictWhere: finalCondition,
+                conflictFields: Object.keys(finalSqlCondition) as Array<
+                    keyof E
+                >,
+                conflictWhere: finalSqlCondition,
                 transaction: query.transaction,
             });
         } else {
+            const population = this.getDataPartitionPopulate(query);
             const doc = await this.model.findOne({
-                where: finalCondition,
+                where: finalSqlCondition,
                 transaction: query.transaction,
                 order: SqlUtil.getOrder(query.sort),
+                include: SqlUtil.getIncludeable(population),
             });
             if (doc) {
                 res = await doc.update(update, {
@@ -415,13 +498,19 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<UpdateManyResult> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
+        );
         query = query || {};
         query.new = query.new ?? true;
         update = SqlUtil.getUpdate(update);
-        const finalCondition = SqlUtil.getCondition(conditions, query.filters);
+        const finalSqlCondition = SqlUtil.getCondition(
+            finalCondition,
+            query.filters,
+        );
         const res = await this.model.update(update, {
-            where: finalCondition,
+            where: finalSqlCondition,
             transaction: query.transaction,
         });
         return { n: res.length, affected: res.length };
@@ -433,10 +522,11 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<E> {
         const partitionCondition = this.getDataPartitionCondition(query);
         const condition = { _id: id, ...partitionCondition } as any;
-
+        const population = this.getDataPartitionPopulate(query);
         const res = await this.model.findOne({
             where: condition,
             transaction: query?.transaction,
+            include: SqlUtil.getIncludeable(population),
         });
         if (res) {
             await res.destroy({
@@ -453,12 +543,20 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<E> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
-        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
+        );
+        const finalSqlCondition = SqlUtil.getCondition(
+            finalCondition,
+            query?.filters,
+        );
+        const population = this.getDataPartitionPopulate(query);
         const res = await this.model.findOne({
-            where: finalCondition,
+            where: finalSqlCondition,
             order: SqlUtil.getOrder(query?.sort),
             transaction: query?.transaction,
+            include: SqlUtil.getIncludeable(population),
         });
         if (res) {
             await res.destroy({ transaction: query?.transaction });
@@ -473,10 +571,16 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<DeleteManyResult> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
-        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
+        );
+        const finalSqlCondition = SqlUtil.getCondition(
+            finalCondition,
+            query?.filters,
+        );
         const res = await this.model.destroy({
-            where: finalCondition,
+            where: finalSqlCondition,
             transaction: query?.transaction,
         });
         return {
@@ -491,11 +595,23 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<boolean> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
-        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
+        );
+
+        const population = query?.population || [];
+
+        population.push(...this.getDataPartitionPopulate(query));
+        const include = SqlUtil.getIncludeable(population);
+        const finalSqlCondition = SqlUtil.getCondition(
+            finalCondition,
+            query?.filters,
+        );
         const res = await this.model.findOne({
-            where: finalCondition,
+            where: finalSqlCondition,
             attributes: { include: ["_id"] },
+            include,
             transaction: query?.transaction,
         });
         return !!res;
@@ -507,12 +623,22 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<number> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
-        const finalCondition = SqlUtil.getCondition(conditions, query?.filters);
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
+        );
+        const finalSqlCondition = SqlUtil.getCondition(
+            finalCondition,
+            query?.filters,
+        );
+
+        const population = query?.population || [];
+        population.push(...this.getDataPartitionPopulate(query));
+        const include = SqlUtil.getIncludeable(population);
         return this.model.count({
-            where: finalCondition,
+            where: finalSqlCondition,
             transaction: query?.transaction,
-            include: SqlUtil.getIncludeable(query?.population),
+            include,
             col: this.model.primaryKeyAttribute,
             distinct: true,
         });
@@ -526,12 +652,18 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<E[]> {
         conditions = conditions || {};
         const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
+        const finalCondition = combineConditions(
+            conditions,
+            partitionCondition,
+        );
         query = query || {};
-        query.population = query.population || this.option.populate?.getExport;
+
+        query.population =
+            query.population || this.option?.populate?.getExport || [];
+        query.population.push(...this.getDataPartitionPopulate(query));
         const finalQuery = SqlUtil.getExportQuery(
             entity,
-            conditions,
+            finalCondition,
             query,
             exportQuery,
         );
@@ -582,8 +714,6 @@ export abstract class SqlRepository<E extends BaseEntity>
     ): Promise<Record<string, E | E[]>> {
         conditions = conditions || {};
         query ??= {};
-        const partitionCondition = this.getDataPartitionCondition(query);
-        Object.assign(conditions, partitionCondition);
         const list = await this.getMany(conditions, query);
         const separator = query.separator || ",";
         return list.reduce<Record<string, E | E[]>>((map, item) => {

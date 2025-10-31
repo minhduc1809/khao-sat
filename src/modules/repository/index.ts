@@ -1,3 +1,5 @@
 import * as Entity from "./common/entity";
 
-export { Entity };
+type EntityValue = (typeof Entity)[keyof typeof Entity];
+
+export { Entity, EntityValue };

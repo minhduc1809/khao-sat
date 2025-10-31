@@ -14,6 +14,7 @@ import {
     UpdateOperator,
 } from "@module/repository/common/base-repository.interface";
 import { Type } from "@nestjs/common";
+import _ from "lodash";
 import { FilterQuery } from "mongoose";
 import {
     FindOptions,
@@ -72,23 +73,26 @@ class SqlUtilLoader {
         population: CommonQueryDto<E>["population"],
     ): Includeable[] {
         population = population || [];
-        return population.map((p) => {
-            const includes = this.getIncludeable(p.population);
-            const where = this.getCondition(p.condition, p.filter);
-            const attributes = this.getAttributes(p.fields, includes);
-            const include: Includeable = {
-                association: p.path as string,
-                include: includes,
-                attributes,
-                where,
-                required: p.required ?? false,
-                separate: p.hasMany,
-            };
-            if (!include.include) {
-                delete include.include;
-            }
-            return include;
-        });
+        return _.uniqBy(
+            population.map((p) => {
+                const includes = this.getIncludeable(p.population);
+                const where = this.getCondition(p.condition, p.filter);
+                const attributes = this.getAttributes(p.fields, includes);
+                const include: Includeable = {
+                    association: p.path as string,
+                    include: includes,
+                    attributes,
+                    where,
+                    required: p.required ?? false,
+                    separate: p.hasMany,
+                };
+                if (!include.include) {
+                    delete include.include;
+                }
+                return include;
+            }),
+            (item) => item.association,
+        );
     }
 
     private getCriteria(value: unknown) {

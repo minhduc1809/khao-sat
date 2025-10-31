@@ -14,7 +14,9 @@ import { UserService } from "./service/user.service";
     providers: [
         UserService,
         UserImportService,
-        RepositoryProvider(Entity.USER, UserMongoRepository),
+        RepositoryProvider(Entity.USER, UserMongoRepository, {
+            dpConfig: { disable: true },
+        }),
         TransactionProvider(MongoTransaction),
     ],
     exports: [UserService],

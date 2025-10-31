@@ -20,4 +20,8 @@ export class DataPartitionInternalService {
     getQueryMode() {
         return this.clsService.get("dataPartitionQueryScope");
     }
+
+    isEnabled() {
+        return this.clsService.get("enableDataPartition");
+    }
 }

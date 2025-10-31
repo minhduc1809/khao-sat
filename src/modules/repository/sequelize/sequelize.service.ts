@@ -2,14 +2,23 @@ import { Configuration, Environment } from "@config/configuration";
 import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import pLimit from "p-limit";
+import { Model, ModelStatic } from "sequelize";
 import { Sequelize } from "sequelize-typescript";
+import { EntityValue } from "..";
 
 @Injectable()
 export class SequelizeService implements OnModuleInit {
+    private tableModelMap: Partial<Record<EntityValue, ModelStatic<Model>>> =
+        {};
+
     constructor(
         private sequelize: Sequelize,
         private readonly configService: ConfigService<Configuration>,
-    ) {}
+    ) {
+        Object.values(sequelize.models).forEach((model) => {
+            this.tableModelMap[model.tableName] = model;
+        });
+    }
 
     async onModuleInit() {
         const env = this.configService.get("server.env", { infer: true });
@@ -101,5 +110,9 @@ export class SequelizeService implements OnModuleInit {
                 SequelizeService.name,
             );
         }
+    }
+
+    async getModelEntity(entity: EntityValue) {
+        return this.tableModelMap[entity];
     }
 }

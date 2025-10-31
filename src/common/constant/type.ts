@@ -58,7 +58,7 @@ export type GetBatchQuery<E extends BaseEntity = any> = Pick<
 
 export type ExistQuery<E extends BaseEntity = any> = Pick<
     CommonQueryDto<E>,
-    "filters" | "enableDataPartition"
+    "filters" | "population" | "enableDataPartition"
 > &
     BaseQueryOption<unknown>;
 
