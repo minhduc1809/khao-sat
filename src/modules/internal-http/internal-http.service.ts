@@ -30,7 +30,6 @@ export class InternalHttpService {
             httpConfig?.apiKey ||
             this.configService.get("server.gwApiKey", { infer: true });
         const url = `${httpConfig?.address}/${endpoint}`;
-        console.log("🚀 ~ InternalHttpService ~ request ~ url:", url);
         return lastValueFrom(
             this.httpService.request({
                 method,
