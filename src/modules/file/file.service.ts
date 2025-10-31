@@ -324,7 +324,6 @@ export class FileService implements OnApplicationBootstrap {
                 limit(async () => {
                     try {
                         const buffer = Buffer.from(file.data, "base64");
-                        const mimetype = file.mimetype;
                         const filename = file.name;
 
                         // Upload file lên S3
@@ -351,7 +350,6 @@ export class FileService implements OnApplicationBootstrap {
                                 data: s3Key,
                                 size: buffer.byteLength,
                             },
-                            { upsert: true },
                         );
                         converted++;
                     } catch (err) {
@@ -525,5 +523,9 @@ export class FileService implements OnApplicationBootstrap {
         delete file.data;
         Object.assign(file, { url });
         return file;
+    }
+
+    async upsertById(id: string, file: File) {
+        return this.fileRepository.updateById(id, file, { upsert: true });
     }
 }
