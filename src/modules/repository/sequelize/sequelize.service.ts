@@ -112,7 +112,7 @@ export class SequelizeService implements OnModuleInit {
         }
     }
 
-    async getModelEntity(entity: EntityValue) {
+    getModelEntity(entity: EntityValue) {
         return this.tableModelMap[entity];
     }
 }
