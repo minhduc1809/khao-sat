@@ -270,6 +270,10 @@ export default (): Configuration => {
             address: getEnv("CORE_INTERNAL_HTTP_ADDRESS"),
             apiKey: getEnv("CORE_INTERNAL_HTTP_API_KEY"),
         },
+        file: {
+            address: getEnv("FILE_INTERNAL_HTTP_ADDRESS"),
+            apiKey: getEnv("FILE_INTERNAL_HTTP_API_KEY"),
+        },
     };
 
     return {

@@ -19,7 +19,7 @@ export class InternalHttpService {
         endpoint: string,
         options: {
             params?: Record<string, unknown>;
-            body: Record<string, unknown>;
+            data: any;
             header?: Record<string, string>;
         },
     ) {
@@ -30,11 +30,12 @@ export class InternalHttpService {
             httpConfig?.apiKey ||
             this.configService.get("server.gwApiKey", { infer: true });
         const url = `${httpConfig?.address}/${endpoint}`;
+        console.log("🚀 ~ InternalHttpService ~ request ~ url:", url);
         return lastValueFrom(
             this.httpService.request({
                 method,
                 url,
-                data: options.body,
+                data: options.data,
                 params: options.params,
                 headers: { ...options.header, "x-gw-api-key": apiKey },
             }),

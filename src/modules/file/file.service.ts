@@ -2,6 +2,7 @@ import { StringUtil } from "@common/utils/string.util";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { FileRepository } from "@module/file/repository/file-repository.interface";
+import { InternalHttpService } from "@module/internal-http/internal-http.service";
 import { InjectMinioClient, MinioClient } from "@module/minio/minio.provider";
 import { Entity } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
@@ -9,9 +10,10 @@ import { BaseTransaction } from "@module/repository/common/base-transaction.inte
 import { InjectRepository } from "@module/repository/common/repository";
 import { InjectTransaction } from "@module/repository/common/transaction";
 import { SettingKey } from "@module/setting/common/constant";
-import { SettingFileUploadTarget, FileUploadTargetMode } from "@module/setting/entities/value/setting-file-upload-target.entity";
-import axios from "axios";
-import FormData from "form-data";
+import {
+    FileUploadTarget,
+    SettingFileUpload,
+} from "@module/setting/entities/value/setting-file-upload.entity";
 import { SettingService } from "@module/setting/setting.service";
 import { SsoService } from "@module/sso/sso.service";
 import { User } from "@module/user/entities/user.entity";
@@ -23,6 +25,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NextFunction, Request, Response } from "express";
+import FormData from "form-data";
 import { JWTPayload } from "jose";
 import { PreSignRequestParams } from "minio/dist/main/internal/type";
 import pLimit from "p-limit";
@@ -48,6 +51,7 @@ export class FileService implements OnApplicationBootstrap {
         private readonly ssoService: SsoService,
         @InjectTransaction()
         private readonly transaction: BaseTransaction,
+        private readonly internalHttpService: InternalHttpService,
     ) {}
 
     async onApplicationBootstrap() {
@@ -68,15 +72,12 @@ export class FileService implements OnApplicationBootstrap {
         }
 
         const uploadTarget = await this.settingService.getSettingValue(
-            SettingKey.FILE_UPLOAD_TARGET,
+            SettingKey.FILE_UPLOAD,
         );
         if (!uploadTarget) {
-            await this.settingService.setSettingValue(
-                SettingKey.FILE_UPLOAD_TARGET,
-                {
-                    mode: FileUploadTargetMode.DEFAULT,
-                } as SettingFileUploadTarget,
-            );
+            await this.settingService.setSettingValue(SettingKey.FILE_UPLOAD, {
+                target: FileUploadTarget.LOCAL,
+            } as SettingFileUpload);
             Logger.verbose("File upload target initialized", FileService.name);
         }
     }
@@ -135,49 +136,56 @@ export class FileService implements OnApplicationBootstrap {
     ): Promise<CreateFileResponseDto> {
         // Kiểm tra setting điều hướng upload
         const uploadTarget = await this.settingService.getSettingValue(
-            SettingKey.FILE_UPLOAD_TARGET,
+            SettingKey.FILE_UPLOAD,
         );
-        if (uploadTarget?.mode === FileUploadTargetMode.INTERNAL_FILE_STORAGE) {
-            const internalUrl =
-                uploadTarget.internalUrl ||
-                "http://10.170.100.127:3009/file/internal";
+        switch (uploadTarget?.target) {
+            case FileUploadTarget.INTERNAL: {
+                console.log("WTF DUDe");
+                const form = new FormData();
+                form.append("file", file.buffer, {
+                    filename: file.originalname,
+                    contentType: file.mimetype,
+                    knownLength: file.size,
+                });
+                Object.entries(dto).forEach(([k, v]) => {
+                    form.append(k, String(v));
+                });
 
-            const form = new FormData();
-            form.append("file", file.buffer, {
-                filename: file.originalname,
-                contentType: file.mimetype,
-                knownLength: file.size,
-            });
-            Object.entries({ ...dto }).forEach(([k, v]) => {
-                if (v !== undefined && v !== null) form.append(k, String(v));
-            });
-
-            const response = await axios.post(internalUrl, form, {
-                headers: form.getHeaders(),
-                maxContentLength: Infinity,
-                maxBodyLength: Infinity,
-            });
-            return response.data as CreateFileResponseDto;
+                const response = await this.internalHttpService.request(
+                    "file",
+                    "POST",
+                    "internal/file",
+                    {
+                        data: form,
+                    },
+                );
+                return response.data as CreateFileResponseDto;
+            }
+            case FileUploadTarget.LOCAL:
+            default: {
+                const { data, filename, setting } =
+                    await this.createFileData(file);
+                const doc: CreateDocument<File> = {
+                    ...dto,
+                    name: filename,
+                    author: user._id,
+                    authorName:
+                        user.fullname ||
+                        [user.lastname, user.firstname]
+                            .filter(Boolean)
+                            .join(" ") ||
+                        user.username,
+                    mimetype: file.mimetype,
+                    storageType: setting.type,
+                    size: file.size,
+                    data,
+                };
+                const resFile = await this.fileRepository.create(doc);
+                const url = await this.getUrl(resFile);
+                resFile.data = undefined;
+                return { file: resFile, url };
+            }
         }
-
-        const { data, filename, setting } = await this.createFileData(file);
-        const doc: CreateDocument<File> = {
-            ...dto,
-            name: filename,
-            author: user._id,
-            authorName:
-                user.fullname ||
-                [user.lastname, user.firstname].filter(Boolean).join(" ") ||
-                user.username,
-            mimetype: file.mimetype,
-            storageType: setting.type,
-            size: file.size,
-            data,
-        };
-        const resFile = await this.fileRepository.create(doc);
-        const url = await this.getUrl(resFile);
-        resFile.data = undefined;
-        return { file: resFile, url };
     }
 
     private async accessFile(id: string, req: Request) {
@@ -324,7 +332,7 @@ export class FileService implements OnApplicationBootstrap {
                             infer: true,
                         });
                         const s3Key = `${Date.now()}_${v4()}${extname(filename).toLowerCase()}`;
-                        
+
                         await this.minioClient.putObject(
                             bucket,
                             s3Key,
@@ -358,7 +366,6 @@ export class FileService implements OnApplicationBootstrap {
             success: converted,
         };
     }
-    
 
     async compressFiles() {
         const files = await this.fileRepository.getMany(
@@ -519,6 +526,4 @@ export class FileService implements OnApplicationBootstrap {
         Object.assign(file, { url });
         return file;
     }
-
-    
 }

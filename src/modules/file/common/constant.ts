@@ -72,7 +72,8 @@ ALLOW_MIME_TYPES.data = [
 
 export type FileErrorCode =
     | "error-file-invalid-mimetype"
-    | "error-file-not-found";
+    | "error-file-not-found"
+    | "error-internal-url-not-found";
 
 export const compressFile = async (buffer: Buffer) => {
     const fileType = await fileTypeFromBuffer(buffer);
