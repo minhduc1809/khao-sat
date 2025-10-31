@@ -20,7 +20,7 @@ export class InternalHttpService {
         options: {
             params?: Record<string, unknown>;
             data: any;
-            header?: Record<string, string>;
+            header?: Record<string, string | string[]>;
         },
     ) {
         const httpConfig = this.configService.get("internal.http", {

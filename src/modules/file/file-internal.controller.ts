@@ -1,15 +1,14 @@
 import { ApiRecordResponse } from "@common/decorator/api.decorator";
-import { ReqUser } from "@common/decorator/auth.decorator";
 import { UploadFile } from "@common/decorator/file.decorator";
 import { InternalController } from "@common/decorator/route.decorator";
 import { User } from "@module/user/entities/user.entity";
 import { Body, Post, UploadedFile } from "@nestjs/common";
 import { MessagePattern, Transport } from "@nestjs/microservices";
 import { ApiBody, ApiConsumes } from "@nestjs/swagger";
+import { CreateFileInternalDto } from "./dto/create-file-internal.dto";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
-import { CreateFileDto } from "./dto/create-file.dto";
 import { FileService } from "./file.service";
-import { FileUploadTransform } from "./pipe/file-upload-transform.pipe";
+import { FileUploadInternalTransform } from "./pipe/file-upload-internal-transform.pipe";
 
 @InternalController("file")
 export class FileInternalController {
@@ -19,13 +18,13 @@ export class FileInternalController {
     @ApiConsumes("multipart/form-data")
     @UploadFile()
     @ApiRecordResponse(CreateFileResponseDto)
-    @ApiBody({ type: CreateFileDto })
+    @ApiBody({ type: CreateFileInternalDto })
     async create(
-        @ReqUser() user: User,
-        @Body(FileUploadTransform) dto: CreateFileDto,
+        @Body(FileUploadInternalTransform) dto: CreateFileInternalDto,
         @UploadedFile() file: Express.Multer.File,
     ) {
-        const data = await this.fileService.create(user, dto, file);
+        const { user, ...body } = dto;
+        const data = await this.fileService.create(user as User, body, file);
         return data;
     }
 

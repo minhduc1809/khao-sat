@@ -140,13 +140,13 @@ export class FileService implements OnApplicationBootstrap {
         );
         switch (uploadTarget?.target) {
             case FileUploadTarget.INTERNAL: {
-                console.log("WTF DUDe");
                 const form = new FormData();
                 form.append("file", file.buffer, {
                     filename: file.originalname,
                     contentType: file.mimetype,
                     knownLength: file.size,
                 });
+                form.append("user", JSON.stringify(user));
                 Object.entries(dto).forEach(([k, v]) => {
                     form.append(k, String(v));
                 });
