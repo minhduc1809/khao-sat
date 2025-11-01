@@ -65,4 +65,7 @@ export class FileController {
     async compressFiles() {
         await this.fileService.compressFiles();
     }
+
+    @Post("upsert/internal")
+    async upsertInternal() {}
 }

@@ -18,6 +18,7 @@ import { SettingService } from "@module/setting/setting.service";
 import { SsoService } from "@module/sso/sso.service";
 import { User } from "@module/user/entities/user.entity";
 import {
+    BadRequestException,
     Injectable,
     Logger,
     NotImplementedException,
@@ -527,5 +528,30 @@ export class FileService implements OnApplicationBootstrap {
 
     async upsertById(id: string, file: File) {
         return this.fileRepository.updateById(id, file, { upsert: true });
+    }
+
+    async upsertInternal() {
+        const existsDB = await this.fileRepository.exists({
+            storageType: FileStorageType.DATABASE,
+        });
+        if (existsDB) {
+            throw new BadRequestException("Still exists DB");
+        }
+        const files = await this.fileRepository.getMany({
+            storageType: FileStorageType.S3,
+        });
+        const limit = pLimit(8);
+        await Promise.all(
+            files.map((file) =>
+                limit(async () => {
+                    await this.internalHttpService.request(
+                        "file",
+                        "PUT",
+                        `internal/file/${file._id}/upsert`,
+                        { data: file },
+                    );
+                }),
+            ),
+        );
     }
 }
