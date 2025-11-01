@@ -1,4 +1,7 @@
-import { AllowSystemRoles } from "@common/decorator/auth.decorator";
+import {
+    AllowSystemRoles,
+    Authorization,
+} from "@common/decorator/auth.decorator";
 import { SystemRole } from "@module/user/common/constant";
 import { Body, Controller, Get, Param, Put } from "@nestjs/common";
 import { ApiParam, ApiTags } from "@nestjs/swagger";
@@ -18,6 +21,7 @@ export class SettingController {
     }
 
     @Put("value")
+    @Authorization()
     async setSetting(@Body() dto: SetSettingValue) {
         return this.settingService.setSettingValue(
             dto.key as SettingKey,

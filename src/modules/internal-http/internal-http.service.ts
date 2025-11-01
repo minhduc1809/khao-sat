@@ -19,8 +19,8 @@ export class InternalHttpService {
         endpoint: string,
         options: {
             params?: Record<string, unknown>;
-            body: Record<string, unknown>;
-            header?: Record<string, string>;
+            data: any;
+            header?: Record<string, string | string[]>;
         },
     ) {
         const httpConfig = this.configService.get("internal.http", {
@@ -34,7 +34,7 @@ export class InternalHttpService {
             this.httpService.request({
                 method,
                 url,
-                data: options.body,
+                data: options.data,
                 params: options.params,
                 headers: { ...options.header, "x-gw-api-key": apiKey },
             }),

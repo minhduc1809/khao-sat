@@ -11,13 +11,13 @@ import {
     UploadedFile,
 } from "@nestjs/common";
 import { ApiBody, ApiConsumes, ApiTags } from "@nestjs/swagger";
+import { ClientCompleteMultipartUploadDto } from "./dto/client-complete-multipart-upload.dto";
+import { ClientInitMultipartUploadDto } from "./dto/client-init-multipart-upload.dto";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { CreateFileDto } from "./dto/create-file.dto";
 import { File } from "./entities/file.entity";
 import { FileService } from "./file.service";
 import { FileUploadTransform } from "./pipe/file-upload-transform.pipe";
-import { ClientInitMultipartUploadDto } from "./dto/client-init-multipart-upload.dto";
-import { ClientCompleteMultipartUploadDto } from "./dto/client-complete-multipart-upload.dto";
 
 @Controller("file")
 @ApiTags("file")
@@ -65,4 +65,7 @@ export class FileController {
     async compressFiles() {
         await this.fileService.compressFiles();
     }
+
+    @Post("upsert/internal")
+    async upsertInternal() {}
 }

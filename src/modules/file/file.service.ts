@@ -2,6 +2,7 @@ import { StringUtil } from "@common/utils/string.util";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
 import { FileRepository } from "@module/file/repository/file-repository.interface";
+import { InternalHttpService } from "@module/internal-http/internal-http.service";
 import { InjectMinioClient, MinioClient } from "@module/minio/minio.provider";
 import { Entity } from "@module/repository";
 import { CreateDocument } from "@module/repository/common/base-repository.interface";
@@ -9,10 +10,15 @@ import { BaseTransaction } from "@module/repository/common/base-transaction.inte
 import { InjectRepository } from "@module/repository/common/repository";
 import { InjectTransaction } from "@module/repository/common/transaction";
 import { SettingKey } from "@module/setting/common/constant";
+import {
+    FileUploadTarget,
+    SettingFileUpload,
+} from "@module/setting/entities/value/setting-file-upload.entity";
 import { SettingService } from "@module/setting/setting.service";
 import { SsoService } from "@module/sso/sso.service";
 import { User } from "@module/user/entities/user.entity";
 import {
+    BadRequestException,
     Injectable,
     Logger,
     NotImplementedException,
@@ -20,6 +26,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NextFunction, Request, Response } from "express";
+import FormData from "form-data";
 import { JWTPayload } from "jose";
 import { PreSignRequestParams } from "minio/dist/main/internal/type";
 import pLimit from "p-limit";
@@ -45,6 +52,7 @@ export class FileService implements OnApplicationBootstrap {
         private readonly ssoService: SsoService,
         @InjectTransaction()
         private readonly transaction: BaseTransaction,
+        private readonly internalHttpService: InternalHttpService,
     ) {}
 
     async onApplicationBootstrap() {
@@ -62,6 +70,16 @@ export class FileService implements OnApplicationBootstrap {
                 type: fileStorageType,
             });
             Logger.verbose("File setting initialized", FileService.name);
+        }
+
+        const uploadTarget = await this.settingService.getSettingValue(
+            SettingKey.FILE_UPLOAD,
+        );
+        if (!uploadTarget) {
+            await this.settingService.setSettingValue(SettingKey.FILE_UPLOAD, {
+                target: FileUploadTarget.LOCAL,
+            } as SettingFileUpload);
+            Logger.verbose("File upload target initialized", FileService.name);
         }
     }
 
@@ -117,24 +135,58 @@ export class FileService implements OnApplicationBootstrap {
         dto: CreateFileDto,
         file: Express.Multer.File,
     ): Promise<CreateFileResponseDto> {
-        const { data, filename, setting } = await this.createFileData(file);
-        const doc: CreateDocument<File> = {
-            ...dto,
-            name: filename,
-            author: user._id,
-            authorName:
-                user.fullname ||
-                [user.lastname, user.firstname].filter(Boolean).join(" ") ||
-                user.username,
-            mimetype: file.mimetype,
-            storageType: setting.type,
-            size: file.size,
-            data,
-        };
-        const resFile = await this.fileRepository.create(doc);
-        const url = await this.getUrl(resFile);
-        resFile.data = undefined;
-        return { file: resFile, url };
+        // Kiểm tra setting điều hướng upload
+        const uploadTarget = await this.settingService.getSettingValue(
+            SettingKey.FILE_UPLOAD,
+        );
+        switch (uploadTarget?.target) {
+            case FileUploadTarget.INTERNAL: {
+                const form = new FormData();
+                form.append("file", file.buffer, {
+                    filename: file.originalname,
+                    contentType: file.mimetype,
+                    knownLength: file.size,
+                });
+                form.append("user", JSON.stringify(user));
+                Object.entries(dto).forEach(([k, v]) => {
+                    form.append(k, String(v));
+                });
+
+                const response = await this.internalHttpService.request(
+                    "file",
+                    "POST",
+                    "internal/file",
+                    {
+                        data: form,
+                    },
+                );
+                return response.data as CreateFileResponseDto;
+            }
+            case FileUploadTarget.LOCAL:
+            default: {
+                const { data, filename, setting } =
+                    await this.createFileData(file);
+                const doc: CreateDocument<File> = {
+                    ...dto,
+                    name: filename,
+                    author: user._id,
+                    authorName:
+                        user.fullname ||
+                        [user.lastname, user.firstname]
+                            .filter(Boolean)
+                            .join(" ") ||
+                        user.username,
+                    mimetype: file.mimetype,
+                    storageType: setting.type,
+                    size: file.size,
+                    data,
+                };
+                const resFile = await this.fileRepository.create(doc);
+                const url = await this.getUrl(resFile);
+                resFile.data = undefined;
+                return { file: resFile, url };
+            }
+        }
     }
 
     private async accessFile(id: string, req: Request) {
@@ -258,6 +310,60 @@ export class FileService implements OnApplicationBootstrap {
             throw ApiError.NotFound("error-file-not-found");
         }
         return res;
+    }
+
+    async migrateDbToS3() {
+        const dbTargets = await this.fileRepository.getMany({
+            storageType: FileStorageType.DATABASE,
+        });
+
+        const limit = pLimit(4);
+        let converted = 0;
+
+        await Promise.all(
+            dbTargets.map((file) =>
+                limit(async () => {
+                    try {
+                        const buffer = Buffer.from(file.data, "base64");
+                        const filename = file.name;
+
+                        // Upload file lên S3
+                        const { bucket } = this.configService.get("minio", {
+                            infer: true,
+                        });
+                        const s3Key = `${Date.now()}_${v4()}${extname(filename).toLowerCase()}`;
+
+                        await this.minioClient.putObject(
+                            bucket,
+                            s3Key,
+                            buffer,
+                            buffer.byteLength,
+                            {
+                                filename: encodeURIComponent(filename),
+                            },
+                        );
+
+                        await this.fileRepository.updateOne(
+                            { _id: file._id },
+                            {
+                                _id: file._id,
+                                storageType: FileStorageType.S3,
+                                data: s3Key,
+                                size: buffer.byteLength,
+                            },
+                        );
+                        converted++;
+                    } catch (err) {
+                        console.error(`Error migrating file ${file._id}:`, err);
+                    }
+                }),
+            ),
+        );
+
+        return {
+            total: dbTargets.length,
+            success: converted,
+        };
     }
 
     async compressFiles() {
@@ -418,5 +524,34 @@ export class FileService implements OnApplicationBootstrap {
         delete file.data;
         Object.assign(file, { url });
         return file;
+    }
+
+    async upsertById(id: string, file: File) {
+        return this.fileRepository.updateById(id, file, { upsert: true });
+    }
+
+    async upsertInternal() {
+        const existsDB = await this.fileRepository.exists({
+            storageType: FileStorageType.DATABASE,
+        });
+        if (existsDB) {
+            throw new BadRequestException("Still exists DB");
+        }
+        const files = await this.fileRepository.getMany({
+            storageType: FileStorageType.S3,
+        });
+        const limit = pLimit(8);
+        await Promise.all(
+            files.map((file) =>
+                limit(async () => {
+                    await this.internalHttpService.request(
+                        "file",
+                        "PUT",
+                        `internal/file/${file._id}/upsert`,
+                        { data: file },
+                    );
+                }),
+            ),
+        );
     }
 }

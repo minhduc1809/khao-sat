@@ -1,1 +1,1 @@
-export const InternalHttpClients = ["core"] as const;
+export const InternalHttpClients = ["core", "file"] as const;
