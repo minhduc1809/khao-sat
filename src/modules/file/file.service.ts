@@ -313,56 +313,38 @@ export class FileService implements OnApplicationBootstrap {
     }
 
     async migrateDbToS3() {
-        const dbTargets = await this.fileRepository.getMany({
-            storageType: FileStorageType.DATABASE,
-        });
-
-        const limit = pLimit(4);
+        const fileList = await this.fileRepository.getMany(
+            {
+                storageType: FileStorageType.DATABASE,
+            },
+            { select: { data: 0 } },
+        );
+        let i = 0;
         let converted = 0;
-
+        const limit = pLimit(8);
         await Promise.all(
-            dbTargets.map((file) =>
+            fileList.map((file) =>
                 limit(async () => {
-                    try {
-                        const buffer = Buffer.from(file.data, "base64");
-                        const filename = file.name;
-
-                        // Upload file lên S3
-                        const { bucket } = this.configService.get("minio", {
-                            infer: true,
-                        });
-                        const s3Key = `${Date.now()}_${v4()}${extname(filename).toLowerCase()}`;
-
-                        await this.minioClient.putObject(
-                            bucket,
-                            s3Key,
-                            buffer,
-                            buffer.byteLength,
-                            {
-                                filename: encodeURIComponent(filename),
-                            },
-                        );
-
-                        await this.fileRepository.updateOne(
-                            { _id: file._id },
-                            {
-                                _id: file._id,
-                                storageType: FileStorageType.S3,
-                                data: s3Key,
-                                size: buffer.byteLength,
-                            },
-                        );
-                        converted++;
-                    } catch (err) {
-                        console.error(`Error migrating file ${file._id}:`, err);
-                    }
+                    console.log(++i, "/", fileList.length);
+                    const fileData = await this.fileRepository.getById(
+                        file._id,
+                    );
+                    const { data } = await this.createFileData({
+                        originalname: file.name,
+                        buffer: Buffer.from(fileData.data, "base64"),
+                    } as Express.Multer.File);
+                    await this.fileRepository.updateById(file._id, {
+                        storageType: FileStorageType.S3,
+                        data,
+                    });
+                    converted += 1;
                 }),
             ),
         );
 
         return {
-            total: dbTargets.length,
-            success: converted,
+            total: fileList,
+            converted,
         };
     }
 
