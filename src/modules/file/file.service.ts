@@ -160,7 +160,7 @@ export class FileService implements OnApplicationBootstrap {
                         data: form,
                     },
                 );
-                return response.data as CreateFileResponseDto;
+                return response.data.data as CreateFileResponseDto;
             }
             case FileUploadTarget.LOCAL:
             default: {
