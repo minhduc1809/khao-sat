@@ -1,3 +1,4 @@
+import { HttpExceptionFilter } from "@config/exception/http-exception.filter";
 import { Entity } from "@module/repository";
 import { RepositoryProvider } from "@module/repository/common/repository";
 import { TransactionProvider } from "@module/repository/common/transaction";
@@ -12,11 +13,12 @@ import { SettingService } from "./setting.service";
 @Module({
     providers: [
         SettingService,
+        HttpExceptionFilter,
         SettingImportService,
         RepositoryProvider(Entity.SETTING, SettingMongoRepository),
         TransactionProvider(MongoTransaction),
     ],
     controllers: [SettingController],
-    exports: [SettingService],
+    exports: [SettingService, HttpExceptionFilter],
 })
 export class SettingModule {}

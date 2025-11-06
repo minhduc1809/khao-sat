@@ -9,6 +9,7 @@ import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { BaseImportDto, ImportMode } from "@common/interface/base-import.dto";
 import { ApiError } from "@config/exception/api-error";
+import { HttpExceptionFilter } from "@config/exception/http-exception.filter";
 import {
     BaseRepository,
     QueryCondition,
@@ -42,6 +43,9 @@ export class BaseImportService<
 > {
     @Inject(forwardRef(() => SettingService))
     private readonly biSettingService: SettingService;
+
+    @Inject(forwardRef(() => HttpExceptionFilter))
+    private httpException: HttpExceptionFilter;
 
     constructor(
         private readonly repository: R,
@@ -366,9 +370,9 @@ export class BaseImportService<
                                     }
                                 }
                                 console.error(err);
-                                const dataErrors =
-                                    this.repository.getRepositoryErrors(err);
-                                rowErrors.push(...dataErrors);
+                                const responseError =
+                                    this.httpException.createError(err);
+                                rowErrors.push(responseError.message);
                             }
                         }
                         error = error || rowErrors.length > 0;

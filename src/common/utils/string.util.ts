@@ -102,4 +102,12 @@ export class StringUtil {
             .toLowerCase()
             .replace(/đ/g, "d");
     }
+
+    static splitCamelCase(s: string): string[] {
+        return (s || "").split(/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/);
+    }
+
+    static camelCaseToWord(s: string): string {
+        return StringUtil.splitCamelCase(s).filter(Boolean).join(" ");
+    }
 }
