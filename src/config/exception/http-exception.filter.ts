@@ -32,14 +32,14 @@ function transformForeignKeyErrorMessage(
             errorMessage,
         );
 
-    const tableName = exception.table;
+    const tableName = StringUtil.camelCaseToWord(exception.table).toUpperCase();
     if (matchReferenced) {
         const fieldName = StringUtil.camelCaseToWord(matchReferenced[1]);
         const fieldValue: string = matchReferenced[2];
-        const foreignTableName: string = StringUtil.capitalizeComponent(
-            StringUtil.camelCaseToWord(matchReferenced[3]),
-        );
-        return `Không thể xóa do vẫn tồn tại các dòng ở bảng '${foreignTableName}' có ${tableName} ${fieldName} là '${fieldValue}'. Vui lòng xóa các dòng liên quan ở bảng '${foreignTableName}' trước`;
+        const foreignTableName: string = StringUtil.camelCaseToWord(
+            matchReferenced[3],
+        ).toUpperCase();
+        return `Không thể xóa do vẫn tồn tại các dòng ở bảng "${foreignTableName}" có "${tableName}" - "${fieldName}" là "${fieldValue}". Vui lòng xóa các dòng liên quan ở bảng "${foreignTableName}" trước`;
     } else if (matchNotPresent) {
         const fieldName: string = StringUtil.camelCaseToWord(
             matchNotPresent[1],
@@ -48,7 +48,7 @@ function transformForeignKeyErrorMessage(
         const foreignTableName = StringUtil.capitalizeComponent(
             StringUtil.camelCaseToWord(matchNotPresent[3]),
         );
-        return `Không thể tạo mới/cập nhật do trong bảng '${foreignTableName}' không tồn tại dòng có ${fieldName} là '${fieldValue}'. Vui lòng thêm dòng tương ứng ở bảng '${foreignTableName}' trước`;
+        return `Không thể tạo mới/cập nhật do trong bảng "${foreignTableName}" không tồn tại dòng có "${fieldName}" là '${fieldValue}'. Vui lòng thêm dòng tương ứng ở bảng "${foreignTableName}" trước`;
     } else {
         return errorMessage;
     }
@@ -63,7 +63,7 @@ function transformUniqueContraintErrorMessage(
     if (match) {
         const fieldName: string = StringUtil.camelCaseToWord(match[1]);
         const fieldValue: string = match[2];
-        return `Trường '${fieldName}' với giá trị '${fieldValue}' đã tồn tại. Vui lòng sử dụng giá trị khác.`;
+        return `Trường "${fieldName}" với giá trị '${fieldValue}' đã tồn tại. Vui lòng sử dụng giá trị khác.`;
     } else {
         return errorMessage;
     }
