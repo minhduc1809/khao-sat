@@ -274,9 +274,13 @@ export class FileService implements OnApplicationBootstrap {
     }
 
     async getFileBuffer(id: string) {
-        const setting = await this.settingService.getSettingValue(
-            SettingKey.FILE_UPLOAD,
-        );
+        const [setting, file] = await Promise.all([
+            this.settingService.getSettingValue(SettingKey.FILE_UPLOAD),
+            this.fileRepository.getById(id),
+        ]);
+        if (file) {
+            setting.target = FileUploadTarget.LOCAL;
+        }
         switch (setting.target) {
             case FileUploadTarget.INTERNAL: {
                 const response = await this.internalHttpService.request(
@@ -289,8 +293,6 @@ export class FileService implements OnApplicationBootstrap {
             }
             case FileUploadTarget.LOCAL:
             default: {
-                const file = await this.fileRepository.getById(id);
-
                 switch (file.storageType) {
                     case FileStorageType.DATABASE: {
                         return Buffer.from(file.data, "base64");
