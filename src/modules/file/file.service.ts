@@ -274,28 +274,45 @@ export class FileService implements OnApplicationBootstrap {
     }
 
     async getFileBuffer(id: string) {
-        const file = await this.fileRepository.getById(id);
-
-        switch (file.storageType) {
-            case FileStorageType.DATABASE: {
-                return Buffer.from(file.data, "base64");
-            }
-            case FileStorageType.S3: {
-                if (!file) {
-                    return null;
-                }
-                const { bucket } = this.configService.get("minio", {
-                    infer: true,
-                });
-                const stream = await this.minioClient.getObject(
-                    bucket,
-                    file.data,
+        const setting = await this.settingService.getSettingValue(
+            SettingKey.FILE_UPLOAD,
+        );
+        switch (setting.target) {
+            case FileUploadTarget.INTERNAL: {
+                const response = await this.internalHttpService.request(
+                    "file",
+                    "GET",
+                    `file/${id}/__internal`,
+                    { responseType: "arraybuffer" },
                 );
-                const chunks = [];
-                for await (const chunk of stream) {
-                    chunks.push(chunk);
+                return Buffer.from(response.data);
+            }
+            case FileUploadTarget.LOCAL:
+            default: {
+                const file = await this.fileRepository.getById(id);
+
+                switch (file.storageType) {
+                    case FileStorageType.DATABASE: {
+                        return Buffer.from(file.data, "base64");
+                    }
+                    case FileStorageType.S3: {
+                        if (!file) {
+                            return null;
+                        }
+                        const { bucket } = this.configService.get("minio", {
+                            infer: true,
+                        });
+                        const stream = await this.minioClient.getObject(
+                            bucket,
+                            file.data,
+                        );
+                        const chunks = [];
+                        for await (const chunk of stream) {
+                            chunks.push(chunk);
+                        }
+                        return Buffer.concat(chunks);
+                    }
                 }
-                return Buffer.concat(chunks);
             }
         }
     }
