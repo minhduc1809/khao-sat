@@ -1,4 +1,5 @@
 import { RequestAuthData } from "@common/constant/class/request-auth-data";
+import { StringUtil } from "@common/utils/string.util";
 import { Configuration } from "@config/configuration";
 import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { InjectRedisClient } from "@module/redis/redis-client.provider";
@@ -53,6 +54,12 @@ export class JwtSsoGuard implements CanActivate {
                     String(payload[lastNameField]).trim(),
             };
             // Khởi tạo RequestAuthData
+            const nameComponent = StringUtil.getNameComponent(
+                [ssoPayload.lastName, ssoPayload.firstName]
+                    .filter(Boolean)
+                    .map((item) => item.trim())
+                    .join(" "),
+            );
             const requestAuthData = new RequestAuthData(
                 ssoPayload,
                 async () =>
@@ -60,8 +67,9 @@ export class JwtSsoGuard implements CanActivate {
                         _id: ssoPayload.sub,
                         email: ssoPayload.email,
                         ssoId: ssoPayload.sub,
-                        firstname: ssoPayload.firstName,
-                        lastname: ssoPayload.lastName,
+                        firstname: nameComponent.firstname,
+                        lastname: nameComponent.lastname,
+                        fullname: nameComponent.fullname,
                         username: ssoPayload.username,
                     }) as User,
             );
