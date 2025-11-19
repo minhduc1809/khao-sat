@@ -26,10 +26,6 @@ import { FileMongoRepository } from "./repository/file-mongo.repository";
         RepositoryProvider(Entity.FILE, FileMongoRepository),
         TransactionProvider(MongoTransaction),
     ],
-    controllers: [
-        FileController,
-        FilePublicController,
-        FileInternalController,
-    ],
+    controllers: [FileController, FilePublicController, FileInternalController],
 })
 export class FileModule {}

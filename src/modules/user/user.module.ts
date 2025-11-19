@@ -1,5 +1,8 @@
 import { Entity } from "@module/repository";
-import { RepositoryProvider } from "@module/repository/common/repository";
+import {
+    RepositoryConfig,
+    RepositoryProvider,
+} from "@module/repository/common/repository";
 import { TransactionProvider } from "@module/repository/common/transaction";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
 import { Module } from "@nestjs/common";
@@ -14,9 +17,8 @@ import { UserService } from "./service/user.service";
     providers: [
         UserService,
         UserImportService,
-        RepositoryProvider(Entity.USER, UserMongoRepository, {
-            dpConfig: { disable: true },
-        }),
+        RepositoryProvider(Entity.USER, UserMongoRepository),
+        RepositoryConfig({ User: { dpConfig: { disable: true } } }),
         TransactionProvider(MongoTransaction),
     ],
     exports: [UserService],

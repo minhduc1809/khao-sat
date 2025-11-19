@@ -110,7 +110,7 @@ export type BaseCommandOption<T> = {
     transaction?: T;
 };
 
-export interface BaseRepository<E extends BaseEntity, T = any> {
+export interface BaseRepository<E extends BaseEntity = BaseEntity, T = any> {
     cps: CommonProviderService;
 
     getEntity(): EntityValue;

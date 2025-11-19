@@ -1,53 +1,68 @@
-import { BaseEntity } from "@common/interface/base-entity.interface";
-import { CommonProviderService } from "@module/common-provider/common-provider.service";
 import { DpConfig } from "@module/data-partition/common/type";
-import { Inject, Provider, Type } from "@nestjs/common";
-import { getModelToken } from "@nestjs/mongoose";
+import { Inject, Logger, Provider, Type } from "@nestjs/common";
 import { EntityValue } from "..";
-import { MongoRepository } from "../mongo/mongo.repository";
 import { BaseRepository } from "./base-repository.interface";
 
-export const RepositoryProviderName = (name: string) => `${name}BaseRepository`;
-// export const RepositoryProvider = (
-//     name: string,
-//     repository: Type<any>,
-// ): Provider => {
-//     return { provide: RepositoryProviderName(name), useClass: repository };
-// };
+const logger = new Logger("Repository");
+
+export const RepositoryProviderName = (name: EntityValue) =>
+    `${name}BaseRepository`;
 export const RepositoryProvider = (
     name: EntityValue,
     repository: Type<any>,
-    options?: {
-        dpConfig?: DpConfig;
-    },
 ): Provider => {
-    return {
-        provide: RepositoryProviderName(name),
-        useFactory: async (
-            // sequelizeService: SequelizeService,
-            model: any,
-            cps: CommonProviderService,
-        ) => {
-            let res: BaseRepository<BaseEntity>;
-            if (repository.prototype instanceof MongoRepository) {
-                res = new repository(model);
-            }
-            // if (repository.prototype instanceof SqlRepository) {
-            //     res = new repository(sequelizeService?.getModelEntity(name));
-            // }
-            if (res) {
-                res.setEntity(name);
-                res.setDpConfig(options?.dpConfig || {});
-                res.cps = cps;
-            }
-            return res;
-        },
-        inject: [
-            // SequelizeService,
-            getModelToken(name),
-            CommonProviderService,
-        ],
-    };
+    return { provide: RepositoryProviderName(name), useClass: repository };
 };
-export const InjectRepository = (name: string) =>
+// export const RepositoryProvider = (
+//     name: EntityValue,
+//     repository: Type<any>,
+//     options?: {
+//         dpConfig?: DpConfig;
+//     },
+// ): Provider => {
+//     return {
+//         provide: RepositoryProviderName(name),
+//         useFactory: async (
+//             // sequelizeService: SequelizeService,
+//             model: any,
+//             cps: CommonProviderService,
+//         ) => {
+//             let res: BaseRepository<BaseEntity>;
+//             if (repository.prototype instanceof MongoRepository) {
+//                 res = new repository(model);
+//             }
+//             // if (repository.prototype instanceof SqlRepository) {
+//             //     res = new repository(sequelizeService?.getModelEntity(name));
+//             // }
+//             if (res) {
+//                 res.setEntity(name);
+//                 res.setDpConfig(options?.dpConfig || {});
+//                 res.cps = cps;
+//             }
+//             return res;
+//         },
+//         inject: [repository],
+//     };
+// };
+export const InjectRepository = (name: EntityValue) =>
     Inject(RepositoryProviderName(name));
+
+export const RepositoryConfig = (
+    options: Partial<Record<EntityValue, { dpConfig?: DpConfig }>>,
+): Provider => ({
+    provide: "REPOSITORY_CONFIG",
+    useFactory: (...repositories: BaseRepository[]) => {
+        const repositoryEntries = Object.entries(options);
+        repositories.forEach((repository, index) => {
+            const entries = repositoryEntries[index];
+            logger.verbose(`Config repository: ${entries[0]}`);
+            repository.setEntity(entries[0] as EntityValue);
+            repository.setDpConfig(entries[1]?.dpConfig || {});
+        });
+    },
+    inject: [
+        ...Object.keys(options).map((entity: EntityValue) =>
+            RepositoryProviderName(entity),
+        ),
+    ],
+});
