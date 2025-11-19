@@ -8,7 +8,7 @@ export class CommonProviderService {
     isDpEnable(dpConfig: DpConfig) {
         // If disable = true then enable = false
         // Otherwise we can not decide whether enable should be true or false
-        const enable = dpConfig.disable === true ? false : undefined;
+        const enable = dpConfig?.disable === true ? false : undefined;
         return enable ?? this.dpiService.isEnabled();
     }
 }
