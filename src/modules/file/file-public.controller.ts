@@ -22,6 +22,6 @@ export class FilePublicController {
         @Res() res: Response,
         @Next() next: NextFunction,
     ) {
-        await this.fileService.getFileData(null, id, req, res, next);
+        await this.fileService.userGetFileData(null, id, req, res, next);
     }
 }

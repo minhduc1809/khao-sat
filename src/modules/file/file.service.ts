@@ -196,51 +196,76 @@ export class FileService implements OnApplicationBootstrap {
         options: { transaction: unknown },
     ) {
         const { transaction } = options;
-        const fileObject = await this.fileRepository.getById(id, {
-            select: { data: 0 },
-            transaction,
-        });
-        if (!fileObject) {
-            throw ApiError.NotFound("error-file-not-found");
-        }
-        switch (fileObject.storageType) {
-            case FileStorageType.DATABASE: {
-                const data = file.buffer.toString("base64");
-                await this.fileRepository.updateById(
-                    id,
-                    { data },
-                    { transaction },
-                );
-                break;
-            }
-            case FileStorageType.S3: {
-                const { bucket } = this.configService.get("minio", {
-                    infer: true,
+        const setting = await this.settingService.getSettingValue(
+            SettingKey.FILE_UPLOAD,
+            { transaction },
+        );
+        switch (setting.target) {
+            case FileUploadTarget.INTERNAL: {
+                const form = new FormData();
+                form.append("file", file.buffer, {
+                    filename: file.originalname,
+                    contentType: file.mimetype,
+                    knownLength: file.size,
                 });
-                const data = await this.fileRepository.getById(id, {
+                form.append("user", JSON.stringify(user));
+                const response = await this.internalHttpService.request(
+                    "file",
+                    "PUT",
+                    `internal/file/${id}/data`,
+                    { data: form },
+                );
+                return response;
+            }
+            case FileUploadTarget.LOCAL:
+            default: {
+                const fileObject = await this.fileRepository.getById(id, {
+                    select: { data: 0 },
                     transaction,
                 });
+                if (!fileObject) {
+                    throw ApiError.NotFound("error-file-not-found");
+                }
+                switch (fileObject.storageType) {
+                    case FileStorageType.DATABASE: {
+                        const data = file.buffer.toString("base64");
+                        await this.fileRepository.updateById(
+                            id,
+                            { data },
+                            { transaction },
+                        );
+                        break;
+                    }
+                    case FileStorageType.S3: {
+                        const { bucket } = this.configService.get("minio", {
+                            infer: true,
+                        });
+                        const data = await this.fileRepository.getById(id, {
+                            transaction,
+                        });
 
-                const filename = Buffer.from(
-                    file.originalname,
-                    "latin1",
-                ).toString("utf8");
-                await this.minioClient.putObject(
-                    bucket,
-                    data.data,
-                    file.buffer,
-                    file.size,
-                    {
-                        filename: encodeURIComponent(filename),
-                    },
-                );
-                break;
-            }
-            default: {
-                throw new NotImplementedException();
+                        const filename = Buffer.from(
+                            file.originalname,
+                            "latin1",
+                        ).toString("utf8");
+                        await this.minioClient.putObject(
+                            bucket,
+                            data.data,
+                            file.buffer,
+                            file.size,
+                            {
+                                filename: encodeURIComponent(filename),
+                            },
+                        );
+                        break;
+                    }
+                    default: {
+                        throw new NotImplementedException();
+                    }
+                }
+                return fileObject;
             }
         }
-        return fileObject;
     }
 
     private async accessFile(id: string, req: Request) {
@@ -291,7 +316,7 @@ export class FileService implements OnApplicationBootstrap {
         return { file, payload };
     }
 
-    async getFileData(
+    async userGetFileData(
         user: User,
         id: string,
         req: Request,
@@ -299,31 +324,47 @@ export class FileService implements OnApplicationBootstrap {
         next: NextFunction,
     ) {
         const { file } = await this.accessFile(id, req);
+        return this.getFileData(user, file, req, res, next);
+    }
 
-        switch (file.storageType) {
-            case FileStorageType.DATABASE: {
-                if (file) {
-                    res.setHeader("Content-Type", file.mimetype);
-                    return res.end(Buffer.from(file.data, "base64"));
-                } else {
-                    return next(ApiError.NotFound("error-file-not-found"));
+    async getFileData(
+        user: User,
+        file: string | File,
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) {
+        try {
+            if (typeof file === "string") {
+                file = await this.fileRepository.getById(file);
+            }
+            switch (file.storageType) {
+                case FileStorageType.DATABASE: {
+                    if (file) {
+                        res.setHeader("Content-Type", file.mimetype);
+                        return res.end(Buffer.from(file.data, "base64"));
+                    } else {
+                        return next(ApiError.NotFound("error-file-not-found"));
+                    }
+                }
+                case FileStorageType.S3: {
+                    if (file) {
+                        const { bucket } = this.configService.get("minio", {
+                            infer: true,
+                        });
+                        const stream = await this.minioClient.getObject(
+                            bucket,
+                            file.data,
+                        );
+                        res.setHeader("Content-Type", file.mimetype);
+                        return stream.pipe(res);
+                    } else {
+                        return next(ApiError.NotFound("error-file-not-found"));
+                    }
                 }
             }
-            case FileStorageType.S3: {
-                if (file) {
-                    const { bucket } = this.configService.get("minio", {
-                        infer: true,
-                    });
-                    const stream = await this.minioClient.getObject(
-                        bucket,
-                        file.data,
-                    );
-                    res.setHeader("Content-Type", file.mimetype);
-                    return stream.pipe(res);
-                } else {
-                    return next(ApiError.NotFound("error-file-not-found"));
-                }
-            }
+        } catch (err) {
+            next(err);
         }
     }
 
@@ -340,7 +381,7 @@ export class FileService implements OnApplicationBootstrap {
                 const response = await this.internalHttpService.request(
                     "file",
                     "GET",
-                    `file/${id}/__internal`,
+                    `internal/file/${id}/data`,
                     { responseType: "arraybuffer" },
                 );
                 return Buffer.from(response.data);

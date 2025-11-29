@@ -2,8 +2,19 @@ import { ApiRecordResponse } from "@common/decorator/api.decorator";
 import { UploadFile } from "@common/decorator/file.decorator";
 import { InternalController } from "@common/decorator/route.decorator";
 import { User } from "@module/user/entities/user.entity";
-import { Body, Param, Post, Put, UploadedFile } from "@nestjs/common";
+import {
+    Body,
+    Get,
+    Next,
+    Param,
+    Post,
+    Put,
+    Req,
+    Res,
+    UploadedFile,
+} from "@nestjs/common";
 import { ApiBody, ApiConsumes } from "@nestjs/swagger";
+import { NextFunction, Request, Response } from "express";
 import { CreateFileInternalDto } from "./dto/create-file-internal.dto";
 import { CreateFileResponseDto } from "./dto/create-file-response.dto";
 import { File } from "./entities/file.entity";
@@ -28,14 +39,14 @@ export class FileInternalController {
         return data;
     }
 
-    @Post("migrate/db/s3")
-    async migrateDbToS3() {
-        return this.fileService.migrateDbToS3();
-    }
-
-    @Put(":id/upsert")
-    async upsertById(@Param("id") id: string, @Body() dto: File) {
-        return this.fileService.upsertById(id, dto);
+    @Get(":id/data")
+    async getFileData(
+        @Param("id") id: string,
+        @Req() req: Request,
+        @Res() res: Response,
+        @Next() next: NextFunction,
+    ) {
+        return this.fileService.getFileData(null, id, req, res, next);
     }
 
     @Put(":id/data")
@@ -58,5 +69,15 @@ export class FileInternalController {
             },
         );
         return data;
+    }
+
+    @Post("migrate/db/s3")
+    async migrateDbToS3() {
+        return this.fileService.migrateDbToS3();
+    }
+
+    @Put(":id/upsert")
+    async upsertById(@Param("id") id: string, @Body() dto: File) {
+        return this.fileService.upsertById(id, dto);
     }
 }
