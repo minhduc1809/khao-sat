@@ -37,4 +37,26 @@ export class FileInternalController {
     async upsertById(@Param("id") id: string, @Body() dto: File) {
         return this.fileService.upsertById(id, dto);
     }
+
+    @Put(":id/data")
+    @ApiConsumes("multipart/form-data")
+    @UploadFile()
+    @ApiRecordResponse(CreateFileResponseDto)
+    @ApiBody({ type: CreateFileInternalDto })
+    async updateDataById(
+        @Param("id") id: string,
+        @Body(FileUploadInternalTransform) dto: CreateFileInternalDto,
+        @UploadedFile() file: Express.Multer.File,
+    ) {
+        const { user } = dto;
+        const data = await this.fileService.updateFileData(
+            id,
+            user as User,
+            file,
+            {
+                transaction: undefined,
+            },
+        );
+        return data;
+    }
 }

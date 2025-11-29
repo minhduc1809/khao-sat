@@ -189,6 +189,60 @@ export class FileService implements OnApplicationBootstrap {
         }
     }
 
+    async updateFileData(
+        id: string,
+        user: User,
+        file: Express.Multer.File,
+        options: { transaction: unknown },
+    ) {
+        const { transaction } = options;
+        const fileObject = await this.fileRepository.getById(id, {
+            select: { data: 0 },
+            transaction,
+        });
+        if (!fileObject) {
+            throw ApiError.NotFound("error-file-not-found");
+        }
+        switch (fileObject.storageType) {
+            case FileStorageType.DATABASE: {
+                const data = file.buffer.toString("base64");
+                await this.fileRepository.updateById(
+                    id,
+                    { data },
+                    { transaction },
+                );
+                break;
+            }
+            case FileStorageType.S3: {
+                const { bucket } = this.configService.get("minio", {
+                    infer: true,
+                });
+                const data = await this.fileRepository.getById(id, {
+                    transaction,
+                });
+
+                const filename = Buffer.from(
+                    file.originalname,
+                    "latin1",
+                ).toString("utf8");
+                await this.minioClient.putObject(
+                    bucket,
+                    data.data,
+                    file.buffer,
+                    file.size,
+                    {
+                        filename: encodeURIComponent(filename),
+                    },
+                );
+                break;
+            }
+            default: {
+                throw new NotImplementedException();
+            }
+        }
+        return fileObject;
+    }
+
     private async accessFile(id: string, req: Request) {
         // TODO: Phân quyền đọc file
         const file = await this.fileRepository.getById(id);
