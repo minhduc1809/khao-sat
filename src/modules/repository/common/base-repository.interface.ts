@@ -108,6 +108,7 @@ export type BaseQueryOption<T = unknown> = {
 
 export type BaseCommandOption<T> = {
     transaction?: T;
+    plain?: boolean;
 };
 
 export interface BaseRepository<E extends BaseEntity = BaseEntity, T = any> {

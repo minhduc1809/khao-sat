@@ -196,6 +196,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.create(document as any, {
             transaction: query?.transaction,
             include: SqlUtil.getIncludeable(query?.population),
+            hooks: !query?.plain,
         });
         return res.toJSON();
     }
@@ -207,7 +208,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         const partitionRecord = this.getDataPartitionRecord(options);
         const res = await this.model.bulkCreate(
             documents.map((doc) => Object.assign(doc, partitionRecord) as any),
-            { transaction: options?.transaction },
+            { transaction: options?.transaction, hooks: !options?.plain },
         );
         return { n: res.length };
     }
@@ -422,6 +423,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                 conflictFields: Object.keys(conditions) as Array<keyof E>,
                 conflictWhere: conditions,
                 transaction: query.transaction,
+                hooks: !query.plain,
             });
         } else {
             const population = this.getDataPartitionPopulate(query);
@@ -433,6 +435,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             if (doc) {
                 res = await doc.update(update, {
                     transaction: query.transaction,
+                    hooks: !query.plain,
                 });
             }
         }
@@ -469,6 +472,7 @@ export abstract class SqlRepository<E extends BaseEntity>
                 >,
                 conflictWhere: finalSqlCondition,
                 transaction: query.transaction,
+                hooks: !query.plain,
             });
         } else {
             const population = this.getDataPartitionPopulate(query);
@@ -481,6 +485,7 @@ export abstract class SqlRepository<E extends BaseEntity>
             if (doc) {
                 res = await doc.update(update, {
                     transaction: query.transaction,
+                    hooks: !query.plain,
                 });
             }
         }
@@ -512,6 +517,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.update(update, {
             where: finalSqlCondition,
             transaction: query.transaction,
+            hooks: !query.plain,
         });
         return { n: res.length, affected: res.length };
     }
@@ -531,6 +537,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         if (res) {
             await res.destroy({
                 transaction: query?.transaction,
+                hooks: !query.plain,
             });
             return res.toJSON();
         }
@@ -559,7 +566,10 @@ export abstract class SqlRepository<E extends BaseEntity>
             include: SqlUtil.getIncludeable(population),
         });
         if (res) {
-            await res.destroy({ transaction: query?.transaction });
+            await res.destroy({
+                transaction: query?.transaction,
+                hooks: !query.plain,
+            });
             return res.toJSON();
         }
         return null;
@@ -582,6 +592,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.destroy({
             where: finalSqlCondition,
             transaction: query?.transaction,
+            hooks: !query.plain,
         });
         return {
             n: res,
