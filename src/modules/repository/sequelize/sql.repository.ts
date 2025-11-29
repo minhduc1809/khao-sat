@@ -537,7 +537,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         if (res) {
             await res.destroy({
                 transaction: query?.transaction,
-                hooks: !query.plain,
+                hooks: !query?.plain,
             });
             return res.toJSON();
         }
@@ -568,7 +568,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         if (res) {
             await res.destroy({
                 transaction: query?.transaction,
-                hooks: !query.plain,
+                hooks: !query?.plain,
             });
             return res.toJSON();
         }
@@ -592,7 +592,7 @@ export abstract class SqlRepository<E extends BaseEntity>
         const res = await this.model.destroy({
             where: finalSqlCondition,
             transaction: query?.transaction,
-            hooks: !query.plain,
+            hooks: !query?.plain,
         });
         return {
             n: res,
