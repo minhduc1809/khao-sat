@@ -83,7 +83,7 @@ export class FileService implements OnApplicationBootstrap {
         }
     }
 
-    private async getUrl(file: File) {
+    private getUrl(file: File) {
         const serverAddress = this.configService.get("server.address", {
             infer: true,
         });
@@ -263,6 +263,9 @@ export class FileService implements OnApplicationBootstrap {
                         throw new NotImplementedException();
                     }
                 }
+                Object.assign(fileObject, {
+                    url: this.getUrl(fileObject),
+                });
                 return fileObject;
             }
         }
