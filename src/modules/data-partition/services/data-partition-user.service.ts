@@ -15,6 +15,7 @@ import { DataPartitionUser } from "../entities/data-partition-user.entity";
 import { DataPartition } from "../entities/data-partition.entity";
 import { DataPartitionUserRepository } from "../repository/data-partition-user-repository.interface";
 import { DataPartitionService } from "./data-partition.service";
+import { DPQueryScope } from "@common/constant";
 
 @Injectable()
 export class DataPartitionUserService extends BaseService<
@@ -159,6 +160,62 @@ export class DataPartitionUserService extends BaseService<
         } catch (err) {
             await this.transaction.abortTransaction(transaction);
             throw err;
+        }
+    }
+
+    async getDpUserByMode(
+        dataPartitionCode: string,
+        userId: string,
+        mode: DPQueryScope,
+    ) {
+        const model = this.clsService.get("model");
+        switch (model) {
+            case "core": {
+                const res = await lastValueFrom<DataPartition[]>(
+                    this.coreTcpClient.send("data-partition-user/many", {
+                        ssoId: userId,
+                        dataPartitionCode,
+                        mode,
+                    }),
+                );
+                return res;
+            }
+            case "local":
+            default: {
+                let danhSachDataPartition: DataPartition[] = [];
+                const res = await this.dataPartitionUserRepository.getOne(
+                    {
+                        dataPartitionCode,
+                        userId,
+                    },
+                    { population: [{ path: "dataPartition" }] },
+                );
+                switch (mode) {
+                    case DPQueryScope.ROOT_PATH: {
+                        danhSachDataPartition =
+                            await this.dataPartitionService.getRootPath(
+                                res?.dataPartition,
+                            );
+                        break;
+                    }
+                    case DPQueryScope.SUBTREE: {
+                        danhSachDataPartition =
+                            await this.dataPartitionService.getSubtree(
+                                res?.dataPartition,
+                            );
+                        break;
+                    }
+                    case DPQueryScope.NODE: {
+                        danhSachDataPartition = [res?.dataPartition];
+                        break;
+                    }
+                }
+                return this.dataPartitionUserRepository.getMany({
+                    dataPartitionCode: {
+                        $in: danhSachDataPartition.map((e) => e.ma),
+                    },
+                });
+            }
         }
     }
 }
