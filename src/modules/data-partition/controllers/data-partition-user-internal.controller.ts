@@ -16,8 +16,8 @@ export class DataPartitionUserInternalController {
         return this.dataPartitionUserService.syncBulk(dto);
     }
 
-    @MessagePattern("data-partition-user/many")
-    async getMany(data: {
+    @MessagePattern("data-partition-user/many/user")
+    async getDpUserByMode(data: {
         ssoId: string;
         dataPatitionCode: string;
         mode: DPQueryScope;
