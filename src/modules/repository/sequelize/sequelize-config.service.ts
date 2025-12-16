@@ -47,7 +47,7 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             dialectOptions: {
                 useUTC: false,
             },
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            // timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
             hooks: {
                 beforeDefine: (attribute, options) => {
                     attribute.dataPartitionCode = {
