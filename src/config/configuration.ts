@@ -38,6 +38,7 @@ export interface Configuration {
         gwAddress: string;
         gwApiKey: string;
         master: "0" | "1";
+        timezone: string;
     };
     microservice: {
         gRPC: {
@@ -149,6 +150,7 @@ export default (): Configuration => {
         gwAddress: getEnv("SERVER_GW_ADDRESS"),
         gwApiKey: getEnv("SERVER_GW_API_KEY"),
         master: getEnv("SERVER_MASTER", "0") === "1" ? "1" : "0",
+        timezone: getEnv("SERVER_TIMEZONE", "Asia/Ho_Chi_Minh"),
     };
 
     const microserviceGrpcHost = getEnv("MICROSERVICE_GRPC_HOST", "0.0.0.0");

@@ -26,6 +26,9 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
         const environment = this.configService.get("server.env", {
             infer: true,
         });
+        const timezone = this.configService.get("server.timezone", {
+            infer: true,
+        });
         return {
             dialect: type as Dialect,
             host,
@@ -47,7 +50,7 @@ export class SequelizeConfigService implements SequelizeOptionsFactory {
             dialectOptions: {
                 useUTC: false,
             },
-            // timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            timezone,
             hooks: {
                 beforeDefine: (attribute, options) => {
                     attribute.dataPartitionCode = {
