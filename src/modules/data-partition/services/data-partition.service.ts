@@ -68,7 +68,7 @@ export class DataPartitionService extends BaseService<
         return res;
     }
 
-    async getOneDpUserRootPathNotUser(dataPartitionCode: string) {
+    async getOneDpRootPath(dataPartitionCode: string) {
         const model = this.clsService.get("model");
         switch (model) {
             case "core": {
@@ -91,7 +91,7 @@ export class DataPartitionService extends BaseService<
         }
     }
 
-    async getOneDpUserSubtreeNotUser(dataPartitionCode: string) {
+    async getOneDpSubtree(dataPartitionCode: string) {
         const model = this.clsService.get("model");
         switch (model) {
             case "core": {
