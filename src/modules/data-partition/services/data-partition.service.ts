@@ -8,6 +8,7 @@ import { ClientProxy } from "@nestjs/microservices";
 import { ClsService } from "nestjs-cls";
 import { CommonClsState } from "@common/interface/common-cls-state";
 import { lastValueFrom } from "rxjs";
+import { InjectTcpClient } from "@module/microservice/tcp/tcp-client.provider";
 
 @Injectable()
 export class DataPartitionService extends BaseService<
@@ -17,6 +18,7 @@ export class DataPartitionService extends BaseService<
     constructor(
         @InjectRepository(Entity.DATA_PARTITION)
         private readonly dataPartitionRepository: DataPartitionRepository,
+        @InjectTcpClient("core")
         private readonly coreTcpClient: ClientProxy,
         private readonly clsService: ClsService<CommonClsState>,
     ) {
