@@ -15,7 +15,7 @@ import {
 } from "@module/repository/common/base-repository.interface";
 import { Type } from "@nestjs/common";
 import _ from "lodash";
-import { FilterQuery } from "mongoose";
+import { QueryFilter } from "mongoose";
 import {
     FindOptions,
     IncludeOptions,
@@ -204,8 +204,8 @@ class SqlUtilLoader {
 
     private transformCondition<E extends BaseEntity>(
         condition: QueryCondition<E>,
-    ): FilterQuery<E> {
-        const res = Object.keys(condition).reduce<FilterQuery<E>>(
+    ): WhereOptions<E> {
+        const res = Object.keys(condition).reduce<QueryFilter<E>>(
             (finalCondition, key) => {
                 const value = condition[key] ?? null;
                 switch (key as keyof QueryOperator<E>) {

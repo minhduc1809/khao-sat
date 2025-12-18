@@ -40,12 +40,12 @@ import {
     UpdateDocument,
 } from "@module/repository/common/base-repository.interface";
 import { Inject, Type } from "@nestjs/common";
-import { ClientSession, FilterQuery, Model } from "mongoose";
+import { ClientSession, Model, QueryFilter } from "mongoose";
 import { EntityValue } from "..";
 
-export abstract class MongoRepository<E extends BaseEntity>
-    implements BaseRepository<E, ClientSession>
-{
+export abstract class MongoRepository<
+    E extends BaseEntity,
+> implements BaseRepository<E, ClientSession> {
     @Inject(CommonProviderService)
     public readonly cps: CommonProviderService;
     private dpConfig: DpConfig;
@@ -184,14 +184,8 @@ export abstract class MongoRepository<E extends BaseEntity>
     ): Promise<E> {
         const partitionRecord = this.getDataPartitionRecord(query);
         Object.assign(document, partitionRecord);
-        if (!query?.transaction) {
-            return this.model.create(document);
-        } else {
-            const res = await this.model.create([document], {
-                session: query.transaction,
-            });
-            return res[0];
-        }
+        const doc = new this.model(document);
+        return doc.save({ session: query?.transaction });
     }
 
     async insertMany(
@@ -230,7 +224,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     getOne(
-        conditions: FilterQuery<E>,
+        conditions: QueryFilter<E>,
         query?: GetOneQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E> {
         conditions = conditions || {};
@@ -253,7 +247,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     getMany(
-        conditions: FilterQuery<E>,
+        conditions: QueryFilter<E>,
         query?: GetManyQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<E[]> {
         conditions = conditions || {};
@@ -276,7 +270,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     async getPage(
-        conditions: FilterQuery<E>,
+        conditions: QueryFilter<E>,
         query?: GetPageQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<PageableDto<any>> {
         conditions = conditions || {};
@@ -375,7 +369,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     updateOne(
-        conditions: FilterQuery<E>,
+        conditions: QueryFilter<E>,
         update: UpdateDocument<E>,
         query?: UpdateOneQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<E> {
@@ -401,7 +395,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     async updateMany(
-        conditions: FilterQuery<E>,
+        conditions: QueryFilter<E>,
         update: UpdateDocument<E>,
         query?: UpdateManyQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<{ n?: number; affected: number }> {
@@ -439,7 +433,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     deleteOne(
-        conditions: FilterQuery<E>,
+        conditions: QueryFilter<E>,
         query?: DeleteOneQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<E> {
         conditions = conditions || {};
@@ -462,7 +456,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     async deleteMany(
-        conditions: FilterQuery<E>,
+        conditions: QueryFilter<E>,
         query?: DeleteManyQuery<E> & BaseCommandOption<ClientSession>,
     ): Promise<{
         n?: number;
@@ -485,7 +479,7 @@ export abstract class MongoRepository<E extends BaseEntity>
     }
 
     async exists(
-        conditions?: FilterQuery<E>,
+        conditions?: QueryFilter<E>,
         query?: ExistQuery<E> & BaseQueryOption<ClientSession>,
     ): Promise<boolean> {
         conditions = conditions || {};

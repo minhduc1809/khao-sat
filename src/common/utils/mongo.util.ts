@@ -17,9 +17,9 @@ import {
 import { Type } from "@nestjs/common";
 import {
     ClientSession,
-    FilterQuery,
     HydratedDocument,
     PopulateOptions,
+    QueryFilter,
     QueryOptions,
     UpdateQuery,
 } from "mongoose";
@@ -109,8 +109,8 @@ class MongoUtilLoader {
 
     private transformCondition<E extends BaseEntity>(
         condition: QueryCondition<E>,
-    ): FilterQuery<E> {
-        const res = Object.keys(condition).reduce<FilterQuery<E>>(
+    ): QueryFilter<E> {
+        const res = Object.keys(condition).reduce<QueryFilter<E>>(
             (finalCondition, key) => {
                 const value = condition[key];
                 const operatorKey = key as keyof QueryOperator<E>;
@@ -146,7 +146,7 @@ class MongoUtilLoader {
 
     private transformFilter<E = any>(
         filters: FilterItemDto<E>[],
-    ): FilterQuery<E>[] {
+    ): QueryFilter<E>[] {
         const res = filters
             .map((filter) => {
                 const field =
@@ -332,17 +332,17 @@ class MongoUtilLoader {
     getCondition<E extends BaseEntity>(
         condition: QueryCondition<E>,
         filters?: CommonQueryDto<E>["filters"],
-    ): FilterQuery<E> {
+    ): QueryFilter<E> {
         const transformCondition = this.transformCondition(condition || {});
         const transformFilter = this.transformFilter(filters || []);
         const filterList = [transformCondition, ...transformFilter];
-        let res: FilterQuery<E>;
+        let res: QueryFilter<E>;
         if (filterList.length === 0) {
             res = {};
         } else if (filterList.length === 1) {
             res = filterList[0];
         } else {
-            res = { $and: filterList };
+            res = { $and: filterList } as QueryFilter<E>;
         }
         // console.log(JSON.stringify(res, null, 2));
         return res;
@@ -376,7 +376,7 @@ class MongoUtilLoader {
         query: CommonQueryDto<E>,
         exportQuery: ExportQueryDto & BaseCommandOption<ClientSession>,
     ) {
-        let filter: FilterQuery<E> = {};
+        let filter: QueryFilter<E> = {};
         if (exportQuery.ids) {
             filter = { _id: { $in: exportQuery.ids } };
         } else {
