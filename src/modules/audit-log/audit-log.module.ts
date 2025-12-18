@@ -8,6 +8,7 @@ import { TransactionProvider } from "@module/repository/common/transaction";
 import { MongoTransaction } from "@module/repository/mongo/mongo.transaction";
 import { BullModule } from "@nestjs/bull";
 import { Module } from "@nestjs/common";
+import { AuditLogInternalController } from "./audit-log-internal.controller";
 import { AuditLogController } from "./audit-log.controller";
 import { AuditLogProcessor } from "./audit-log.process";
 import { AuditLogService } from "./audit-log.service";
@@ -32,6 +33,6 @@ import { AuditLogMongoRepository } from "./repository/audit-log-mongo.repository
         TransactionProvider(MongoTransaction),
     ],
     exports: [RepositoryProviderName(Entity.AUDIT_LOG), BullModule],
-    controllers: [AuditLogController],
+    controllers: [AuditLogController, AuditLogInternalController],
 })
 export class AuditLogModule {}
