@@ -4,6 +4,11 @@ import { InjectRepository } from "@module/repository/common/repository";
 import { Injectable } from "@nestjs/common";
 import { DataPartition } from "../entities/data-partition.entity";
 import { DataPartitionRepository } from "../repository/data-partition-repository.interface";
+import { ClientProxy } from "@nestjs/microservices";
+import { ClsService } from "nestjs-cls";
+import { CommonClsState } from "@common/interface/common-cls-state";
+import { lastValueFrom } from "rxjs";
+import { InjectTcpClient } from "@module/microservice/tcp/tcp-client.provider";
 
 @Injectable()
 export class DataPartitionService extends BaseService<
@@ -13,6 +18,9 @@ export class DataPartitionService extends BaseService<
     constructor(
         @InjectRepository(Entity.DATA_PARTITION)
         private readonly dataPartitionRepository: DataPartitionRepository,
+        @InjectTcpClient("core")
+        private readonly coreTcpClient: ClientProxy,
+        private readonly clsService: ClsService<CommonClsState>,
     ) {
         super(dataPartitionRepository);
     }
@@ -60,5 +68,49 @@ export class DataPartitionService extends BaseService<
             }
         }
         return res;
+    }
+
+    async getOneDpRootPath(dataPartitionCode: string) {
+        const model = this.clsService.get("model");
+        switch (model) {
+            case "core": {
+                const res = await lastValueFrom<DataPartition[]>(
+                    this.coreTcpClient.send("data-partition/get-root-path", {
+                        dataPartitionCode,
+                    }),
+                );
+                return res;
+            }
+            case "local":
+            default: {
+                const dataPartition = await this.dataPartitionRepository.getOne(
+                    {
+                        ma: dataPartitionCode,
+                    },
+                );
+                return this.getRootPath(dataPartition);
+            }
+        }
+    }
+
+    async getOneDpSubtree(dataPartitionCode: string) {
+        const model = this.clsService.get("model");
+        switch (model) {
+            case "core": {
+                const res = await lastValueFrom<DataPartition[]>(
+                    this.coreTcpClient.send("data-partition/get-subtree", {
+                        dataPartitionCode,
+                    }),
+                );
+                return res;
+            }
+            case "local":
+            default: {
+                const dataPartition = await this.dataPartitionRepository.getOne(
+                    { ma: dataPartitionCode },
+                );
+                return this.getSubtree(dataPartition);
+            }
+        }
     }
 }

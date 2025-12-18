@@ -55,4 +55,16 @@ export class DataPartitionInternalController {
         const { conditions, query } = data;
         return this.dataPartitionService.getPage(null, conditions, query);
     }
+
+    @MessagePattern("data-partition/get-root-path", Transport.TCP)
+    async getDpRootPath(data: { dataPartitionCode: string }) {
+        const { dataPartitionCode } = data;
+        return this.dataPartitionService.getOneDpRootPath(dataPartitionCode);
+    }
+
+    @MessagePattern("data-partition/get-subtree", Transport.TCP)
+    async getDpSubtree(data: { dataPartitionCode: string }) {
+        const { dataPartitionCode } = data;
+        return this.dataPartitionService.getOneDpSubtree(dataPartitionCode);
+    }
 }
