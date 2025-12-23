@@ -56,9 +56,9 @@ import {
     QueryCondition,
 } from "../common/base-repository.interface";
 
-export abstract class SqlRepository<E extends BaseEntity>
-    implements BaseRepository<E, Transaction>
-{
+export abstract class SqlRepository<
+    E extends BaseEntity,
+> implements BaseRepository<E, Transaction> {
     @Inject(CommonProviderService)
     public readonly cps: CommonProviderService;
     private dpConfig: DpConfig;

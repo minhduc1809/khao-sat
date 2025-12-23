@@ -5,9 +5,10 @@ import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
 
 @Injectable()
-export class RequestQueryPipe
-    implements PipeTransform<ClientCommonQuery, Promise<CommonQueryDto>>
-{
+export class RequestQueryPipe implements PipeTransform<
+    ClientCommonQuery,
+    Promise<CommonQueryDto>
+> {
     async transform(value: ClientCommonQuery): Promise<CommonQueryDto> {
         const param = plainToClass(ClientCommonQuery, value);
         const errors = await validate(param);

@@ -6,9 +6,7 @@ import { ConfigService } from "@nestjs/config";
 import { RabbitMQExchange } from "./constant";
 
 @Injectable()
-export class RabbitMQConfigService
-    implements ModuleConfigFactory<RabbitMQConfig>
-{
+export class RabbitMQConfigService implements ModuleConfigFactory<RabbitMQConfig> {
     constructor(private readonly configService: ConfigService<Configuration>) {}
     createModuleConfig(): RabbitMQConfig {
         const { rabbitMQ } = this.configService.get("microservice", {

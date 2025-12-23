@@ -59,8 +59,9 @@ export interface BaseImportController<E extends BaseEntity> {
     ): Promise<void>;
 }
 
-export interface BaseController<E extends BaseEntity>
-    extends BaseImportController<E> {
+export interface BaseController<
+    E extends BaseEntity,
+> extends BaseImportController<E> {
     create(user: User, dto: unknown): Promise<E>;
 
     getMany(
@@ -106,8 +107,10 @@ export interface BaseControllerConfig {
     };
 }
 
-export interface BaseImportControllerConfig
-    extends Omit<BaseControllerConfig, "routes" | "import"> {
+export interface BaseImportControllerConfig extends Omit<
+    BaseControllerConfig,
+    "routes" | "import"
+> {
     import?: {
         dto?: Type<any>;
     };

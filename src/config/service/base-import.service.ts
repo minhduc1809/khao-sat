@@ -8,8 +8,11 @@ import { ImportValidateRowDto } from "@common/dto/entity-definition/import-valid
 import { ExportQueryDto } from "@common/dto/export-query.dto";
 import { BaseEntity } from "@common/interface/base-entity.interface";
 import { BaseImportDto, ImportMode } from "@common/interface/base-import.dto";
+import {
+    TRANSFORM_ERROR_MESSAGE_PROVIDER,
+    TransformErrorMessage,
+} from "@common/provider/transform-error-message.provider";
 import { ApiError } from "@config/exception/api-error";
-import { HttpExceptionFilter } from "@config/exception/http-exception.filter";
 import {
     BaseRepository,
     QueryCondition,
@@ -44,8 +47,8 @@ export class BaseImportService<
     @Inject(forwardRef(() => SettingService))
     private readonly biSettingService: SettingService;
 
-    @Inject(forwardRef(() => HttpExceptionFilter))
-    private httpException: HttpExceptionFilter;
+    @Inject(forwardRef(() => TRANSFORM_ERROR_MESSAGE_PROVIDER))
+    private transform: TransformErrorMessage;
 
     constructor(
         private readonly repository: R,
@@ -371,7 +374,7 @@ export class BaseImportService<
                                 }
                                 console.error(err);
                                 const responseError =
-                                    this.httpException.createError(err);
+                                    this.transform.createError(err);
                                 rowErrors.push(responseError.message);
                             }
                         }

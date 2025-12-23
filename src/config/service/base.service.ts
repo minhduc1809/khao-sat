@@ -40,8 +40,7 @@ import { BaseImportService } from "./base-import.service";
 export class BaseService<
     E extends BaseEntity,
     R extends BaseRepository<E> = BaseRepository<E>,
-> implements OnModuleInit
-{
+> implements OnModuleInit {
     @Inject(MongoTransaction)
     private readonly mongoTransaction: MongoTransaction;
 

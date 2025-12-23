@@ -11,13 +11,13 @@ import { DataPartitionModule } from "./modules/data-partition/data-partition.mod
 import { DataProcessModule } from "./modules/data-process/data-process.module";
 import { FileModule } from "./modules/file/file.module";
 import { ImportSessionModule } from "./modules/import-session/import-session.module";
+import { InternalHttpModule } from "./modules/internal-http/internal-http.module";
 import { NotificationModule } from "./modules/notification/notification.module";
 import { OneSignalModule } from "./modules/one-signal/one-signal.module";
 import { QuyTacMaModule } from "./modules/quy-tac-ma/quy-tac-ma.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
-import { InternalHttpModule } from './modules/internal-http/internal-http.module';
 
 @Module({
     imports: [
