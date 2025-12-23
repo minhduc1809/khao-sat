@@ -1,3 +1,4 @@
+import { DPQueryScope } from "@common/constant";
 import { CommonClsState } from "@common/interface/common-cls-state";
 import { BaseService } from "@config/service/base.service";
 import { InjectTcpClient } from "@module/microservice/tcp/tcp-client.provider";
@@ -15,7 +16,6 @@ import { DataPartitionUser } from "../entities/data-partition-user.entity";
 import { DataPartition } from "../entities/data-partition.entity";
 import { DataPartitionUserRepository } from "../repository/data-partition-user-repository.interface";
 import { DataPartitionService } from "./data-partition.service";
-import { DPQueryScope } from "@common/constant";
 
 @Injectable()
 export class DataPartitionUserService extends BaseService<
@@ -35,6 +35,17 @@ export class DataPartitionUserService extends BaseService<
         super(dataPartitionUserRepository);
     }
 
+    async localGetOneDpUser(dataPartitionCode: string, userId: string) {
+        const res = await this.dataPartitionUserRepository.getOne(
+            {
+                dataPartitionCode,
+                userId,
+            },
+            { population: [{ path: "dataPartition" }] },
+        );
+        return res?.dataPartition;
+    }
+
     async getOneDpUser(
         dataPartitionCode: string,
         userId: string,
@@ -52,16 +63,20 @@ export class DataPartitionUserService extends BaseService<
             }
             case "local":
             default: {
-                const res = await this.dataPartitionUserRepository.getOne(
-                    {
-                        dataPartitionCode,
-                        userId,
-                    },
-                    { population: [{ path: "dataPartition" }] },
-                );
-                return res?.dataPartition;
+                return this.localGetOneDpUser(dataPartitionCode, userId);
             }
         }
+    }
+
+    async localGetOneDpUserRootPath(dataPartitionCode: string, userId: string) {
+        const res = await this.dataPartitionUserRepository.getOne(
+            {
+                dataPartitionCode,
+                userId,
+            },
+            { population: [{ path: "dataPartition" }] },
+        );
+        return this.dataPartitionService.getRootPath(res?.dataPartition);
     }
 
     async getOneDpUserRootPath(dataPartitionCode: string, userId: string) {
@@ -78,18 +93,23 @@ export class DataPartitionUserService extends BaseService<
             }
             case "local":
             default: {
-                const res = await this.dataPartitionUserRepository.getOne(
-                    {
-                        dataPartitionCode,
-                        userId,
-                    },
-                    { population: [{ path: "dataPartition" }] },
-                );
-                return this.dataPartitionService.getRootPath(
-                    res?.dataPartition,
+                return this.localGetOneDpUserRootPath(
+                    dataPartitionCode,
+                    userId,
                 );
             }
         }
+    }
+
+    async localGetOneDpUserSubtree(dataPartitionCode: string, userId: string) {
+        const res = await this.dataPartitionUserRepository.getOne(
+            {
+                dataPartitionCode,
+                userId,
+            },
+            { population: [{ path: "dataPartition" }] },
+        );
+        return this.dataPartitionService.getSubtree(res?.dataPartition);
     }
 
     async getOneDpUserSubtree(dataPartitionCode: string, userId: string) {
@@ -106,14 +126,7 @@ export class DataPartitionUserService extends BaseService<
             }
             case "local":
             default: {
-                const res = await this.dataPartitionUserRepository.getOne(
-                    {
-                        dataPartitionCode,
-                        userId,
-                    },
-                    { population: [{ path: "dataPartition" }] },
-                );
-                return this.dataPartitionService.getSubtree(res?.dataPartition);
+                return this.localGetOneDpUserSubtree(dataPartitionCode, userId);
             }
         }
     }

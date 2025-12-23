@@ -32,7 +32,7 @@ export class DataPartitionInternalController {
     @MessagePattern("data-partition-user/get-root-path", Transport.TCP)
     async getRootPath(data: { userId: string; dataPartitionCode: string }) {
         const { dataPartitionCode, userId } = data;
-        return this.dataPartitionUserService.getOneDpUserRootPath(
+        return this.dataPartitionUserService.localGetOneDpUserRootPath(
             dataPartitionCode,
             userId,
         );
@@ -41,7 +41,7 @@ export class DataPartitionInternalController {
     @MessagePattern("data-partition-user/get-subtree", Transport.TCP)
     async getSubtree(data: { userId: string; dataPartitionCode: string }) {
         const { dataPartitionCode, userId } = data;
-        return this.dataPartitionUserService.getOneDpUserSubtree(
+        return this.dataPartitionUserService.localGetOneDpUserSubtree(
             dataPartitionCode,
             userId,
         );
@@ -59,12 +59,16 @@ export class DataPartitionInternalController {
     @MessagePattern("data-partition/get-root-path", Transport.TCP)
     async getDpRootPath(data: { dataPartitionCode: string }) {
         const { dataPartitionCode } = data;
-        return this.dataPartitionService.getOneDpRootPath(dataPartitionCode);
+        return this.dataPartitionService.localGetOneDpRootPath(
+            dataPartitionCode,
+        );
     }
 
     @MessagePattern("data-partition/get-subtree", Transport.TCP)
     async getDpSubtree(data: { dataPartitionCode: string }) {
         const { dataPartitionCode } = data;
-        return this.dataPartitionService.getOneDpSubtree(dataPartitionCode);
+        return this.dataPartitionService.localGetOneDpSubtree(
+            dataPartitionCode,
+        );
     }
 }
