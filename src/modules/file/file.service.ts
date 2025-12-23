@@ -215,7 +215,7 @@ export class FileService implements OnApplicationBootstrap {
                     `internal/file/${id}/data`,
                     { data: form },
                 );
-                return response;
+                return response.data?.data as File;
             }
             case FileUploadTarget.LOCAL:
             default: {
