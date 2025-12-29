@@ -7,6 +7,7 @@ import { Module } from "@nestjs/common";
 import { AppController } from "./app.controller";
 import { AuthModule } from "./modules/auth/auth.module";
 import { CommonProviderModule } from "./modules/common-provider/common-provider.module";
+import { CoreModule } from "./modules/core/core.module";
 import { DataPartitionModule } from "./modules/data-partition/data-partition.module";
 import { DataProcessModule } from "./modules/data-process/data-process.module";
 import { FileModule } from "./modules/file/file.module";
@@ -39,6 +40,7 @@ import { UserModule } from "./modules/user/user.module";
         DataPartitionModule,
         CommonProviderModule,
         InternalHttpModule,
+        CoreModule,
     ],
     providers: [...DefaultProviders],
     controllers: [AppController],
