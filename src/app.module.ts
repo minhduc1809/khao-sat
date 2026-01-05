@@ -19,10 +19,12 @@ import { QuyTacMaModule } from "./modules/quy-tac-ma/quy-tac-ma.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
+import { HealthModule } from "@module/health/health.module";
 
 @Module({
     imports: [
         ...DefaultModules,
+        HealthModule,
         AuthModule,
         UserModule,
         OneSignalModule,

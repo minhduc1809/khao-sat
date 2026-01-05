@@ -20,6 +20,7 @@ import { MongooseModule } from "@nestjs/mongoose";
 import { SequelizeModule } from "@nestjs/sequelize";
 import { ClsModule } from "nestjs-cls";
 import { AcceptLanguageResolver, I18nModule, QueryResolver } from "nestjs-i18n";
+import { LoggerModule } from "nestjs-pino";
 import path from "path";
 
 export const DefaultModules: Array<
@@ -65,6 +66,33 @@ export const DefaultModules: Array<
     RepositoryModule,
     MicroserviceModule,
     MinioModule,
+    LoggerModule.forRoot({
+        pinoHttp: {
+            transport: {
+                targets: [
+                    // 1. Ghi ra Console để debug khi dev
+                    {
+                        target: "pino-pretty",
+                        options: { colorize: true },
+                        level: "info",
+                    },
+                    // 2. Ghi ra file và cấu hình Rotate (1 tháng)
+                    {
+                        target: "pino-roll",
+                        options: {
+                            file: path.join(__dirname, "..", "logs", "app.log"),
+                            frequency: "daily", // Kiểm tra mỗi ngày
+                            limit: {
+                                count: 30, // Giữ tối đa 30 file (tương đương 1 tháng)
+                            },
+                            mkdir: true,
+                        },
+                        level: "info",
+                    },
+                ],
+            },
+        },
+    }),
 ];
 
 export const DefaultProviders: Provider[] = [

@@ -128,6 +128,12 @@ export interface Configuration {
         exporterOtlpEndpoint: string;
         ingestionKey: string;
     };
+
+    loki: {
+        enabled: boolean;
+        url: string;
+        serviceName: string;
+    };
 }
 
 export default (): Configuration => {
@@ -278,6 +284,12 @@ export default (): Configuration => {
         },
     };
 
+    const loki: Configuration["loki"] = {
+        enabled: getEnv("LOKI_ENABLED", "0") === "1",
+        url: getEnv("LOKI_URL", "http://localhost:3100"),
+        serviceName: getEnv("LOKI_SERVICE_NAME", "aisoft-backend"),
+    };
+
     return {
         server,
         microservice,
@@ -291,5 +303,6 @@ export default (): Configuration => {
         sentry,
         minio,
         otel,
+        loki,
     };
 };

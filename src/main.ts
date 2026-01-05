@@ -16,6 +16,7 @@ import { json, urlencoded } from "body-parser";
 import { I18nMiddleware } from "nestjs-i18n";
 import "reflect-metadata";
 import { AppModule } from "./app.module";
+import { Logger } from "nestjs-pino";
 
 async function bootstrap() {
     const enable = getEnv("OTEL_ENABLED", "0");
@@ -187,6 +188,7 @@ async function bootstrap() {
             retryDelay: 1000,
         },
     });
+    app.useLogger(app.get(Logger));
     await app.startAllMicroservices();
     await app.listen(port);
 }
