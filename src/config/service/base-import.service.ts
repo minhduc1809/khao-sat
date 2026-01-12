@@ -30,6 +30,10 @@ import _ from "lodash";
 import moment from "moment";
 import pLimit from "p-limit";
 import xlsx from "xlsx";
+import {
+    TransformEntityLabel,
+    TRANSFORM_ENTITY_LABEL_PROVIDER,
+} from "@common/provider/transform-entity-label.provider";
 
 export type ExportTransformedData = {
     fields: string[];
@@ -50,6 +54,9 @@ export class BaseImportService<
     @Inject(forwardRef(() => TRANSFORM_ERROR_MESSAGE_PROVIDER))
     private transform: TransformErrorMessage;
 
+    @Inject(forwardRef(() => TRANSFORM_ENTITY_LABEL_PROVIDER))
+    private readonly transformEntityLabel: TransformEntityLabel;
+
     constructor(
         private readonly repository: R,
         private readonly property: {
@@ -58,11 +65,29 @@ export class BaseImportService<
             useTransactionInsert?: boolean;
             useSavepoint?: boolean;
             concurentInsert?: number;
+            transformEntityLabel?: TransformEntityLabel;
         },
-    ) {}
+    ) {
+        if (property.transformEntityLabel) {
+            this.transformEntityLabel = property.transformEntityLabel;
+        }
+    }
 
     getImportDefinition(user: User, entity: Type<E>) {
         return EntityDefinition.getImportDefinition(entity);
+    }
+
+    /**
+     * Translate entity field label using i18n
+     * @param label The i18n key for the label (e.g., "user.username")
+     * @param lang The language code (e.g., "vi", "en")
+     * @returns Translated label or original key if translation not found
+     */
+    private translateLabel(label: string, lang: string): string {
+        if (!label || !this.transformEntityLabel) {
+            return label;
+        }
+        return this.transformEntityLabel.translate(label, lang);
     }
 
     private getImportTemplateData(entity: Type<E>) {
@@ -79,9 +104,11 @@ export class BaseImportService<
         options?: {
             definition?: ImportDefinitionDto[];
             exampleData?: unknown[];
+            lang?: string;
         },
     ) {
         options = options || {};
+        const lang = options.lang || "vi";
         try {
             let { exampleData, definition } = options;
             exampleData = exampleData || this.getImportTemplateData(entity);
@@ -96,7 +123,9 @@ export class BaseImportService<
                             b.index,
                     )
                     .map((item) => item.item);
-            const header = definition.map((d) => d.label);
+            const header = definition.map((d) =>
+                this.translateLabel(d.label, lang),
+            );
             const wb = new exceljs.Workbook();
             const dataSheet = wb.addWorksheet("Data", {
                 properties: {
@@ -461,7 +490,9 @@ export class BaseImportService<
         exportQuery: ExportQueryDto,
         res: Response,
         next: NextFunction,
+        options?: { lang?: string },
     ) {
+        const lang = options?.lang || "vi";
         try {
             const now = moment().format("YYYY-MM-DD_HH-mm-ss");
             const dateOnlyFormat = await this.getDateOnlyFormat();
@@ -575,7 +606,12 @@ export class BaseImportService<
             }
             const wb = xlsx.utils.book_new();
             const headers = exportQuery.definitions.reduce<string[]>(
-                (list, def) => list.concat(def.labels.join("/")),
+                (list, def) =>
+                    list.concat(
+                        def.labels
+                            .map((l) => this.translateLabel(l, lang))
+                            .join("/"),
+                    ),
                 [],
             );
             const getWorkSheet = (sheetName: string, rowList: any[]) => {

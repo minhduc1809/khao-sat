@@ -32,6 +32,7 @@ import { SystemRole } from "@module/user/common/constant";
 import { User } from "@module/user/entities/user.entity";
 import { Body, Next, Param, Query, Res, Type } from "@nestjs/common";
 import { NextFunction, Response } from "express";
+import { I18nLang } from "nestjs-i18n";
 
 export function BaseImportControllerFactory<E extends BaseEntity>(
     entity: Type<E>,
@@ -75,12 +76,14 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             @ReqUser() user: User,
             @Res() res: Response,
             @Next() next: NextFunction,
+            @I18nLang() lang: string,
         ) {
             return this.service.getImportTemplate(
                 user,
                 config.import?.dto || entity,
                 res,
                 next,
+                { lang },
             );
         }
 
@@ -142,6 +145,7 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
             @Body() exportQuery: ExportQueryDto,
             @Res() res: Response,
             @Next() next: NextFunction,
+            @I18nLang() lang: string,
         ) {
             return this.service.getExport(
                 user,
@@ -151,6 +155,7 @@ export function BaseImportControllerFactory<E extends BaseEntity>(
                 exportQuery,
                 res,
                 next,
+                { lang },
             );
         }
     }

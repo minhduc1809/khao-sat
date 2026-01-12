@@ -19,6 +19,7 @@ import { QuyTacMaModule } from "./modules/quy-tac-ma/quy-tac-ma.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { TopicModule } from "./modules/topic/topic.module";
 import { UserModule } from "./modules/user/user.module";
+import { Testi18NModule } from "@module/testi-18-n/testi-18-n.module";
 
 @Module({
     imports: [
@@ -41,6 +42,7 @@ import { UserModule } from "./modules/user/user.module";
         CommonProviderModule,
         InternalHttpModule,
         CoreModule,
+        Testi18NModule,
     ],
     providers: [...DefaultProviders],
     controllers: [AppController],

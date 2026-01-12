@@ -36,6 +36,10 @@ import {
 } from "@nestjs/common";
 import _ from "lodash";
 import { BaseImportService } from "./base-import.service";
+import {
+    TRANSFORM_ENTITY_LABEL_PROVIDER,
+    TransformEntityLabel,
+} from "@common/provider/transform-entity-label.provider";
 
 export class BaseService<
     E extends BaseEntity,
@@ -49,6 +53,9 @@ export class BaseService<
 
     @Inject(forwardRef(() => SettingService))
     private readonly biSettingService: SettingService;
+
+    @Inject(TRANSFORM_ENTITY_LABEL_PROVIDER)
+    private readonly transformEntityLabel: TransformEntityLabel;
 
     async onModuleInit() {
         const transaction: BaseTransaction =
@@ -66,6 +73,7 @@ export class BaseService<
                 useSavepoint: this.property.useSavepoint,
                 concurentInsert: this.property.concurentInsert,
                 settingService: this.biSettingService,
+                transformEntityLabel: this.transformEntityLabel,
             });
 
         this.property.transaction = transaction;

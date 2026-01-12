@@ -1,0 +1,9 @@
+{
+    "testi18n": {
+        "name": "Tên",
+        "code": "Mã",
+        "description": "Mô tả",
+        "status": "Trạng thái",
+        "createdAt": "Ngày tạo"
+    }
+}

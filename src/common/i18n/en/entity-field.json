@@ -1,0 +1,9 @@
+{
+    "testi18n": {
+        "name": "Name",
+        "code": "Code",
+        "description": "Description",
+        "status": "Status",
+        "createdAt": "Created at"
+    }
+}
