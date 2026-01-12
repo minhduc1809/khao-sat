@@ -60,8 +60,18 @@ export class JwtSsoGuard implements CanActivate {
                     .map((item) => item.trim())
                     .join(" "),
             );
-            const requestAuthData = new RequestAuthData(ssoPayload, () =>
-                this.ssoService.initUser(ssoPayload),
+            const requestAuthData = new RequestAuthData(
+                ssoPayload,
+                async () =>
+                    ({
+                        _id: ssoPayload.sub,
+                        email: ssoPayload.email,
+                        ssoId: ssoPayload.sub,
+                        firstname: nameComponent.firstname,
+                        lastname: nameComponent.lastname,
+                        fullname: nameComponent.fullname,
+                        username: ssoPayload.username,
+                    }) as User,
             );
             req.user = requestAuthData;
         } catch {
