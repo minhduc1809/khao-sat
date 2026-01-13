@@ -58,12 +58,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
             requestId: request.headers["x-request-id"],
             exception: exception.message,
         };
-
-        // Log theo level dựa trên HTTP status code theo best practices
         const statusCode = errResponse.getStatus();
 
         if (statusCode >= 500) {
-            // 5xx: Server errors - ERROR level với stack trace
             this.pinoLogger.error(
                 {
                     ...errorLog,
@@ -74,7 +71,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
                 `[${request.method}] ${request.originalUrl} - Server Error ${statusCode}`,
             );
         } else if (statusCode === 404) {
-            // 404: Not Found - INFO level (không phải lỗi nghiêm trọng)
             this.pinoLogger.info(
                 {
                     ...errorLog,
@@ -84,7 +80,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
                 `[${request.method}] ${request.originalUrl} - Not Found ${statusCode}`,
             );
         } else if (statusCode === 401 || statusCode === 403) {
-            // 401/403: Authentication/Authorization - WARN level
             this.pinoLogger.warn(
                 {
                     ...errorLog,
