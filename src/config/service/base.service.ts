@@ -54,9 +54,6 @@ export class BaseService<
     @Inject(forwardRef(() => SettingService))
     private readonly biSettingService: SettingService;
 
-    @Inject(TRANSFORM_ENTITY_LABEL_PROVIDER)
-    private readonly transformEntityLabel: TransformEntityLabel;
-
     async onModuleInit() {
         const transaction: BaseTransaction =
             this.property.transaction ||
