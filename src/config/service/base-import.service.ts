@@ -108,7 +108,7 @@ export class BaseImportService<
         },
     ) {
         options = options || {};
-        const lang = options.lang || "vi";
+        const lang = options.lang;
         try {
             let { exampleData, definition } = options;
             exampleData = exampleData || this.getImportTemplateData(entity);
@@ -492,7 +492,7 @@ export class BaseImportService<
         next: NextFunction,
         options?: { lang?: string },
     ) {
-        const lang = options?.lang || "vi";
+        const lang = options?.lang;
         try {
             const now = moment().format("YYYY-MM-DD_HH-mm-ss");
             const dateOnlyFormat = await this.getDateOnlyFormat();

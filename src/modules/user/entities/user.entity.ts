@@ -26,7 +26,7 @@ export class User implements BaseEntity {
      */
     @IsString({ message: "Tên đăng nhập phải là xâu ký tự" })
     @Prop({ required: true, unique: true, lowercase: true })
-    @EntityDefinition.field({ label: "Username", required: true })
+    @EntityDefinition.field({ label: "user.username", required: true })
     username: string;
 
     /**
@@ -36,43 +36,43 @@ export class User implements BaseEntity {
     @IsString({ message: "Mật khẩu phải là xâu ký tự" })
     @IsOptional()
     @Prop()
-    @EntityDefinition.field({ label: "Password" })
+    @EntityDefinition.field({ label: "user.password" })
     password?: string;
 
     @IsString()
     @IsOptional()
     @Prop({ unique: true, sparse: true })
-    @EntityDefinition.field({ label: "SSO ID" })
+    @EntityDefinition.field({ label: "user.ssoId" })
     ssoId?: string;
 
     @IsEmail({}, { message: "Email không đúng định dạng" })
     @Prop({ required: true })
-    @EntityDefinition.field({ label: "Email", required: true })
+    @EntityDefinition.field({ label: "user.email", required: true })
     email: string;
 
     @IsString()
     @IsOptional()
     @Prop()
-    @EntityDefinition.field({ label: "First name" })
+    @EntityDefinition.field({ label: "user.firstname" })
     firstname?: string;
 
     @IsString()
     @IsOptional()
     @Prop()
-    @EntityDefinition.field({ label: "Last name" })
+    @EntityDefinition.field({ label: "user.lastname" })
     lastname?: string;
 
     @IsString()
     @IsOptional()
     @Prop()
-    @EntityDefinition.field({ label: "Full name" })
+    @EntityDefinition.field({ label: "user.fullname" })
     fullname?: string;
 
     @IsEnum(Gender)
     @IsOptional()
     @Prop({ type: String, enum: Object.values(Gender) })
     @EntityDefinition.field({
-        label: "Gender",
+        label: "user.gender",
         enum: Object.values(Gender),
         example: Gender.FEMALE,
     })
@@ -85,7 +85,7 @@ export class User implements BaseEntity {
     @IsYYYYMMDD()
     @IsOptional()
     @Prop({ type: String, minlength: 10, maxlength: 10 })
-    @EntityDefinition.field({ label: "Date of birth" })
+    @EntityDefinition.field({ label: "user.dob" })
     dob?: string;
 
     @IsEnum(SystemRole)
@@ -94,7 +94,7 @@ export class User implements BaseEntity {
         enum: Object.values(SystemRole),
     })
     @EntityDefinition.field({
-        label: "System role",
+        label: "user.systemRole",
         enum: Object.values(SystemRole),
     })
     systemRole: SystemRole;
