@@ -65,13 +65,8 @@ export class BaseImportService<
             useTransactionInsert?: boolean;
             useSavepoint?: boolean;
             concurentInsert?: number;
-            transformEntityLabel?: TransformEntityLabel;
         },
-    ) {
-        if (property.transformEntityLabel) {
-            this.transformEntityLabel = property.transformEntityLabel;
-        }
-    }
+    ) {}
 
     getImportDefinition(user: User, entity: Type<E>) {
         return EntityDefinition.getImportDefinition(entity);

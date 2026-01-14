@@ -73,7 +73,6 @@ export class BaseService<
                 useSavepoint: this.property.useSavepoint,
                 concurentInsert: this.property.concurentInsert,
                 settingService: this.biSettingService,
-                transformEntityLabel: this.transformEntityLabel,
             });
 
         this.property.transaction = transaction;
