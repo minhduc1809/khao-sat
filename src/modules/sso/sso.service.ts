@@ -38,7 +38,7 @@ export class SsoService {
             res = await this.userRepository.create({
                 ssoId: payload.sub,
                 username: payload.username,
-                email: payload.email || `${payload.username}@localhost.com`,
+                email: payload.email,
                 firstname: payload.firstName,
                 lastname: payload.lastName,
                 fullname: [payload.lastName, payload.firstName]
