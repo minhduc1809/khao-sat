@@ -36,10 +36,6 @@ import {
 } from "@nestjs/common";
 import _ from "lodash";
 import { BaseImportService } from "./base-import.service";
-import {
-    TRANSFORM_ENTITY_LABEL_PROVIDER,
-    TransformEntityLabel,
-} from "@common/provider/transform-entity-label.provider";
 
 export class BaseService<
     E extends BaseEntity,
