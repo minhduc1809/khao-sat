@@ -13,7 +13,6 @@ import { SettingModel } from "../model/setting.model";
 import TopicModel from "../model/topic.model";
 import { UserTopicModel } from "../model/user-topic.model";
 import { UserModel } from "../model/user.model";
-import { Testi18NModel } from "@module/testi-18-n/models/testi-18-n.model";
 
 export const SequelizeModel: ModelCtor<Model>[] = [
     UserModel,
@@ -30,5 +29,4 @@ export const SequelizeModel: ModelCtor<Model>[] = [
     AuditLogModel,
     DataPartitionModel,
     DataPartitionUserModel,
-    Testi18NModel,
 ];
