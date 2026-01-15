@@ -32,6 +32,7 @@ export interface BaseImportController<E extends BaseEntity> {
         user: User,
         res: Response,
         next: NextFunction,
+        lang?: string,
     ): Promise<void>;
 
     importValidate(
@@ -56,6 +57,7 @@ export interface BaseImportController<E extends BaseEntity> {
         exportQuery: ExportQueryDto,
         res: Response,
         next: NextFunction,
+        lang?: string,
     ): Promise<void>;
 }
 

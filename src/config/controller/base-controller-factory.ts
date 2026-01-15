@@ -55,6 +55,7 @@ import { ApiBody, ApiProperty, PartialType, PickType } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { IsString, ValidateNested } from "class-validator";
 import { NextFunction, Response } from "express";
+import { I18nLang } from "nestjs-i18n";
 
 const ClassName = (name: string, cls: ClassType) =>
     ({ [name]: class extends cls {} })[name];
@@ -299,6 +300,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
             @ReqUser() user: User,
             @Res() res: Response,
             @Next() next: NextFunction,
+            @I18nLang() lang: string,
         ) {
             return this.service
                 .getImportService()
@@ -307,6 +309,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
                     config.import?.dto || entity,
                     res,
                     next,
+                    { lang },
                 );
         }
 
@@ -384,6 +387,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
             @Body() exportQuery: ExportQueryDto,
             @Res() res: Response,
             @Next() next: NextFunction,
+            @I18nLang() lang: string,
         ) {
             return this.service
                 .getImportService()
@@ -395,6 +399,7 @@ export function BaseControllerFactory<E extends BaseEntity>(
                     exportQuery,
                     res,
                     next,
+                    { lang },
                 );
         }
     }
