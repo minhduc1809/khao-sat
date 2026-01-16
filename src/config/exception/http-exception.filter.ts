@@ -7,6 +7,7 @@ import {
     ArgumentsHost,
     Catch,
     ExceptionFilter,
+    HttpStatus,
     Inject,
     Injectable,
     Logger,
@@ -15,6 +16,74 @@ import { ConfigService } from "@nestjs/config";
 import { Request, Response } from "express";
 import moment from "moment";
 import { PinoLogger } from "nestjs-pino";
+
+enum LogLevel {
+    ERROR = "error",
+    WARN = "warn",
+    INFO = "info",
+}
+
+enum ErrorType {
+    SERVER_ERROR = "server_error",
+    NOT_FOUND = "not_found",
+    UNAUTHORIZED = "unauthorized",
+    FORBIDDEN = "forbidden",
+    VALIDATION_ERROR = "validation_error",
+    METHOD_NOT_ALLOWED = "method_not_allowed",
+    CONFLICT = "conflict",
+    RATE_LIMIT = "rate_limit",
+    CLIENT_ERROR = "client_error",
+    UNKNOWN = "unknown",
+}
+
+interface ErrorConfig {
+    level: LogLevel;
+    errorType: ErrorType;
+    label: string;
+}
+
+const ERROR_CONFIG_MAP: Record<number, ErrorConfig> = {
+    [HttpStatus.NOT_FOUND]: {
+        level: LogLevel.INFO,
+        errorType: ErrorType.NOT_FOUND,
+        label: "Not Found",
+    },
+    [HttpStatus.UNAUTHORIZED]: {
+        level: LogLevel.WARN,
+        errorType: ErrorType.UNAUTHORIZED,
+        label: "Auth Error",
+    },
+    [HttpStatus.FORBIDDEN]: {
+        level: LogLevel.WARN,
+        errorType: ErrorType.FORBIDDEN,
+        label: "Auth Error",
+    },
+    [HttpStatus.BAD_REQUEST]: {
+        level: LogLevel.WARN,
+        errorType: ErrorType.VALIDATION_ERROR,
+        label: "Validation Error",
+    },
+    [HttpStatus.UNPROCESSABLE_ENTITY]: {
+        level: LogLevel.WARN,
+        errorType: ErrorType.VALIDATION_ERROR,
+        label: "Validation Error",
+    },
+    [HttpStatus.METHOD_NOT_ALLOWED]: {
+        level: LogLevel.WARN,
+        errorType: ErrorType.METHOD_NOT_ALLOWED,
+        label: "Method Not Allowed",
+    },
+    [HttpStatus.CONFLICT]: {
+        level: LogLevel.WARN,
+        errorType: ErrorType.CONFLICT,
+        label: "Conflict",
+    },
+    [HttpStatus.TOO_MANY_REQUESTS]: {
+        level: LogLevel.WARN,
+        errorType: ErrorType.RATE_LIMIT,
+        label: "Rate Limit",
+    },
+};
 
 @Catch()
 @Injectable()
@@ -34,17 +103,29 @@ export class HttpExceptionFilter implements ExceptionFilter {
     catch(exception: any, host: ArgumentsHost) {
         const ctx = host.switchToHttp();
         const response = ctx.getResponse<Response>();
-        const errResponse = this.transform.createError(exception);
-
         const request = ctx.getRequest<Request>();
-        console.error(
-            `\n${moment().format("DD/MM/YYYY HH:mm:ss")}`,
-            request.method,
-            request.originalUrl,
-            { ...errResponse },
-        );
-        console.error(exception);
-        const errorLog = {
+        const errResponse = this.transform.createError(exception);
+        const statusCode = errResponse.getStatus();
+
+        const errorLog = this.buildErrorLog(request, errResponse, exception);
+        this.logException(errorLog, exception, statusCode, request);
+
+        if (this.environment !== Environment.PRODUCTION) {
+            errResponse.detail = {
+                exception,
+                stack: exception.stack,
+                message: exception.message ? exception.message : undefined,
+            };
+        }
+        response.status(statusCode).json(errResponse);
+    }
+
+    private buildErrorLog(
+        request: Request,
+        errResponse: any,
+        exception: any,
+    ): Record<string, any> {
+        return {
             timestamp: moment().format("DD/MM/YYYY HH:mm:ss"),
             method: request.method,
             url: request.originalUrl,
@@ -58,106 +139,68 @@ export class HttpExceptionFilter implements ExceptionFilter {
             requestId: request.headers["x-request-id"],
             exception: exception.message,
         };
-        const statusCode = errResponse.getStatus();
+    }
 
+    private buildLogMessage(
+        request: Request,
+        statusCode: number,
+        label?: string,
+    ): string {
+        const suffix = label ? `${label} ${statusCode}` : `${statusCode}`;
+        return `[${request.method}] ${request.originalUrl} - ${suffix}`;
+    }
+
+    private getErrorConfig(statusCode: number): ErrorConfig {
         if (statusCode >= 500) {
-            this.pinoLogger.error(
-                {
-                    ...errorLog,
-                    stack: exception.stack,
-                    level: "error",
-                    errorType: "server_error",
-                },
-                `[${request.method}] ${request.originalUrl} - Server Error ${statusCode}`,
-            );
-        } else if (statusCode === 404) {
-            this.pinoLogger.info(
-                {
-                    ...errorLog,
-                    level: "info",
-                    errorType: "not_found",
-                },
-                `[${request.method}] ${request.originalUrl} - Not Found ${statusCode}`,
-            );
-        } else if (statusCode === 401 || statusCode === 403) {
-            this.pinoLogger.warn(
-                {
-                    ...errorLog,
-                    level: "warn",
-                    errorType:
-                        statusCode === 401 ? "unauthorized" : "forbidden",
-                },
-                `[${request.method}] ${request.originalUrl} - Auth Error ${statusCode}`,
-            );
-        } else if (statusCode === 400 || statusCode === 422) {
-            // 400/422: Bad Request/Validation - WARN level
-            this.pinoLogger.warn(
-                {
-                    ...errorLog,
-                    level: "warn",
-                    errorType: "validation_error",
-                },
-                `[${request.method}] ${request.originalUrl} - Validation Error ${statusCode}`,
-            );
-        } else if (statusCode === 405) {
-            // 405: Method Not Allowed - WARN level
-            this.pinoLogger.warn(
-                {
-                    ...errorLog,
-                    level: "warn",
-                    errorType: "method_not_allowed",
-                },
-                `[${request.method}] ${request.originalUrl} - Method Not Allowed ${statusCode}`,
-            );
-        } else if (statusCode === 409) {
-            // 409: Conflict - WARN level
-            this.pinoLogger.warn(
-                {
-                    ...errorLog,
-                    level: "warn",
-                    errorType: "conflict",
-                },
-                `[${request.method}] ${request.originalUrl} - Conflict ${statusCode}`,
-            );
-        } else if (statusCode === 429) {
-            // 429: Too Many Requests - WARN level
-            this.pinoLogger.warn(
-                {
-                    ...errorLog,
-                    level: "warn",
-                    errorType: "rate_limit",
-                },
-                `[${request.method}] ${request.originalUrl} - Rate Limit ${statusCode}`,
-            );
-        } else if (statusCode >= 400) {
-            // Other 4xx: Client errors - WARN level
-            this.pinoLogger.warn(
-                {
-                    ...errorLog,
-                    level: "warn",
-                    errorType: "client_error",
-                },
-                `[${request.method}] ${request.originalUrl} - Client Error ${statusCode}`,
-            );
-        } else {
-            // Other status codes - INFO level
-            this.pinoLogger.info(
-                {
-                    ...errorLog,
-                    level: "info",
-                    errorType: "unknown",
-                },
-                `[${request.method}] ${request.originalUrl} - ${statusCode}`,
-            );
-        }
-
-        if (this.environment !== Environment.PRODUCTION) {
-            errResponse.detail = {
-                exception,
-                stack: exception.stack,
-                message: exception.message ? exception.message : undefined,
+            return {
+                level: LogLevel.ERROR,
+                errorType: ErrorType.SERVER_ERROR,
+                label: "Server Error",
             };
         }
-        response.status(errResponse.getStatus()).json(errResponse);
+
+        if (ERROR_CONFIG_MAP[statusCode]) {
+            return ERROR_CONFIG_MAP[statusCode];
+        }
+
+        if (statusCode >= 400) {
+            return {
+                level: LogLevel.WARN,
+                errorType: ErrorType.CLIENT_ERROR,
+                label: "Client Error",
+            };
+        }
+
+        return {
+            level: LogLevel.INFO,
+            errorType: ErrorType.UNKNOWN,
+            label: undefined,
+        };
+    }
+
+    private logException(
+        errorLog: Record<string, any>,
+        exception: any,
+        statusCode: number,
+        request: Request,
+    ): void {
+        const config = this.getErrorConfig(statusCode);
+        const message = this.buildLogMessage(request, statusCode, config.label);
+
+        const logData = {
+            ...errorLog,
+            level: config.level,
+            errorType: config.errorType,
+            ...(config.level === LogLevel.ERROR && { stack: exception.stack }),
+        };
+
+        const logMethod: Record<LogLevel, (obj: object, msg: string) => void> =
+            {
+                [LogLevel.ERROR]: (obj, msg) => this.pinoLogger.error(obj, msg),
+                [LogLevel.WARN]: (obj, msg) => this.pinoLogger.warn(obj, msg),
+                [LogLevel.INFO]: (obj, msg) => this.pinoLogger.info(obj, msg),
+            };
+
+        logMethod[config.level](logData, message);
     }
 }

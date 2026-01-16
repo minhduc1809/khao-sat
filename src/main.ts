@@ -24,6 +24,7 @@ async function bootstrap() {
         tracer?.start();
     }
     const app = await NestFactory.create<NestExpressApplication>(AppModule);
+    app.useLogger(app.get(Logger));
     app.set("query parser", "extended");
     const configService = app.get(ConfigService<Configuration>);
     app.use(I18nMiddleware);
@@ -188,7 +189,7 @@ async function bootstrap() {
             retryDelay: 1000,
         },
     });
-    app.useLogger(app.get(Logger));
+
     await app.startAllMicroservices();
     await app.listen(port);
 }
