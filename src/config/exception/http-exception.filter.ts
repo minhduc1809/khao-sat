@@ -3,6 +3,7 @@ import {
     TransformErrorMessage,
 } from "@common/provider/transform-error-message.provider";
 import { Configuration, Environment } from "@config/configuration";
+import { LoggingService } from "@module/logging";
 import {
     ArgumentsHost,
     Catch,
@@ -12,7 +13,6 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Request, Response } from "express";
-import moment from "moment";
 
 @Catch()
 @Injectable()
@@ -23,6 +23,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         configService: ConfigService<Configuration>,
         @Inject(TRANSFORM_ERROR_MESSAGE_PROVIDER)
         private readonly transform: TransformErrorMessage,
+        private readonly loggingService: LoggingService,
     ) {
         this.environment = configService.get("server.env", { infer: true });
     }
@@ -30,16 +31,18 @@ export class HttpExceptionFilter implements ExceptionFilter {
     catch(exception: any, host: ArgumentsHost) {
         const ctx = host.switchToHttp();
         const response = ctx.getResponse<Response>();
-        const errResponse = this.transform.createError(exception);
-
         const request = ctx.getRequest<Request>();
-        console.error(
-            `\n${moment().format("DD/MM/YYYY HH:mm:ss")}`,
-            request.method,
-            request.originalUrl,
-            { ...errResponse },
-        );
-        console.error(exception);
+        const errResponse = this.transform.createError(exception);
+        const statusCode = errResponse.getStatus();
+
+        this.loggingService.logHttpException({
+            request,
+            statusCode,
+            errorCode: errResponse.getCode(),
+            errorMessage: errResponse.message,
+            exception,
+        });
+
         if (this.environment !== Environment.PRODUCTION) {
             errResponse.detail = {
                 exception,
@@ -47,6 +50,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
                 message: exception.message ? exception.message : undefined,
             };
         }
-        response.status(errResponse.getStatus()).json(errResponse);
+        response.status(statusCode).json(errResponse);
     }
 }

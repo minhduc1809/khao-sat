@@ -16,6 +16,7 @@ import { json, urlencoded } from "body-parser";
 import { I18nMiddleware } from "nestjs-i18n";
 import "reflect-metadata";
 import { AppModule } from "./app.module";
+import { Logger } from "nestjs-pino";
 
 async function bootstrap() {
     const enable = getEnv("OTEL_ENABLED", "0");
@@ -23,6 +24,7 @@ async function bootstrap() {
         tracer?.start();
     }
     const app = await NestFactory.create<NestExpressApplication>(AppModule);
+    app.useLogger(app.get(Logger));
     app.set("query parser", "extended");
     const configService = app.get(ConfigService<Configuration>);
     app.use(I18nMiddleware);
@@ -187,6 +189,7 @@ async function bootstrap() {
             retryDelay: 1000,
         },
     });
+
     await app.startAllMicroservices();
     await app.listen(port);
 }
