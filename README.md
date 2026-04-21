@@ -34,34 +34,48 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
-## PostgreSQL
+## Docker setup
 
-### Docker compose
-#### 1. Cấu hình .env
-```
-SQL_TYPE=postgres
-SQL_HOST=localhost
-SQL_PORT=5432
-SQL_USER=user_name
-SQL_PASSWORD=mypassword
-SQL_DB=sample_db
-SQL_SCHEMA=myschema
-```
-#### 2. Tạo container
+### 1. Cấu hình env
+- `.env`: chạy app local (npm) và dùng service phụ trợ từ Docker.
+
+### 2. Chạy service phụ trợ bằng Docker
 
 ```bash
-docker compose up -d postgresql
+docker compose up -d
 ```
-### Thủ công
+
+MinIO API chạy tại `http://localhost:9000`, console tại `http://localhost:9001`.
+
+### 3. Chạy app local, chỉ dùng DB/cache từ Docker
+
+```bash
+docker compose up -d postgresql redis mongodb minio
+npm install
+npm run start:dev
+```
+
+### 4. Dừng môi trường
+
+```bash
+docker compose down
+# xoa ca volume du lieu
+docker compose down -v
+```
+
+## PostgreSQL (thủ công)
+
 #### 1. Tạo database
 ```sql
 CREATE DATABASE sample_db;
 ```
+
 #### 2. Tạo user
 ```sql
 CREATE USER user_name WITH ENCRYPTED PASSWORD 'mypassword';
 GRANT ALL PRIVILEGES ON DATABASE sample_db TO user_name;
 ```
+
 #### 3. Đăng nhập
 ```bash
 psql -U user_name --password
@@ -70,17 +84,6 @@ psql -U user_name --password
 #### 4. Tạo schema
 ```sql
 CREATE SCHEMA myschema
-```
-
-#### 5. Cấu hình .env
-```
-SQL_TYPE=postgres
-SQL_HOST=localhost
-SQL_PORT=5432
-SQL_USER=user_name
-SQL_PASSWORD=mypassword
-SQL_DB=sample_db
-SQL_SCHEMA=myschema
 ```
 
 ## Sequelize
