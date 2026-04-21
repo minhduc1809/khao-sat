@@ -46,16 +46,18 @@ export class LoggingService {
     }
 
     log(level: LogLevel, obj: object, msg?: string): void {
-        const logMethods: Record<LogLevel, (obj: object, msg?: string) => void> =
-            {
-                [LogLevel.TRACE]: (o, m) => this.pinoLogger.trace(o, m),
-                [LogLevel.DEBUG]: (o, m) => this.pinoLogger.debug(o, m),
-                [LogLevel.INFO]: (o, m) => this.pinoLogger.info(o, m),
-                [LogLevel.WARN]: (o, m) => this.pinoLogger.warn(o, m),
-                [LogLevel.ERROR]: (o, m) => this.pinoLogger.error(o, m),
-                [LogLevel.FATAL]: (o, m) => this.pinoLogger.fatal(o, m),
-                [LogLevel.SILENT]: () => {},
-            };
+        const logMethods: Record<
+            LogLevel,
+            (obj: object, msg?: string) => void
+        > = {
+            [LogLevel.TRACE]: (o, m) => this.pinoLogger.trace(o, m),
+            [LogLevel.DEBUG]: (o, m) => this.pinoLogger.debug(o, m),
+            [LogLevel.INFO]: (o, m) => this.pinoLogger.info(o, m),
+            [LogLevel.WARN]: (o, m) => this.pinoLogger.warn(o, m),
+            [LogLevel.ERROR]: (o, m) => this.pinoLogger.error(o, m),
+            [LogLevel.FATAL]: (o, m) => this.pinoLogger.fatal(o, m),
+            [LogLevel.SILENT]: () => {},
+        };
 
         logMethods[level](obj, msg);
     }
@@ -132,7 +134,10 @@ export class LoggingService {
             errorType: config.errorType,
         };
 
-        if (config.level === LogLevel.ERROR || config.level === LogLevel.FATAL) {
+        if (
+            config.level === LogLevel.ERROR ||
+            config.level === LogLevel.FATAL
+        ) {
             return { ...baseLog, stack: exception?.stack };
         }
 
