@@ -1,5 +1,3 @@
-import tracer from "@config/traces";
-
 import { Configuration, getEnv } from "@config/configuration";
 import { getServerGrpcConfig } from "@module/microservice/grpc/common/constant";
 import { ValidationPipe } from "@nestjs/common";
@@ -21,7 +19,8 @@ import { Logger } from "nestjs-pino";
 async function bootstrap() {
     const enable = getEnv("OTEL_ENABLED", "0");
     if (enable === "1") {
-        tracer?.start();
+        const { default: tracer } = await import("@config/traces");
+        await tracer?.start();
     }
     const app = await NestFactory.create<NestExpressApplication>(AppModule);
     app.useLogger(app.get(Logger));
@@ -158,7 +157,11 @@ async function bootstrap() {
         swaggerCustomOptions,
     );
 
-    app.enableCors();
+    app.enableCors({
+        origin: "*",
+        methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+        credentials: true,
+    });
     app.useGlobalPipes(
         new ValidationPipe({
             whitelist: true,
@@ -191,6 +194,6 @@ async function bootstrap() {
     });
 
     await app.startAllMicroservices();
-    await app.listen(port);
+    await app.listen(port, "0.0.0.0");
 }
 bootstrap();

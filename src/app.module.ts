@@ -1,9 +1,10 @@
 import { DefaultModules, DefaultProviders } from "@config/module/config";
 import { AuditLogModule } from "@module/audit-log/audit-log.module";
 import { IncrementModule } from "@module/increment/increment.module";
+import { KhaoSatModule } from "@module/khao-sat/khao-sat.module";
 import { LoggingModule } from "@module/logging";
 import { RedisModule } from "@module/redis/redis.module";
-import { SsoModule } from "@module/sso/sso.module";
+
 import { Module } from "@nestjs/common";
 import { AppController } from "./app.controller";
 import { AuthModule } from "./modules/auth/auth.module";
@@ -35,8 +36,9 @@ import { HealthModule } from "@module/health/health.module";
         FileModule,
         SettingModule,
         RedisModule,
-        SsoModule,
+
         IncrementModule,
+        KhaoSatModule,
         ImportSessionModule,
         QuyTacMaModule,
         AuditLogModule,

@@ -4,6 +4,10 @@ import { DataPartitionSchema } from "@module/data-partition/entities/data-partit
 import { FileSchema } from "@module/file/entities/file.entity";
 import { ImportSessionSchema } from "@module/import-session/entities/import-session.entity";
 import { IncrementSchema } from "@module/increment/entities/increment.entity";
+import { CauTraLoiKhaoSatSchema } from "@module/khao-sat/entities/cau-tra-loi-khao-sat.entity";
+import { DmCauHoiKhaoSatSchema } from "@module/khao-sat/entities/dm-cau-hoi-khao-sat.entity";
+import { KhaoSatSchema } from "@module/khao-sat/entities/khao-sat.entity";
+import { ThongTinKhaiBaoKhaoSatSchema } from "@module/khao-sat/entities/thong-tin-khai-bao-khao-sat.entity";
 import { NotificationSchema } from "@module/notification/entities/notification.entity";
 import { OneSignalUserSchema } from "@module/one-signal/entities/one-signal-user.entity";
 import { HamSinhMaSchema } from "@module/quy-tac-ma/entities/ham-sinh-ma.entity";
@@ -25,6 +29,10 @@ const SCHEMA_LIST: Schema[] = [
     SettingSchema,
     IncrementSchema,
     ImportSessionSchema,
+    KhaoSatSchema,
+    CauTraLoiKhaoSatSchema,
+    DmCauHoiKhaoSatSchema,
+    ThongTinKhaiBaoKhaoSatSchema,
     AuditLogSchema,
     HamSinhMaSchema,
     QuyTacMaSchema,

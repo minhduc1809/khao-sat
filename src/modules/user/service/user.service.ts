@@ -62,6 +62,9 @@ export class UserService
                 this.configService.get("server", {
                     infer: true,
                 });
+            const defaultPass = await createUserPassword("123456");
+
+            // Tạo tài khoản Admin mặc định
             await this.userRepository.create({
                 username: defaultAdminUsername,
                 email: "admin@administrator.com",
@@ -70,6 +73,40 @@ export class UserService
                 fullname: "Administrator",
             });
             Logger.verbose("Admin created");
+
+            // Tạo tài khoản Demo Sinh Viên (ssoId: SV-01)
+            await this.userRepository.create({
+                username: "sinhvien1",
+                email: "sinhvien1@example.com",
+                password: defaultPass,
+                systemRole: SystemRole.USER,
+                fullname: "Sinh Viên 1",
+                ssoId: "SV-01",
+            });
+
+            // Tạo tài khoản Demo Sinh Viên (ssoId: SV-02)
+            await this.userRepository.create({
+                username: "sinhvien2",
+                email: "sinhvien2@example.com",
+                password: defaultPass,
+                systemRole: SystemRole.USER,
+                fullname: "Sinh Viên 2",
+                ssoId: "SV-02",
+            });
+
+            // Tạo tài khoản Demo Giảng Viên (ssoId: GV-01)
+            await this.userRepository.create({
+                username: "giangvien1",
+                email: "giangvien1@example.com",
+                password: defaultPass,
+                systemRole: SystemRole.USER,
+                fullname: "Giảng Viên 1",
+                ssoId: "GV-01",
+            });
+            Logger.verbose(
+                "Demo user roles created (sinhvien1, sinhvien2, giangvien1)",
+            );
+
             await this.settingService.setSettingValue(
                 SettingKey.INIT_DATA,
                 update,
@@ -102,6 +139,10 @@ export class UserService
     }
 
     async changePasswordMe(user: User, dto: ChangePasswordDto) {
+        if (!user?._id) {
+            throw ApiError.Unauthorized("error-unauthorized");
+        }
+
         const correctOldPassword = await this.comparePassword(
             user,
             dto.oldPass,
@@ -111,7 +152,7 @@ export class UserService
         }
         user.password = await createUserPassword(dto.newPass);
         const res = await this.userRepository.updateById(user._id, {
-            password: dto.oldPass,
+            password: user.password,
         });
         return res;
     }

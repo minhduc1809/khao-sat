@@ -23,13 +23,16 @@ let sdk: NodeSDK;
 try {
     const serviceName = getEnv("OTEL_SERVICE_NAME", "aisoft-backend");
     getEnv("OTEL_TRACES_EXPORTER", "otlp");
-    const exporterOtlpEndpoint = getEnv("OTEL_EXPORTER_OTLP_ENDPOINT");
+    const exporterOtlpEndpoint = getEnv(
+        "OTEL_EXPORTER_OTLP_ENDPOINT",
+        "http://localhost:4318",
+    );
     const traceEndpoint = getEnv(
         "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
         `${exporterOtlpEndpoint}/v1/traces`,
     );
     const metricEndpoint = getEnv(
-        "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
+        "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT",
         `${exporterOtlpEndpoint}/v1/metrics`,
     );
     const ingestionKey = getEnv("OTEL_INGESTION_KEY");
@@ -76,7 +79,8 @@ try {
         sampler: new TraceIdRatioBasedSampler(0.25),
     });
 } catch (err) {
-    Logger.error(`Error setting otel: ${err.message}`, "OpenTelemetry");
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    Logger.error(`Error setting otel: ${errorMessage}`, "OpenTelemetry");
 }
 
 export default sdk;

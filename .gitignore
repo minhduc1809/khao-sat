@@ -41,3 +41,10 @@ docker
 
 logs/
 *.log
+# GitNexus & AI Agents
+.gitnexus
+.gitnexus/
+.claude/
+AGENTS.md
+CLAUDE.md
+/undefined

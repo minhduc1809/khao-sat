@@ -124,6 +124,7 @@ export interface BaseImportControllerConfig extends Omit<
 export interface BaseRouteConfig {
     enable?: boolean;
     roles?: SystemRole[];
+    ssoRoles?: string[];
     auditLog?: { enable: true } & AuditLogProps;
     dataPartition?: {
         enable?: boolean;

@@ -36,12 +36,7 @@ export const DataPartitionQueryScope = (value: DPQueryScope) =>
 
 export const Authorization = () =>
     applyDecorators(
-        UseGuards(
-            JwtAuthGuard,
-            // JwtSsoGuard,
-            SystemRoleGuard,
-            DataPartitionGuard,
-        ),
+        UseGuards(JwtAuthGuard, SystemRoleGuard, DataPartitionGuard),
         ApiBearerAuth(),
         ApiSecurity("dataPartitionCode"),
     );

@@ -65,8 +65,13 @@ export class UserController extends BaseControllerFactory<User>(
 
     @Put("me/password")
     @ApiRecordResponse(User)
-    async changePasswordMe(@Body() dto: ChangePasswordDto) {
-        return this.userService.changePasswordMe(null, dto);
+    async changePasswordMe(
+        @Req() req: Request,
+        @Body() dto: ChangePasswordDto,
+    ) {
+        const authData = req.user as RequestAuthData;
+        const user = await authData.getUser();
+        return this.userService.changePasswordMe(user, dto);
     }
 
     // @Get("test")

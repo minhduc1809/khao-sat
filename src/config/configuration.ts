@@ -143,7 +143,7 @@ export default (): Configuration => {
         address: getEnv("SERVER_ADDRESS", `http://localhost:${serverPort}`),
         port: serverPort,
         documentPath: getEnv("SERVER_DOCUMENT_PATH", "api"),
-        defaultAdminUsername: getEnv("SERVER_DEFAULT_ADMIN_PASSWORD", "admin"),
+        defaultAdminUsername: getEnv("SERVER_DEFAULT_ADMIN_USERNAME", "admin"),
         microserviceDocumentPath: getEnv(
             "SERVER_MICROSERVICE_DOCUMENT_PATH",
             "microservice/api",
@@ -239,12 +239,13 @@ export default (): Configuration => {
         apiKey: getEnv("ONE_SIGNAL_API_KEY"),
     };
 
+    // Legacy SSO config is kept only for type compatibility.
     const sso: Configuration["sso"] = {
-        jwksUri: getEnv("SSO_JWKS_URI"),
-        usernameField: getEnv("SSO_USERNAME_FIELD", "preferred_username"),
-        emailField: getEnv("SSO_EMAIL_FIELD", "email"),
-        firstNameField: getEnv("SSO_EMAIL_FIELD", "given_name"),
-        lastNameField: getEnv("SSO_EMAIL_FIELD", "family_name"),
+        jwksUri: "",
+        usernameField: "preferred_username",
+        emailField: "email",
+        firstNameField: "given_name",
+        lastNameField: "family_name",
     };
     const sentry: Configuration["sentry"] = {
         dsn: getEnv("SENTRY_DSN"),

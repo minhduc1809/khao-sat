@@ -1,6 +1,7 @@
 import { StringUtil } from "@common/utils/string.util";
 import { Configuration } from "@config/configuration";
 import { ApiError } from "@config/exception/api-error";
+import { AccessSsoJwtPayload } from "@module/auth/auth.interface";
 import { FileRepository } from "@module/file/repository/file-repository.interface";
 import { InternalHttpService } from "@module/internal-http/internal-http.service";
 import { InjectMinioClient, MinioClient } from "@module/minio/minio.provider";
@@ -15,8 +16,8 @@ import {
     SettingFileUpload,
 } from "@module/setting/entities/value/setting-file-upload.entity";
 import { SettingService } from "@module/setting/setting.service";
-import { SsoService } from "@module/sso/sso.service";
 import { User } from "@module/user/entities/user.entity";
+import { JwtService } from "@nestjs/jwt";
 import {
     BadRequestException,
     Injectable,
@@ -27,7 +28,6 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { NextFunction, Request, Response } from "express";
 import FormData from "form-data";
-import { JWTPayload } from "jose";
 import { PreSignRequestParams } from "minio/dist/main/internal/type";
 import pLimit from "p-limit";
 import { extname } from "path";
@@ -49,7 +49,7 @@ export class FileService implements OnApplicationBootstrap {
         private readonly minioClient: MinioClient,
         private readonly configService: ConfigService<Configuration>,
         private readonly settingService: SettingService,
-        private readonly ssoService: SsoService,
+        private readonly jwtService: JwtService,
         @InjectTransaction()
         private readonly transaction: BaseTransaction,
         private readonly internalHttpService: InternalHttpService,
@@ -277,13 +277,14 @@ export class FileService implements OnApplicationBootstrap {
         if (!file) {
             throw ApiError.NotFound("error-file-not-found");
         }
-        let payload: JWTPayload;
+        let payload: AccessSsoJwtPayload | null = null;
         switch (file.scope) {
             case FileScope.INTERNAL: {
                 try {
-                    payload = await this.ssoService.verify(
-                        req.headers.authorization,
-                    );
+                    const token =
+                        req.headers.authorization?.split(" ")[1] ??
+                        req.headers.authorization;
+                    payload = await this.jwtService.verify(token);
                 } catch (err) {
                     console.error(err);
                     throw ApiError.NotFound("error-file-not-found");
@@ -292,9 +293,10 @@ export class FileService implements OnApplicationBootstrap {
             }
             case FileScope.PRIVATE: {
                 try {
-                    payload = await this.ssoService.verify(
-                        req.headers.authorization,
-                    );
+                    const token =
+                        req.headers.authorization?.split(" ")[1] ??
+                        req.headers.authorization;
+                    payload = await this.jwtService.verify(token);
                 } catch (err) {
                     console.error(err);
                     throw ApiError.NotFound("error-file-not-found");
@@ -307,9 +309,10 @@ export class FileService implements OnApplicationBootstrap {
             case FileScope.PUBLIC:
             default: {
                 try {
-                    payload = await this.ssoService.verify(
-                        req.headers.authorization,
-                    );
+                    const token =
+                        req.headers.authorization?.split(" ")[1] ??
+                        req.headers.authorization;
+                    payload = await this.jwtService.verify(token);
                 } catch (err) {
                     console.error(err);
                     payload = null;

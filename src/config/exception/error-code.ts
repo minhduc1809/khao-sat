@@ -20,4 +20,11 @@ export type ErrorCode =
     | "error-file-not-found"
     | "error-import-transaction-empty"
     | "error-quy-tac-not-found"
+    | "error-thong-tin-nguoi-dung-not-found"
+    | "error-dot-khao-sat-not-found"
+    | "error-trac-nghiem-limit-exceeded"
+    | "error-sinh-vien-not-in-lop-hoc-phan"
+    | "error-giang-vien-not-in-lop-hoc-phan"
+    | "error-khao-sat-installed"
+    | "error-khao-sat-not-found"
     | FileErrorCode;
